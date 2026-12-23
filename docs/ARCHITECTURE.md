@@ -1,5 +1,11 @@
 # Proposed architecture
 
+## Phase 1 implementation boundary
+
+apps/web is a Vite SPA. Strict TypeScript routes in src/main.tsx render the public or minimal application shell. The shell owns navigation, theme and suspense. A global error boundary provides recovery. Tailwind utilities complement semantic CSS. QueryClientProvider is ready for later server data and makes no requests now. Public examples and categories are presentation data only. Their answers are intentionally public and must never share the delivery path of secured exams. React Hook Form and Zod check sample input locally. No API binding, account or local answer history exists. A future host must serve index.html for client routes while excluding API paths.
+
+Exact dependency versions are in apps/web/package.json and the root lockfile. Local build checks supersede planning assumptions for the frontend only.
+
 A modular monolith keeps a single deployable API and explicit domain boundaries. Use one public origin with static Vite output and Worker-first /api/* including upgrades. Prefer one Workers Static Assets deployment named quiztantra-api serving the quiztantra web build. Reserve quiztantra as the site identity. Separate network deployments need domain routing and cookie tests first. Pages remains viable for static previews but adds a second deployment lifecycle. No resources reserved.
 
 ```mermaid

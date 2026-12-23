@@ -1,15 +1,46 @@
-# Product design brief
+# QuizTantra design system
 
-Proposed visual language for Phase 1. Original mark concept uses an open Q counter with a short ascending check as its tail. Sketch on a 24-unit grid and test monochrome at 16 px, wordmark and Hindi adjacency. Review distinctiveness before release. Pair QuizTantra with “Learn. Compete. Achieve.” on marketing surfaces only.
+## Approved identity
 
-|Token|Light|Dark|
-|---|---|---|
-|Canvas / surface|#F8FAFC / #FFFFFF|#0B1020 / #151C30|
-|Ink / secondary|#111827 / #475569|#F8FAFC / #CBD5E1|
-|Brand / strong action|#6757E8 / #5543CD|#A99BFF / #C4B5FD|
-|Action text|#FFFFFF|#111827|
+Aman approved C, Paper Lab, across public pages, dashboards, banks, exams, studios, classrooms and administration. Sprint may inform voluntary games. The standalone studies in design/concepts are historical references. No study switcher or prototype route ships in apps/web.
 
-Use strong action for small labels, brand for illustration. Verify contrast in all states. Inter with system and Devanagari fallback, 16/24 body, 18/28 question, 24/32 section and fluid 32–52 marketing heading. Four-pixel spacing unit, gutters 16/24/32, 12 px card radius, hairline borders and restrained elevation. Use compact bento grids only for related summaries. Text and icons accompany success, warning and error colors. Keep focus ring distinct from selection.
+Production source of truth is apps/web/src/styles/main.css. Use charcoal #1B1B19 on white, warm #F6F6F0 panels, lime #C3FA38 with dark text for primary actions and selection. Dark mode uses #191918 canvas, #232421 panels and #FAFAF6 ink. Use --edge for inputs, --line for separators, --error with explicit text and --focus with an offset. Respect system theme until overridden. DM Sans is served locally with its license. The answer bubble reverses with the theme.
+
+Use Button with primary, solid, ghost and outline variants, compact or icon sizing, and asChild for links. Use labeled Input, Card for substantial previews, Badge for context and Notice for live feedback. Radix handles drawer focus, menu keys and tooltip semantics. Keep at least 44 px targets, preserve a skip link, support reduced motion and avoid relying on color alone. Phone layouts put the diagram above answers and collapse navigation into a dialog.
+
+## Reference archive
+
+Run `python -m http.server 4173 --bind 127.0.0.1 --directory design/concepts` from the repository root if the local server is stopped. Open [Field Notes](http://localhost:4173/?design=forest), [Sprint](http://localhost:4173/?design=sprint) or [Paper Lab](http://localhost:4173/?design=paper). Each stores its own theme preference. Add &theme=light or &theme=dark for a specific initial appearance.
+
+### Original study tokens
+
+Pairs list light then dark. Use these roles consistently across custom components. Resolve muted text from 76% ink over canvas, dividers from 21% ink and focus from high-contrast ink with an offset. Selection uses accent with deep ink and a pressed state. Keep success, warning and error distinct with an icon and explicit wording.
+
+|Role|A · Field Notes|B · Sprint|C · Paper Lab|
+|---|---|---|---|
+|Canvas|#FAF9F0 / #081F19|#F6F4EE / #161615|#FFFFFF / #191919|
+|Panel|#FFFFF8 / #123C30|#FFFFFF / #212120|#FFFFFF / #202020|
+|Ink|#103D2D / #F2F6DC|#171715 / #FAF8F1|#1B1B19 / #FAFAFA|
+|Accent|#CDF66C|#FF6826|#C3FA38|
+|Action|#103D2D / #CDF66C|#FF6826|#171715 / #C3FA38|
+|On action|#FFFFFF / #103D2D|#141412|#FFFFFF / #171715|
+|Display and UI|Fraunces with italic emphasis, Manrope|Anton for short display lines, Space Grotesk|DM Sans with marker emphasis|
+|Logo|Leaf with a cut Q tail|Slanted racing Q|Answer bubble with a tick|
+|Control radius|9 px|2 px|5 px|
+
+- **Field Notes** pairs the question with its landscape. On phones, the illustration bridges the introduction and the answer choices. Keep the serif for editorial headings only.
+- **Sprint** uses an instrument dial beside a condensed headline and a full-width answer strip. On phones the dial shrinks next to the title and four answers become a two-by-two pad. Reserve competitive intensity for voluntary game modes.
+- **Paper Lab** treats the question as an illustrated workbook spread. On phones the diagram comes first and a single row of answers stays within thumb reach.
+
+## Permanent visual standards
+
+Design a recognizable educational product through original typography, custom illustrations, precise spacing and real subject matter. Use varied editorial compositions. Preserve the tagline “Learn. Compete. Achieve.” for appropriate marketing contexts. Never copy reference layouts, assets or branding. Use [Linear](https://linear.app/) for product detail, [Brilliant](https://brilliant.org/) for visual reasoning, [Notion](https://www.notion.com/) for hierarchy and [Wayground](https://wayground.com/) for classroom workflows. Evaluate [React Bits](https://reactbits.dev/) selectively for purposeful interaction after license and performance checks. No reference code is bundled in these studies.
+
+Exclude blue, indigo or violet branding, purple-pink gradients, glowing blobs, excessive glass effects, generic repeated three-card grids, gratuitous pills or rounding, emoji icons and decorative motion. Customize every shared primitive including shadcn/ui. No filler marketing copy, fabricated usage, testimonials, logos, rankings or implied availability. Label illustrative content. Keep marketing effects out of operational screens.
+
+Compose mobile independently. Test both themes and reduced motion at 320, 360, 390, 768, 1024, 1440 and 1920 CSS px. Start from 16/24 body and 18/28 question typography with a four-pixel spacing unit. Verify Devanagari fallback before Hindi release. Keep speed, usability and accessible information architecture ahead of decoration.
+
+## Product surfaces
 
 |Experience|Primary composition and mobile behavior|
 |---|---|

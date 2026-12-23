@@ -10,4 +10,12 @@ Delivered the [planning index](../README.md), permanent development rules, priva
 
 Passed inventory checks for 16 docs, all 16 roadmap rows, 25 local links, balanced Markdown fences, workspace manifest, capacity request and row arithmetic and seven ignore probes. Use Git history for the exact initial commit and compare remote main to local HEAD for delivery evidence. No application, model, browser, cloud load or migration tests apply yet. Mermaid source requires rendering review when documentation tooling is introduced.
 
-**Next gate** · Await Aman Kumar’s approval for Phase 1 only. See [open decisions](DECISIONS.md).
+## Phase 1 · Public frontend verified · 2026-12-23
+
+Aman approved Paper Lab after three local concept studies. Reference assets remain under design/concepts outside the app. The public React workspace delivers responsive navigation, theme persistence, landing sections, three released sample questions, category search, local join validation, FAQ, privacy and preview terms, route states, error recovery and a 404. See README for commands and routes.
+
+Installed pinned dependencies and checked npm audit output (zero findings reported at installation). TypeScript, ESLint, Prettier checks, 10 Vitest cases and the Vite production build passed. The main JS bundle measured 492.26 kB minified and 159.70 kB gzip. CSS measured 5.53 kB gzip. These are build estimates, not field performance.
+
+60 Playwright tests passed across Chrome, Firefox and WebKit on Windows. Both themes were checked at 320, 360, 390, 768, 1024, 1440 and 1920 CSS px. Tests covered overflow, drawer navigation, Escape, keyboard skip and FAQ, theme persistence, sample feedback, empty search, code validation, internal routes, console and resource failures. Fixed initial focus and made the keyboard test wait for React. Axe checks on home, join, library, creator and 404 found no violations under the tested WCAG 2.0/2.1 A and AA tags. Screenshots at 390, 768 and 1440 are local under .cache/phase1. Checked the live Vite URL separately in Chrome.
+
+Physical phones, assistive technology, hosted CI and production infrastructure remain unverified. No exam service, credentials, database, AI, ML or deployment introduced. Pause for Phase 2 authorization. Prioritize the authentication runtime feasibility gate before real account handling.

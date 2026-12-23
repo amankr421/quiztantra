@@ -14,4 +14,10 @@
 |08 proposed|Train locally, export small parameters and retain baselines. Avoid restricted data in production|Phase 8 rights review and Phase 10 parity|
 |09 deferred|No email vendor activation, R2, paid services, production resources or external data acquisition in Phase 0|Obtain applicable owner approval at integration gate|
 
-Open owner decisions include Phase 1 authorization, target learner ages and jurisdictions, retention and accommodation rules, legacy content rights, sender identity, provider approvals, dataset scope and eventual deployment domain. Resolve each before the affected feature handles real data.
+Phase 1 update · The owner approved the modular monolith and proposed stack. Phase 0 capacity estimates and AI quotas remain provisional. Target ordinary college classrooms of approximately 60–100 participants subject to free-tier profiling and load tests. This target is unverified.
+
+10 · Approved. [Paper Lab](DESIGN_SYSTEM.md) is the primary identity. Sprint accents are optional in the arena. Retain the isolated design references. Prioritize verified functionality and reserve final visual polish for Phase 14.
+
+11 · Implemented. Web-local shadcn-style source components use Radix primitives and custom tokens. No external React Bits implementation is needed for the short prompt transition. Motion loads on demand. Load Zod on validation. Keep six-digit syntax provisional until the live-room service owns the contract.
+
+Open owner decisions include target learner ages and jurisdictions, retention and accommodation rules, legacy content rights, sender identity, provider approvals, dataset scope and eventual deployment domain. Resolve each before the affected feature handles real data.
