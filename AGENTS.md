@@ -1,11 +1,18 @@
 # QuizTantra working agreement
 
+## Phase 3 content boundaries
+
+- Phase 2 is approved. Stop after Phase 3 until the owner approves the examination engine. Keep authoring, public preview and future attempt execution separate.
+- Read docs/STUDIO.md. Use versioned D1 migrations, immutable release references, conditional saves and Worker-enforced ownership. Never return solution fields in participant responses. Never publish unchecked imports, legacy material or unreviewed public drafts. Require a distinct moderator and record decisions.
+- Keep workbook parsing bounded and validate again on the Worker. Treat share links as credentials. Do not log link secrets, upload content or store real data in fixtures. Run the content and identity integration tests plus the browser suites.
+
 ## Phase 2 boundaries
 
 - Use npm run dev from the root for the integrated app. Follow docs/LOCAL_DEVELOPMENT.md. Only use local QuizTantra D1 and isolated test bindings. Never deploy this local Wrangler configuration.
 - Check sessions, roles, permissions, MFA and resource ownership on the Worker. Keep grants and invalidation atomic. Require verified passkey enrollment before staff promotion. Preserve the password work factor and benchmark changes in workerd.
 - Keep test inboxes loopback-only. Never log or commit passwords, tokens, cookies, secret bindings, local databases or browser traces. Run integration and account workflows alongside the public regression suite before accepting identity changes.
-- Stop before Phase 3 until explicitly authorized.
+
+## Repository rules
 
 - Work only inside the authorized QuizTantra workspace. Never modify the legacy repository, other projects or unrelated Cloudflare resources.
 - Read docs/PROGRESS.md, docs/DEVELOPMENT_ROADMAP.md and docs/DECISIONS.md first. Follow the approved phase and stop at its gate. Never automatically begin another phase.

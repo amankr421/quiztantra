@@ -1,5 +1,28 @@
 # Proposed HTTP and socket contracts
 
+## Phase 3 HTTP API
+
+Prefix /api/v1/studio. Same-origin session, JSON, CSRF and request-ID conventions from Phase 2 apply. Author requests require quiz.private. Staff need verified MFA. Review operations require content.review. The Worker applies a 256 KiB request cap to save and import only. Other requests retain the 16 KiB cap.
+
+|Method and path|Contract|
+|---|---|
+|GET /terms|Taxonomy tree as a flat ID and parent list|
+|POST /term|Staff create, rename, retire or reactivate with name, parent, optional id, retired and confirm|
+|GET /works|Owner page of ten with kind, q, category including descendants, difficulty, type, archived, sort and page|
+|GET /works/:id|Owner document, most recent 100 version labels and ordered quiz questions|
+|GET /works/:id/:version|Owner revision content|
+|POST /save|Strict doc and optional target containing id and version. New work or compare-and-swap revision. Duplicate copies have no target|
+|POST /import|1–50 question rows and confirm false for duplicate and schema preview. Confirm true repeats validation before atomic insert|
+|POST /action|Owner id of work, version and action from publish, withdraw, archive, restore or delete. Unlisted secret returned only at publication|
+|GET /catalog|Published page, search q, kind, category, level, collection and page. Staff may request review=1 and state including reported|
+|POST /open|Release UUID and optional unlisted token in request body. Participant field allowlist excludes solutions and invitation list|
+|POST /bookmark|Signed-in user saves or removes a public release with release and saved|
+|POST /report|Allowed signed-in reader supplies release, token if needed, item and reason|
+|GET /review/:id|Staff inspection of a submitted release. A nonpublic release requires an open report and only reported items are included|
+|POST /review|Another moderator records approve, return or dismiss, reason and confirmation. Optional official designation on approval|
+
+See [Studio operations](STUDIO.md) and [shared validation](../packages/validation/studio.ts) for field definitions. A stale save returns 409. Private or unavailable content uses 404. Anonymous private access requires sign-in. No grading endpoints exist.
+
 ## Phase 2 implemented HTTP API
 
 Prefix /api/v1. Success carries data and requestId. Failure carries error and requestId. All responses use no-store. GET returns 200 on success. POST requires same-origin application/json, X-QuizTantra set to web and X-CSRF for existing sessions. Unlisted fields are rejected. Success defaults to 200. See [authentication](AUTHENTICATION.md).

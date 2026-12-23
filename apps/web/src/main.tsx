@@ -12,6 +12,7 @@ import "./styles/main.css";
 const Information = lazy(() => import("./pages/Information"));
 import { client } from "./lib/session";
 import "./styles/account.css";
+const Studio = lazy(() => import("./studio/Studio"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Account = lazy(() => import("./pages/Account"));
 createRoot(document.getElementById("root")!).render(
@@ -50,7 +51,17 @@ createRoot(document.getElementById("root")!).render(
                   element={<Account key={path} />}
                 />
               ))}
-              {["classrooms", "create", "ai-studio", "arena"].map((path) => (
+              {[
+                "create",
+                "create/:id",
+                "bank",
+                "moderation",
+                "share/:id",
+                "library",
+              ].map((path) => (
+                <Route path={path} key={path} element={<Studio />} />
+              ))}
+              {["classrooms", "ai-studio", "arena"].map((path) => (
                 <Route path={path} key={path} element={<Information />} />
               ))}
             </Route>

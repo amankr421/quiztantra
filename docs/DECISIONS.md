@@ -1,5 +1,13 @@
 # Architecture decision log
 
+## Phase 3 decisions
+
+- Keep D1 as the only persistent application store. Use relational ownership, revision, release, report and audit boundaries around strict JSON documents. Ordered item references pin exact bank versions and per-quiz marks.
+- Public publication requires another authenticated moderator. Official status needs explicit rights and quality confirmation. A new submission withdraws its predecessor immediately. Reported nonpublic content has a narrower staff review surface.
+- Use a digest of a random 256-bit secret for unlisted previews, expiring 30 days after publication or scheduled opening, whichever is later. Use explicit account IDs for private access to avoid email lookup and enumeration.
+- Keep compressed inline WebP media and immutable snapshots for the bounded local pilot. Profile D1 growth, deletion policy and browser decoding before scaling. No external image service is active.
+- Rights and factual review of the legacy collection remain unresolved. Do not import it. See [legacy assessment](STUDIO.md).
+
 ## Phase 2 password usability follow-up
 
 Apply the requested 8–128 character policy with digit, symbol and local guess checks only when setting a password. Share the validator to prevent browser and Worker drift. Retain exact matching, existing credentials, password hashing parameters, throttles and staff MFA. See [policy and trade-offs](AUTHENTICATION.md).

@@ -23,10 +23,6 @@ export const categories = [
   ["Placement Preparation", BriefcaseBusiness],
 ] as const;
 export const planned = {
-  "/create": [
-    "Quiz Studio",
-    "The editor will let you build questions, choose marks and publish a fixed version.",
-  ],
   "/ai-studio": [
     "AI Studio",
     "Draft quizzes from notes or a syllabus, then review each question before publication.",

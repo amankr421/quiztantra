@@ -22,7 +22,12 @@ export async function setup(mode = "local") {
   });
   await mf.ready;
   const db = await mf.getD1Database("DB");
-  for (const file of ["0001_identity.sql", "0002_admin_grants.sql"]) {
+  for (const file of [
+    "0001_identity.sql",
+    "0002_admin_grants.sql",
+    "0003_studio.sql",
+    "0004_library.sql",
+  ]) {
     const migration = readFileSync("database/migrations/" + file, "utf8");
     const statements = migration
       .trim()

@@ -1,5 +1,9 @@
 # Verification strategy
 
+## Phase 3 verification
+
+Run npm test for the schema and import fixtures and npm run integration for the identity and Studio workerd suites. Build before npm run test:accounts. This Chrome run now includes an ordinary author's question bank and editor, a separate guest preview and a passkey-authenticated moderator. It uses disposable D1, fixture emails and a virtual authenticator. Local screenshots are in ignored .cache/phase3. Run npm run e2e separately on the same test port. Keep share secrets and captured answers out of logs, traces and commits.
+
 ## Phase 2 local tests
 
 Follow [setup](LOCAL_DEVELOPMENT.md). The integration harness bundles the Worker and applies both migrations in temporary Miniflare D1. A loopback bridge serves compiled browser assets and forwards API traffic to workerd. The account browser script uses a Chromium virtual authenticator. Run the public Playwright suite separately on the same port. Do not capture traces with credentials. These checks complement the real Wrangler smoke test. They do not validate live delivery, physical authenticator compatibility, hosted quotas or an independent security assessment.

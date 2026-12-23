@@ -1,5 +1,9 @@
 # Free-plan feasibility
 
+## Phase 3 local capacity
+
+No external media or storage binding was added. Existing Workers and D1 handle content alongside identity. Quiz drafts debounce saves for one second. Each successful revision writes the document twice across current and history tables, plus indexes and throttle counters. An image at the 90,000-character data URL limit repeated through 100 quiz revisions contributes roughly 9 MB of historical text before other content and indexes. Small images are a local pilot constraint. Measure hosted CPU, response sizes, catalog scans, storage growth and concurrent edits before scaling. Evaluate approved object storage and deduplication before raising limits. No remote performance claim.
+
 ## Phase 2 password and abuse-control gate · 2026-12-23
 
 Cloudflare lists [Node crypto Argon2 as unsupported](https://developers.cloudflare.com/workers/runtime-apis/nodejs/crypto/). The [Workers Free limit](https://developers.cloudflare.com/workers/platform/limits/) is 10 ms CPU per invocation and 100,000 dynamic requests per day. Avoid hashing in the entry Worker. Use @noble/hashes Argon2id v19 in a private named SQLite Durable Object with 19 MiB, two passes, parallelism one and a 32-byte output. This meets the [OWASP minimum](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). A PBKDF2 fallback was unnecessary. No lower-cost fallback is enabled.

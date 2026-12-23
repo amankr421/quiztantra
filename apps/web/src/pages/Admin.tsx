@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, type Account } from "@/lib/session";
@@ -53,6 +54,12 @@ export default function Admin({ user }: { user: Account }) {
   return (
     <>
       <h1>Administration</h1>
+      <Link
+        className="btn outline-btn inline-flex items-center"
+        to="/moderation"
+      >
+        Review content and taxonomy
+      </Link>
       <form
         className="admin-search"
         onSubmit={(e) => {

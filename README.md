@@ -6,7 +6,7 @@ Intelligent Assessment, Adaptive Learning & Real-Time Examination Platform
 
 Owner and developer • Aman Kumar · [GitHub](https://github.com/amankr421/quiztantra)
 
-Phase 2 adds verified accounts, session management, profile settings and passkey-protected administration to the Paper Lab frontend. The public examples and sample code are local previews. No question bank, live room, ML service or public deployment is enabled.
+Phase 3 adds the [question bank](http://localhost:8787/bank), [Quiz Studio](http://localhost:8787/create), [published library](http://localhost:8787/library) and [moderation](http://localhost:8787/moderation) to verified accounts. Read the [author and reviewer guide](docs/STUDIO.md). The app supports publication and shared previews. Examination execution, live rooms, ML and public deployment remain later phases.
 
 ## Run locally
 
@@ -33,13 +33,13 @@ npm run test:accounts
 npm run e2e
 ```
 
-Playwright starts a temporary server on port 8793 for the production build and uses installed Chrome locally. For Firefox and WebKit, install them with `npx playwright install firefox webkit` and set CROSS_BROWSER=1 in the shell before running E2E. Keep PLAYWRIGHT_BROWSERS_PATH consistent if using a custom cache. Screenshots go to .cache/phase1 and .cache/phase2 locally. CI uses Playwright Chromium. Run `npm run format` for Prettier.
+Playwright starts a temporary server on port 8793 for the production build and uses installed Chrome locally. For Firefox and WebKit, install them with `npx playwright install firefox webkit` and set CROSS_BROWSER=1 in the shell before running E2E. Keep PLAYWRIGHT_BROWSERS_PATH consistent if using a custom cache. Screenshots go to .cache/phase1 and .cache/phase3 locally. CI uses Playwright Chromium. Run `npm run format` for Prettier.
 
 ## Browser routes
 
 - / includes the assessment preview, planned features, subject links, sample lobby, privacy information and FAQ.
 - /tests supports a category query and local search. /join validates code format only. /privacy and /terms describe the preview.
-- /register, /verify-email, /resend, /login, /forgot-password and /reset-password support identity workflows. /dashboard, /settings and /admin enforce access checks. /create, /ai-studio, /arena and /classrooms remain planned. Unknown paths show a recovery link.
+- /register, /verify-email, /resend, /login, /forgot-password and /reset-password support identity workflows. /dashboard, /settings and /admin enforce access checks. /ai-studio, /arena and /classrooms remain planned. Unknown paths show a recovery link.
 
 ## Start here
 

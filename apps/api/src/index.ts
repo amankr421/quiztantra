@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { Failure, limit, local, lookup, ok, refuse, type App } from "./core";
+import studio from "./studio";
 import auth from "./auth";
 import account from "./account";
 import admin from "./admin";
@@ -35,12 +36,14 @@ app.notFound((c) =>
   c.json({ error: "Not found.", requestId: c.get("requestId") }, 404),
 );
 app.get("/api/v1/health", (c) => ok(c, { status: "ok" }));
-app.use(
-  "*",
-  bodyLimit({
-    maxSize: 16384,
-    onError: () => refuse(413, "Request too large."),
-  }),
+const cap = (maxSize: number) =>
+  bodyLimit({ maxSize, onError: () => refuse(413, "Request too large.") });
+const standard = cap(16384),
+  content = cap(256 * 1024);
+app.use("*", (c, next) =>
+  ["/api/v1/studio/save", "/api/v1/studio/import"].includes(c.req.path)
+    ? content(c, next)
+    : standard(c, next),
 );
 app.use("*", async (c, next) => {
   const origin = c.env.ORIGIN;
@@ -67,7 +70,9 @@ app.use("*", async (c, next) => {
     if (c.req.header("Content-Type")?.split(";")[0] !== "application/json")
       refuse(415, "JSON required.");
     const net = c.req.header("cf-connecting-ip") ?? "local";
-    await limit(c, "network", net, 100);
+    if (c.req.path === "/api/v1/studio/save")
+      await limit(c, "draft-network", net, 500);
+    else await limit(c, "network", net, 100);
     if (c.req.path === "/api/v1/auth/register")
       await limit(c, "signup", net, 12, 3600);
   }
@@ -77,6 +82,7 @@ app.use("*", async (c, next) => {
     refuse(403, "Refresh the page and try again.");
   await next();
 });
+app.route("/api/v1/studio", studio);
 app.route("/api/v1/auth", auth);
 app.route("/api/v1/me", account);
 app.route("/api/v1/admin", admin);

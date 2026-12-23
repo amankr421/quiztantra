@@ -13,6 +13,13 @@ export default function Information() {
           session cookie and stores a local theme preference.
         </p>
         <p>
+          Studio stores drafts, revisions, uploaded images, access lists,
+          reports and review history. Public submissions are reviewed by staff.
+          Anyone with an unlisted link can open its preview. Deleted items may
+          remain in version history and earlier quiz snapshots. Account exports
+          currently cover identity data only.
+        </p>
+        <p>
           Use test information only. Local development mail is visible to anyone
           with access to the local inbox. Export details or request deletion in
           Settings. Requests disable access immediately and require manual
@@ -35,7 +42,11 @@ export default function Information() {
           official results are available. Please use sample codes and avoid
           sharing personal information.
         </p>
-        <p>Full service terms will be provided before public registration.</p>
+        <p>
+          Only share material you have permission to publish. Review answers and
+          sources before submitting a quiz. Full service terms will be provided
+          before public registration.
+        </p>
       </State>
     );
   const match = Object.entries(planned).find(([path]) => path === pathname);

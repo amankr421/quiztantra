@@ -1,5 +1,9 @@
 # QuizTantra design system
 
+## Phase 3 authoring
+
+Use the shared Paper Lab type scale, accessible focus ring and lime primary controls. Keep the bank in a searchable list with wrapped actions on narrow screens. The editor groups building, adding items, settings, preview and sharing. Provide move buttons so ordering is independent of dragging. Use explicit answer controls and separate staff solutions from the participant view. Keep autosave and validation feedback visible.
+
 ## Account surfaces
 
 Keep the approved Paper Lab navigation and type hierarchy. Use explicit form labels, accessible error and busy states, password-manager compatible inputs and reauthentication at sensitive actions. Keep signed-in navigation separate from guest entry. On small screens preserve readable user details, role controls and confirmation actions. Test registration, settings and administration in both themes from 320 to 1920 pixels.

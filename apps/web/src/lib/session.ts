@@ -72,9 +72,10 @@ export function applyTheme(theme: Account["theme"]) {
 // Capture only on initial navigation and remove the fragment before React Router starts.
 let initialSecret = "";
 if (
-  ["/verify-email", "/reset-password"].includes(
-    location.pathname.replace(/\/+$/, ""),
-  ) &&
+  (location.pathname.startsWith("/share/") ||
+    ["/verify-email", "/reset-password"].includes(
+      location.pathname.replace(/\/+$/, ""),
+    )) &&
   location.hash
 ) {
   initialSecret = location.hash.slice(1);

@@ -1,0 +1,676 @@
+import { Hono } from "hono";
+import { z } from "zod";
+import {
+  body,
+  ok,
+  sql,
+  refuse,
+  limit,
+  requireUser,
+  staff,
+  type App,
+  type C,
+} from "./core";
+import { digest, random } from "./security";
+import {
+  question,
+  quiz,
+  issue,
+  normal,
+  grants,
+  publishIssue,
+  type Doc,
+  type Question,
+  type Quiz,
+} from "../../../packages/validation/studio";
+const app = new Hono<App>();
+const id = z.uuid(),
+  base = { id, version: z.int().positive() };
+function owner(c: C) {
+  const u = requireUser(c);
+  if (
+    !u.permissions.split(",").includes("quiz.private") ||
+    (staff(u.role) && !u.mfa)
+  )
+    refuse(403, "Verify access first.");
+  return u.id;
+}
+const moderator = (c: C) => requireUser(c, "content.review").id;
+const missing = () => refuse(404, "Content unavailable.");
+const conflict = () => refuse(409, "Content changed. Reload before saving.");
+const details = `SELECT w.id,w.version,w.doc,w.archived,r.state,r.reason,r.version published,r.id release FROM works w LEFT JOIN releases r ON r.rowid=(SELECT max(rowid) FROM releases WHERE work=w.id)`;
+type Row = {
+  id: string;
+  version: number;
+  doc: string;
+  archived: number;
+  release: string | null;
+  state: string | null;
+  reason: string | null;
+  published: number | null;
+};
+async function mine(c: C, key: string) {
+  const r = await sql(
+    c,
+    details + " WHERE w.id=? AND w.owner=? AND w.deleted=0",
+    key,
+    owner(c),
+  ).first<Row>();
+  if (!r) return missing();
+  return { ...r, doc: JSON.parse(r.doc) as Doc };
+}
+async function validTerms(c: C, docs: Doc[]) {
+  const list = await sql(c, "SELECT id FROM taxonomy WHERE retired=0").all<{
+    id: number;
+  }>();
+  const allowed = new Set(list.results.map((t) => t.id));
+  if (docs.some((d) => !allowed.has(d.category)))
+    refuse(400, "Choose an active category or subject.");
+}
+async function questions(c: C, q: Quiz, who: string, active = false) {
+  if (!q.items.length) return [];
+  const rows = await sql(
+    c,
+    `SELECT r.doc,w.archived,w.deleted FROM json_each(?) j
+ JOIN revisions r ON r.work=json_extract(j.value,'$.id') AND r.version=json_extract(j.value,'$.version')
+ JOIN works w ON w.id=r.work WHERE w.owner=? AND w.kind='question' ORDER BY CAST(j.key AS INTEGER)`,
+    JSON.stringify(q.items),
+    who,
+  ).all<{ doc: string; archived: number; deleted: number }>();
+  if (
+    rows.results.length !== q.items.length ||
+    (active && rows.results.some((t) => t.deleted || t.archived))
+  )
+    refuse(400, "Remove unavailable questions before publishing.");
+  return rows.results.map((t) => JSON.parse(t.doc) as Question);
+}
+const fp = (q: Question) =>
+  digest(
+    normal(q.title) + "\n" + normal(q.math) + "\n" + q.code + "\n" + q.image,
+  );
+async function duplicates(c: C, keys: string[], skip = "") {
+  const rows = await sql(
+    c,
+    "SELECT fingerprint FROM works WHERE owner=? AND deleted=0 AND id<>? AND fingerprint IN (SELECT value FROM json_each(?))",
+    owner(c),
+    skip,
+    JSON.stringify(keys),
+  ).all<{ fingerprint: string }>();
+  const seen = new Set(rows.results.map((r) => r.fingerprint));
+  return keys.map((k) => {
+    const dup = seen.has(k);
+    seen.add(k);
+    return dup;
+  });
+}
+async function write<T>(run: () => Promise<T>) {
+  try {
+    return await run();
+  } catch (e) {
+    if (String(e).includes("UNIQUE constraint"))
+      refuse(409, "A matching record already exists.");
+    throw e;
+  }
+}
+app.use("*", async (c, next) => {
+  if (c.req.method === "POST" && !c.req.path.endsWith("/open")) {
+    const uid = owner(c);
+    await limit(c, "studio", uid, 180, 900);
+  }
+  await next();
+});
+app.get("/terms", async (c) =>
+  ok(
+    c,
+    (await sql(c, "SELECT * FROM taxonomy ORDER BY depth,name").all()).results,
+  ),
+);
+app.get("/works", async (c) => {
+  const uid = owner(c),
+    p = c.req.query();
+  const page = Number(p.page || 1);
+  if (!Number.isInteger(page) || page < 1 || page > 10000)
+    refuse(400, "Invalid page.");
+  const where = ["w.owner=?", "w.kind=?", "w.deleted=0", "w.archived=?"];
+  const args: (number | string)[] = [
+    uid,
+    p.kind === "quiz" ? "quiz" : "question",
+    p.archived === "1" ? 1 : 0,
+  ];
+  for (const key of ["type", "difficulty"] as const)
+    if (p[key]) {
+      where.push("json_extract(w.doc,'$." + key + "')=?");
+      args.push(p[key]);
+    }
+  if (p.category) {
+    where.push(
+      "json_extract(w.doc,'$.category') IN (WITH RECURSIVE branch(id) AS (SELECT CAST(? AS INTEGER) UNION ALL SELECT t.id FROM taxonomy t JOIN branch b ON t.parent=b.id) SELECT id FROM branch)",
+    );
+    args.push(p.category);
+  }
+  if (p.q) {
+    where.push(
+      "instr(lower(json_extract(w.doc,'$.title')||' '||coalesce(json_extract(w.doc,'$.tags'),'')),?)",
+    );
+    args.push(p.q.slice(0, 120).toLowerCase());
+  }
+  const order =
+    p.sort === "title"
+      ? "json_extract(w.doc,'$.title') COLLATE NOCASE"
+      : p.sort === "old"
+        ? "w.updated"
+        : "w.updated DESC";
+  const rows = await sql(
+    c,
+    details +
+      " WHERE " +
+      where.join(" AND ") +
+      " ORDER BY " +
+      order +
+      ",w.rowid DESC LIMIT 11 OFFSET ?",
+    ...args,
+    (page - 1) * 10,
+  ).all<Row>();
+  return ok(c, {
+    rows: rows.results
+      .slice(0, 10)
+      .map((r) => ({ ...r, doc: JSON.parse(r.doc) })),
+    more: rows.results.length > 10,
+  });
+});
+app.get("/works/:id", async (c) => {
+  const w = await mine(c, c.req.param("id"));
+  const versions = (
+    await sql(
+      c,
+      "SELECT version,created FROM revisions WHERE work=? ORDER BY version DESC LIMIT 100",
+      w.id,
+    ).all()
+  ).results;
+  return ok(c, {
+    ...w,
+    versions,
+    questions: "items" in w.doc ? await questions(c, w.doc, owner(c)) : [],
+  });
+});
+app.get("/works/:id/:version", async (c) => {
+  const w = await mine(c, c.req.param("id"));
+  const doc = await sql(
+    c,
+    "SELECT doc FROM revisions WHERE work=? AND version=?",
+    w.id,
+    c.req.param("version"),
+  ).first<string>("doc");
+  if (!doc) return missing();
+  return ok(c, JSON.parse(doc));
+});
+app.post("/save", async (c) => {
+  const uid = owner(c);
+  const data = await body(
+    c,
+    z.strictObject({
+      target: z.strictObject(base).optional(),
+      doc: z.unknown(),
+    }),
+  );
+  const parsed = (
+    data.doc && typeof data.doc === "object" && "items" in data.doc
+      ? quiz
+      : question
+  ).safeParse(data.doc);
+  if (!parsed.success) refuse(400, issue(parsed.error));
+  const d = parsed.data,
+    key = data.target?.id ?? crypto.randomUUID();
+  await validTerms(c, [d]);
+  let fingerprint: string | null = null;
+  if ("items" in d) await questions(c, d, uid);
+  else {
+    fingerprint = await fp(d);
+    if ((await duplicates(c, [fingerprint], key))[0])
+      refuse(
+        409,
+        "This prompt is already in your bank, including archived questions.",
+      );
+  }
+  const kind = "items" in d ? "quiz" : "question";
+  const statement = data.target
+    ? sql(
+        c,
+        "UPDATE works SET doc=?,fingerprint=?,version=version+1,updated=unixepoch() WHERE id=? AND kind=? AND owner=? AND version=? AND deleted=0 AND archived=0 RETURNING version",
+        JSON.stringify(d),
+        fingerprint,
+        key,
+        kind,
+        uid,
+        data.target.version,
+      )
+    : sql(
+        c,
+        "INSERT INTO works(id,kind,owner,doc,fingerprint) VALUES(?,?,?,?,?) RETURNING version",
+        key,
+        kind,
+        uid,
+        JSON.stringify(d),
+        fingerprint,
+      );
+  const version = await write(() => statement.first<number>("version"));
+  if (!version) return conflict();
+  return ok(c, { id: key, version });
+});
+app.post("/import", async (c) => {
+  const uid = owner(c);
+  await limit(c, "import", uid, 20);
+  const { rows, confirm } = await body(
+    c,
+    z.strictObject({
+      rows: z.array(z.unknown()).min(1).max(50),
+      confirm: z.boolean(),
+    }),
+  );
+  const docs: Question[] = [],
+    errors: string[] = [],
+    keys: string[] = [];
+  for (const row of rows) {
+    const r = question.safeParse(row);
+    errors.push(r.success ? "" : issue(r.error));
+    if (r.success) {
+      docs.push(r.data);
+      keys.push(await fp(r.data));
+    }
+  }
+  await validTerms(c, docs);
+  const dup = await duplicates(c, keys);
+  let i = 0;
+  const issues = errors.map(
+    (e) => e || (dup[i++] ? "Duplicate in file or bank" : ""),
+  );
+  if (!confirm) return ok(c, { issues });
+  if (issues.some(Boolean))
+    refuse(400, "Resolve all row issues before importing.");
+  const added = docs.map(() => crypto.randomUUID());
+  await write(() =>
+    c.env.DB.batch(
+      docs.map((d, n) =>
+        sql(
+          c,
+          "INSERT INTO works(id,owner,kind,doc,fingerprint) VALUES(?,?,'question',?,?)",
+          added[n],
+          uid,
+          JSON.stringify(d),
+          keys[n],
+        ),
+      ),
+    ),
+  );
+  return ok(c, { added });
+});
+app.post("/action", async (c) => {
+  const {
+    id: key,
+    version,
+    action,
+  } = await body(
+    c,
+    z.strictObject({
+      ...base,
+      action: z.enum(["archive", "restore", "delete", "publish", "withdraw"]),
+    }),
+  );
+  const w = await mine(c, key),
+    uid = owner(c);
+  if (w.version !== version) return conflict();
+  if (action === "publish") {
+    if (w.archived) return conflict();
+    const d = w.doc,
+      access = "items" in d ? d.access : "public";
+    if ("items" in d) {
+      const err = publishIssue(d);
+      if (err) refuse(400, err);
+      await validTerms(c, [d, ...(await questions(c, d, uid, true))]);
+    } else await validTerms(c, [d]);
+    const token = access === "unlisted" ? random() : "",
+      release = crypto.randomUUID(),
+      state = access === "public" ? "pending" : "live";
+    const result = await sql(
+      c,
+      `INSERT INTO releases(id,work,version,access,digest,state)
+ SELECT ?,id,version,?,?,? FROM works WHERE id=? AND owner=? AND version=? AND deleted=0 AND archived=0`,
+      release,
+      access,
+      token ? await digest(token) : null,
+      state,
+      key,
+      uid,
+      version,
+    ).run();
+    if (!result.meta.changes) return conflict();
+    return ok(c, { release, token, state });
+  }
+  if (action === "withdraw")
+    await sql(
+      c,
+      "UPDATE releases SET state='withdrawn',digest=NULL WHERE work=? AND state IN ('pending','live')",
+      key,
+    ).run();
+  else {
+    const change =
+      action === "delete"
+        ? "deleted=1"
+        : action === "archive"
+          ? "archived=1"
+          : "archived=0";
+    const r = await sql(
+      c,
+      "UPDATE works SET " +
+        change +
+        " WHERE id=? AND version=? AND owner=? AND deleted=0",
+      key,
+      version,
+      uid,
+    ).run();
+    if (!r.meta.changes) return conflict();
+  }
+  return ok(c);
+});
+const releaseQuery = `SELECT r.id,r.work,r.version,r.state,r.access,r.digest,r.reason,w.owner,w.kind,v.doc FROM releases r JOIN works w ON w.id=r.work JOIN revisions v ON v.work=r.work AND v.version=r.version JOIN users u ON u.id=w.owner`;
+type Release = {
+  id: string;
+  work: string;
+  version: number;
+  state: string;
+  access: string;
+  digest: string | null;
+  reason: string | null;
+  owner: string;
+  kind: string;
+  doc: string;
+};
+const live =
+  "r.state='live' AND w.archived=0 AND w.deleted=0 AND u.status='active'";
+const windowSQL =
+  " AND coalesce(json_extract(v.doc,'$.opens'),0)<=unixepoch() AND (coalesce(json_extract(v.doc,'$.closes'),0)=0 OR json_extract(v.doc,'$.closes')>unixepoch()) AND (r.access!='unlisted' OR unixepoch()<max(r.created,coalesce(json_extract(v.doc,'$.opens'),0))+2592000)";
+const credentials = { release: id, token: z.string().max(64).default("") };
+async function permitted(c: C, key: string, token: string) {
+  const r = await sql(
+    c,
+    releaseQuery + " WHERE r.id=? AND " + live + windowSQL,
+    key,
+  ).first<Release>();
+  if (!r) return missing();
+  const d = JSON.parse(r.doc) as Doc;
+  if (r.access === "private" && "items" in d) {
+    const uid = owner(c);
+    if (uid !== r.owner && !grants(d).includes(uid)) return missing();
+  }
+  if (
+    r.access === "unlisted" &&
+    (!token || !r.digest || (await digest(token)) !== r.digest)
+  )
+    return missing();
+  return { r, d };
+}
+function safe(q: Question) {
+  const { title, type, options, image, alt, math, code, difficulty, marks } = q;
+  return { title, type, options, image, alt, math, code, difficulty, marks };
+}
+app.post("/open", async (c) => {
+  const p = await body(c, z.strictObject(credentials));
+  const { r, d } = await permitted(c, p.release, p.token);
+  if (!("items" in d))
+    return ok(c, { title: "Published question", questions: [safe(d)] });
+  const { title, description, instructions, duration, attempts, image, alt } =
+    d;
+  const list = await questions(c, d, r.owner);
+  return ok(c, {
+    title,
+    description,
+    instructions,
+    duration,
+    attempts,
+    image,
+    alt,
+    questions: list.map((q, i) => ({ ...safe(q), marks: d.items[i]!.marks })),
+  });
+});
+app.post("/report", async (c) => {
+  const p = await body(
+    c,
+    z.strictObject({
+      ...credentials,
+      item: z.int().min(0),
+      reason: z.string().trim().min(4).max(500),
+    }),
+  );
+  const { d } = await permitted(c, p.release, p.token);
+  if (p.item >= ("items" in d ? d.items.length : 1)) return missing();
+  await limit(c, "reports", owner(c), 10);
+  await write(() =>
+    sql(
+      c,
+      "INSERT INTO reports(id,release,actor,item,reason) VALUES(?,?,?,?,?)",
+      crypto.randomUUID(),
+      p.release,
+      owner(c),
+      p.item,
+      p.reason,
+    ).run(),
+  );
+  return ok(c);
+});
+app.post("/bookmark", async (c) => {
+  const uid = owner(c);
+  const p = await body(c, z.strictObject({ release: id, saved: z.boolean() }));
+  if (p.saved) {
+    const { r } = await permitted(c, p.release, "");
+    if (r.access !== "public") return missing();
+    await sql(
+      c,
+      "INSERT OR IGNORE INTO saved_releases(user_id,release) VALUES(?,?)",
+      uid,
+      p.release,
+    ).run();
+  } else
+    await sql(
+      c,
+      "DELETE FROM saved_releases WHERE user_id=? AND release=?",
+      uid,
+      p.release,
+    ).run();
+  return ok(c);
+});
+app.get("/catalog", async (c) => {
+  const query = c.req.query();
+  const offset =
+    Math.min(10000, Math.max(0, parseInt(query.page || "1") - 1 || 0)) * 10;
+  const review = query.review === "1";
+  if (review) moderator(c);
+  const where = review
+    ? `(r.access='public' OR EXISTS(SELECT 1 FROM reports WHERE release=r.id AND resolution IS NULL))`
+    : "r.access='public' AND " + live + windowSQL;
+  const state = review ? query.state || "" : "";
+  const kind = query.kind || "";
+  const user = c.get("user");
+  const viewer = user && (!staff(user.role) || user.mfa) ? user.id : "";
+  const collection = query.collection || "";
+  if (collection === "Saved") owner(c);
+  const category = Number(query.category) || 0;
+  const level = query.level || "";
+  const rows = await sql(
+    c,
+    `SELECT r.id,w.kind,r.state,r.version,r.official,json_extract(v.doc,'$.title') title,json_extract(v.doc,'$.difficulty') difficulty,
+ EXISTS(SELECT 1 FROM saved_releases WHERE user_id=? AND release=r.id) saved,
+ (SELECT count(*) FROM reports WHERE release=r.id AND resolution IS NULL) reported
+ FROM releases r JOIN works w ON w.id=r.work JOIN revisions v ON v.work=r.work AND v.version=r.version JOIN users u ON u.id=w.owner
+ WHERE ` +
+      where +
+      ` AND (?!='Official' OR r.official=1) AND (?!='Community' OR r.official=0) AND (?!='Saved' OR saved=1)
+ AND (?=0 OR json_extract(v.doc,'$.category') IN (WITH RECURSIVE branch(id) AS (SELECT ? UNION ALL SELECT t.id FROM taxonomy t JOIN branch b ON t.parent=b.id) SELECT id FROM branch))
+ AND (?='' OR json_extract(v.doc,'$.difficulty')=?)
+ AND (?='' OR w.kind=?) AND (?='' OR r.state=? OR (?='reported' AND EXISTS(SELECT 1 FROM reports WHERE release=r.id AND resolution IS NULL))) AND instr(lower(json_extract(v.doc,'$.title')),?) ORDER BY r.rowid DESC LIMIT 11 OFFSET ?`,
+    viewer,
+    collection,
+    collection,
+    collection,
+    category,
+    category,
+    level,
+    level,
+    kind,
+    kind,
+    state,
+    state,
+    state,
+    (query.q || "").toLowerCase().slice(0, 120),
+    offset,
+  ).all();
+  return ok(c, {
+    rows: rows.results.slice(0, 10).map((r) =>
+      review
+        ? r
+        : {
+            id: r.id,
+            kind: r.kind,
+            title: r.title,
+            official: r.official,
+            saved: r.saved,
+            difficulty: r.difficulty,
+          },
+    ),
+    more: rows.results.length > 10,
+  });
+});
+app.get("/review/:id", async (c) => {
+  moderator(c);
+  const r = await sql(
+    c,
+    releaseQuery + " WHERE r.id=?",
+    c.req.param("id"),
+  ).first<Release>();
+  if (!r) return missing();
+  const reports = (
+    await sql(
+      c,
+      "SELECT id,item,reason FROM reports WHERE release=? AND resolution IS NULL",
+      r.id,
+    ).all<{ id: string; item: number; reason: string }>()
+  ).results;
+  if (r.access !== "public" && !reports.length) return missing();
+  const d = JSON.parse(r.doc) as Doc;
+  const qs = "items" in d ? await questions(c, d, r.owner) : [d];
+  return ok(c, {
+    state: r.state,
+    owner: r.owner,
+    reports,
+    questions: qs.map((q, i) =>
+      r.access === "public" || reports.some((a) => a.item === i) ? q : null,
+    ),
+    quiz:
+      "items" in d && r.access === "public" ? { ...d, participants: "" } : null,
+  });
+});
+const reason = z.string().trim().min(4).max(500);
+app.post("/review", async (c) => {
+  const actor = moderator(c);
+  const p = await body(
+    c,
+    z.strictObject({
+      release: id,
+      reason,
+      decision: z.enum(["approve", "return", "dismiss"]),
+      official: z.boolean().default(false),
+      confirm: z.literal(true),
+    }),
+  );
+  if (p.decision === "dismiss") {
+    const result = await sql(
+      c,
+      "UPDATE reports SET resolution=?,reviewer=? WHERE release=? AND resolution IS NULL AND release IN (SELECT r.id FROM releases r JOIN works w ON w.id=r.work WHERE w.owner<>?)",
+      p.reason,
+      actor,
+      p.release,
+      actor,
+    ).run();
+    if (!result.meta.changes) return conflict();
+  } else {
+    const approve = p.decision === "approve";
+    const [result] = await c.env.DB.batch([
+      sql(
+        c,
+        `UPDATE releases SET state=?,reviewer=?,reason=?,official=?,digest=NULL WHERE id=? AND work IN (SELECT id FROM works WHERE owner<>? AND deleted=0 AND archived=0) AND ` +
+          (approve
+            ? "access='public' AND state='pending'"
+            : "state IN ('live','pending') AND (access='public' OR EXISTS(SELECT 1 FROM reports WHERE release=releases.id AND resolution IS NULL))"),
+        approve ? "live" : "returned",
+        actor,
+        p.reason,
+        +(approve && p.official),
+        p.release,
+        actor,
+      ),
+      sql(
+        c,
+        "UPDATE reports SET resolution=?,reviewer=? WHERE release=? AND resolution IS NULL AND changes()>0",
+        p.reason,
+        actor,
+        p.release,
+      ),
+    ]);
+    if (!result!.meta.changes) return conflict();
+  }
+  return ok(c);
+});
+app.post("/term", async (c) => {
+  const actor = moderator(c);
+  const p = await body(
+    c,
+    z.strictObject({
+      id: z.int().positive().optional(),
+      parent: z.int().positive().nullable(),
+      name: z.string().trim().min(1).max(80),
+      retired: z.boolean(),
+      confirm: z.literal(true),
+    }),
+  );
+  const parent = p.parent
+    ? await sql(
+        c,
+        "SELECT depth FROM taxonomy WHERE id=? AND retired=0 AND depth<3",
+        p.parent,
+      ).first<{ depth: number }>()
+    : null;
+  if (p.parent && !parent) refuse(400, "Choose an active parent.");
+  const cmd = p.id
+    ? sql(
+        c,
+        `UPDATE taxonomy SET name=?,retired=? WHERE id=? AND parent IS ? AND (?=0 OR NOT EXISTS(SELECT 1 FROM taxonomy WHERE parent=? AND retired=0) AND NOT EXISTS(SELECT 1 FROM works WHERE deleted=0 AND json_extract(doc,'$.category')=?))`,
+        p.name,
+        +p.retired,
+        p.id,
+        p.parent,
+        +p.retired,
+        p.id,
+        p.id,
+      )
+    : sql(
+        c,
+        "INSERT INTO taxonomy(name,parent,depth) VALUES(?,?,?)",
+        p.name,
+        p.parent,
+        parent ? parent.depth + 1 : 0,
+      );
+  const rows = await write(() =>
+    c.env.DB.batch([
+      cmd,
+      sql(
+        c,
+        "INSERT INTO audit(actor,action,detail) SELECT ?,'taxonomy',? WHERE changes()>0",
+        actor,
+        JSON.stringify(p),
+      ),
+    ]),
+  );
+  if (!rows[0]!.meta.changes)
+    refuse(409, "Reassign existing content and retire active children first.");
+  return ok(c);
+});
+export default app;

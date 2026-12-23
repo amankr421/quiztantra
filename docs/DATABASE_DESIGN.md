@@ -1,5 +1,29 @@
 # D1 logical design
 
+## Phase 3 content schema
+
+Apply [0003_studio.sql](../database/migrations/0003_studio.sql) and [0004_library.sql](../database/migrations/0004_library.sql) in order with npm run db:migrate. Both extend the identity schema. Do not reset D1. Migration 3 grants content.review to admin and super_admin, seeds 22 categories and 6 descendants and installs the history and moderation triggers. Migration 4 adds official designations, their audit trigger, a release index and personal bookmarks. Neither seeds questions or changes user credentials.
+
+```mermaid
+erDiagram
+  users ||--o{ works : owns
+  taxonomy o|--o{ taxonomy : parent
+  taxonomy ||--o{ works : classifies
+  works ||--|{ revisions : snapshots
+  revisions ||--o{ releases : publishes
+  releases ||--o{ reports : receives
+  users ||--o{ reports : submits
+  users ||--o{ saved_releases : saves
+  releases ||--o{ saved_releases : referenced
+  users ||--o{ audit : moderates
+```
+
+- works stores the current question or quiz as validated JSON with an owner, version, timestamp and archive/deletion flags. A partial unique index covers active and archived owner fingerprints. Saving uses a version compare-and-swap. Triggers insert a new revisions row in the same transaction. Application routes never update historical documents.
+- Taxonomy has four levels. Documents hold a stable numeric leaf or ancestor ID. The Worker validates JSON references, including all ordered quiz items (question UUID, immutable revision and assigned marks). A single join over json_each resolves the author-owned question snapshots. These JSON edges are application-validated, not SQL foreign keys. Release to revision uses a composite foreign key.
+- A release pins a numbered revision. A trigger withdraws the previous live or pending release on replacement and invalidates its link digest. Archive and soft deletion withdraw releases of that work. Quiz snapshots retain referenced questions even if bank entries change. Unavailable bank entries prevent a new publication. Private grants are frozen in the revision. Unlisted link digests are distinct from account tokens.
+- Reports address a release and zero-based question position. Review updates and report resolutions append audit records. A personal bookmark points to a release and grants no access. The public catalog always rechecks visibility and availability.
+- A future live sitting can reference releases.id and bind a separate unique expiring join-code digest to the sitting. There is no live join-code endpoint or attempt implementation in this phase.
+
 ## Local identity schema
 
 Apply [0001_identity.sql](../database/migrations/0001_identity.sql) then [0002_admin_grants.sql](../database/migrations/0002_admin_grants.sql) with npm run db:migrate. These migrations are authoritative. Only permission definitions and role mappings are seeded.

@@ -224,6 +224,8 @@ export default function AccountPage() {
     <div className="wrap page workspace">
       <nav>
         <Link to="/dashboard">Dashboard</Link>
+        <Link to="/create">Quiz Studio</Link>
+        <Link to="/bank">Question bank</Link>
         <Link to="/settings">Settings</Link>
         {isAdmin(user) && <Link to="/admin">Admin</Link>}
         <Action

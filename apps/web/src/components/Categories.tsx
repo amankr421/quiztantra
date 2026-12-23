@@ -32,8 +32,8 @@ export function Categories({ browse = false }: { browse?: boolean }) {
         <div className="notice" role="status">
           <strong>{selected[0]}</strong>
           <p>
-            No published tests yet. Try a sample assessment while the library is
-            in development.
+            No published tests in this sample collection. Browse the reviewed
+            library for current releases.
           </p>
           <Button asChild variant="outline" size="compact">
             <Link to="/#sample">Try the preview</Link>
@@ -70,9 +70,12 @@ export function Library() {
       <Badge>Library preview</Badge>
       <h1>Explore Tests</h1>
       <p>
-        Browse planned categories. No official or community tests are published
-        yet.
+        Browse the sample categories or open the reviewed question and quiz
+        library.
       </p>
+      <Button asChild variant="outline">
+        <Link to="/library">Published library</Link>
+      </Button>
       <Categories browse />
     </section>
   );

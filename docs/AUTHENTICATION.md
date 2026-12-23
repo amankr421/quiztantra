@@ -10,7 +10,7 @@ The shorter minimum is a usability decision. [NIST SP 800-63B](https://pages.nis
 
 ## Request and session boundaries
 
-The React shell uses TanStack Query for current-account data, React Hook Form and Zod for sign-in and registration, and explicit forms for account changes. Hono serves /api/v1 on the same origin. Only JSON POSTs with exact configured Origin and X-QuizTantra: web are accepted for mutations. An existing session additionally requires X-CSRF derived from the random cookie and returned by GET /me. CORS grants no external origin. Clients refresh session state after rotation. Error responses have a safe message and request ID. No body or raw credential logging. The Worker applies a 16 KiB body limit. Static _headers restrict scripts to self and prevent framing. Inline styles remain available for the UI primitives.
+The React shell uses TanStack Query for current-account data, React Hook Form and Zod for sign-in and registration, and explicit forms for account changes. Hono serves /api/v1 on the same origin. Only JSON POSTs with exact configured Origin and X-QuizTantra: web are accepted for mutations. An existing session additionally requires X-CSRF derived from the random cookie and returned by GET /me. CORS grants no external origin. Clients refresh session state after rotation. Error responses have a safe message and request ID. No body or raw credential logging. Identity requests retain a 16 KiB limit. Only Studio save and import allow up to 256 KiB. Static _headers restrict scripts to self and prevent framing. Inline styles remain available for the UI primitives.
 
 Email normalization trims and lowercases without provider-specific folding. Strict object schemas reject unrecognized fields. Public registration always starts at student. Unique email and a D1 batch prevent duplicate partial accounts. Registration and recovery requests return generic accepted responses. Verification requires the password as well as the emailed token to discourage pre-registration of another person's address. Login hashes a dummy candidate on unknown email. Only verified active accounts receive a session.
 
@@ -23,14 +23,15 @@ The opaque cookie is random 256-bit material. D1 stores its SHA-256 digest and a
 |Grant|Student|Teacher|Admin|Super Admin|
 |---|---|---|---|---|
 |Own profile, preferences, sessions and export|Yes|Yes|After MFA|After MFA|
-|quiz.private, future private creation and sharing|Yes|Yes|Yes|Yes|
+|quiz.private, private creation and sharing|Yes|Yes|Yes|Yes|
+|content.review, independent moderation and taxonomy|No|No|After MFA|After MFA|
 |class.host, future classroom use|No|Yes|Yes|Yes|
 |users.read|No|No|Yes|Yes|
 |users.manage|No|No|Configurable, students and teachers only|Yes|
 |audit.read|No|No|Configurable|Yes|
 |roles.grant, privileged promotions and admin permissions|No|No|No|Yes|
 
-Admin actions require a second factor, current password and confirmation. No self-management via admin actions. Enroll a passkey as a verified non-staff user before promotion. SimpleWebAuthn verifies RP ID, exact origin, one-use session challenge, signature and user verification. Challenges expire after 180 seconds. A successful assertion rotates the session. A password-only staff session can access basic own identity, logout and MFA, never admin data. One passkey per account currently. The private-quiz and classroom grants reserve scope only. A permission change invalidates affected admin sessions. D1 guards the last active Super Administrator against status change and demotion.
+Admin actions require a second factor, current password and confirmation. No self-management via admin actions. Enroll a passkey as a verified non-staff user before promotion. SimpleWebAuthn verifies RP ID, exact origin, one-use session challenge, signature and user verification. Challenges expire after 180 seconds. A successful assertion rotates the session. A password-only staff session can access basic own identity, logout and MFA, never admin data. One passkey per account currently. The classroom grant reserves future scope. Quiz authorship is active. A permission change invalidates affected admin sessions. D1 guards the last active Super Administrator against status change and demotion.
 
 ## Mail and provider readiness
 

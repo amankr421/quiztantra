@@ -1,0 +1,417 @@
+import { useState, lazy, Suspense } from "react";
+import { Link, useNavigate } from "react-router";
+import { useSession } from "@/lib/session";
+import { useQuery } from "@tanstack/react-query";
+import { Notice, Loading } from "@/components/ui/common";
+import { Button } from "@/components/ui/button";
+import {
+  kinds,
+  levels,
+  blankQuestion,
+  blankQuiz,
+  call,
+  save,
+  action,
+  link,
+  type Work,
+  type Question,
+  type Doc,
+  type Term,
+  type Target,
+} from "./shared";
+import { Run, Field, Select, Taxon, Pages, termName } from "./Controls";
+import { QuestionForm, Preview, type Saved } from "./Question";
+const Import = lazy(() =>
+  import("./Import").then((m) => ({ default: m.Import })),
+);
+export function History({ id }: { id: string }) {
+  const [version, set] = useState(0);
+  const versions = useQuery({
+    queryKey: ["history", id],
+    queryFn: () =>
+      call<{ versions: { version: number; created: number }[] }>("works/" + id),
+    staleTime: 0,
+  });
+  const row = useQuery({
+    queryKey: ["revision", id, version],
+    enabled: !!version,
+    queryFn: () => call<Question>("works/" + id + "/" + version),
+  });
+  return (
+    <div className="sheet-edit">
+      <h3>Version history</h3>
+      {(versions.error || row.error) && (
+        <Notice urgent>Unable to load history.</Notice>
+      )}
+      <div className="tools">
+        {versions.data?.versions.map((v) => (
+          <button key={v.version} onClick={() => set(v.version)}>
+            v{v.version} · {new Date(v.created * 1000).toLocaleDateString()}
+          </button>
+        ))}
+      </div>
+      {row.data && <Preview q={row.data} solution={row.data} />}
+    </div>
+  );
+}
+export function Publish({ w, refresh }: { w: Work; refresh: () => unknown }) {
+  const [url, set] = useState("");
+  const quiz = "items" in w.doc;
+  const live = w.state === "live" || w.state === "pending";
+  const permanent =
+    w.release &&
+    w.state === "live" &&
+    (!("items" in w.doc) || w.doc.access !== "unlisted") &&
+    w.published === w.version
+      ? link(w.release)
+      : "";
+  return (
+    <>
+      {live && (
+        <small>
+          {w.state} · v{w.published}
+        </small>
+      )}
+      {w.state === "returned" && (
+        <Notice urgent>Changes requested · {w.reason}</Notice>
+      )}
+      {!w.archived && (
+        <Run
+          run={async () => {
+            if (
+              !confirm(
+                (live
+                  ? "Replace the previous release and revoke its links? "
+                  : "") +
+                  (quiz && "items" in w.doc && w.doc.access !== "public"
+                    ? "Publish this version?"
+                    : "Submit this version for public review?"),
+              )
+            )
+              return;
+            const r = await action(w, "publish");
+            set(r.state === "live" ? link(r.release, r.token) : "");
+            refresh();
+          }}
+        >
+          {!quiz ? "Submit for review" : live ? "Republish" : "Publish"}
+        </Run>
+      )}
+      {live && (
+        <Run
+          run={async () => {
+            if (confirm("Withdraw this release and revoke access?")) {
+              await action(w, "withdraw");
+              set("");
+              refresh();
+            }
+          }}
+        >
+          Unpublish
+        </Run>
+      )}
+      {(url || permanent) && live && (
+        <label className="share">
+          Share link · save unlisted links now. Republish to rotate.
+          <input
+            className="field"
+            readOnly
+            value={url || permanent}
+            onFocus={(e) => e.target.select()}
+          />
+        </label>
+      )}
+    </>
+  );
+}
+export function Bank({
+  terms,
+  quizzes = false,
+  add,
+}: {
+  terms: Term[];
+  quizzes?: boolean;
+  add?: (rows: Saved[]) => void;
+}) {
+  const nav = useNavigate();
+  const session = useSession();
+  const [mode, open] = useState<"list" | "import" | "form">("list"),
+    [initial, edit] = useState(blankQuestion()),
+    [target, choose] = useState<Target>(),
+    [history, view] = useState(""),
+    [notice, say] = useState("");
+  const [filters, filter] = useState({
+    q: "",
+    difficulty: "All levels",
+    type: "All types",
+    sort: "recent",
+    category: 0,
+    archived: false,
+    page: 1,
+  });
+  const update = (f: Partial<typeof filters>) =>
+    filter({ ...filters, page: 1, ...f });
+  const { q, difficulty, type, sort, category, archived, page } = filters;
+  const args = new URLSearchParams({
+    q,
+    kind: quizzes ? "quiz" : "question",
+    difficulty: levels.includes(difficulty as Question["difficulty"])
+      ? difficulty
+      : "",
+    type: kinds.some((k) => k === type) ? type : "",
+    sort,
+    category: category ? String(category) : "",
+    archived: archived ? "1" : "0",
+    page: String(page),
+  });
+  const list = useQuery({
+    queryKey: ["works", session.data?.id, args.toString()],
+    queryFn: () => call<{ rows: Work[]; more: boolean }>("works?" + args),
+    staleTime: 0,
+  });
+  const close = () => {
+    open("list");
+    choose(undefined);
+  };
+  const finish = (rows: Saved[]) => {
+    close();
+    update({
+      q: "",
+      archived: false,
+      category: 0,
+      difficulty: "All levels",
+      type: "All types",
+      sort: "recent",
+    });
+    say(rows.length + " saved to your bank.");
+    void list.refetch();
+    add?.(rows);
+  };
+  function start(doc: Question, t?: Target) {
+    edit(doc);
+    choose(t);
+    open("form");
+    say("");
+  }
+  if (mode === "form")
+    return (
+      <QuestionForm
+        terms={terms}
+        initial={initial}
+        target={target}
+        done={(r) => finish([r])}
+        cancel={close}
+      />
+    );
+  if (mode === "import")
+    return (
+      <Suspense fallback={<Loading />}>
+        <Import terms={terms} done={finish} cancel={close} />
+      </Suspense>
+    );
+  const first = category || terms.find((t) => !t.retired)?.id || 1;
+  return (
+    <>
+      <div className="tools">
+        {quizzes ? (
+          <Run
+            primary
+            run={async () =>
+              nav("/create/" + (await save(blankQuiz(first))).id)
+            }
+          >
+            New quiz
+          </Run>
+        ) : (
+          <>
+            <Button size="compact" onClick={() => start(blankQuestion(first))}>
+              New question
+            </Button>
+            <Button
+              variant="outline"
+              size="compact"
+              onClick={() => open("import")}
+            >
+              Import questions
+            </Button>
+          </>
+        )}
+        {!add && (
+          <button
+            aria-pressed={archived}
+            onClick={() => update({ archived: !archived })}
+          >
+            {archived ? "Back to active" : "View archive"}
+          </button>
+        )}
+      </div>
+      {notice && <Notice>{notice}</Notice>}
+      <div className="filters">
+        <Field
+          label={quizzes ? "Search quizzes" : "Search prompts or tags"}
+          limit={120}
+          value={q}
+          set={(q) => update({ q })}
+        />
+        <Taxon
+          terms={terms}
+          all
+          value={category}
+          set={(category) => update({ category })}
+        />
+        <Select
+          label="Level"
+          value={difficulty}
+          options={["All levels", ...levels]}
+          set={(difficulty) => update({ difficulty })}
+        />
+        {!quizzes && (
+          <Select
+            label="Format"
+            value={type}
+            options={["All types", ...kinds]}
+            set={(type) => update({ type })}
+          />
+        )}
+        <Select
+          label="Sort"
+          value={sort}
+          options={["recent", "old", "title"]}
+          set={(sort) => update({ sort })}
+        />
+      </div>
+      {list.isPending ? (
+        <Loading />
+      ) : list.error ? (
+        <Notice urgent>{list.error.message}</Notice>
+      ) : (
+        <>
+          {!list.data.rows.length && (
+            <p className="empty">
+              {archived
+                ? "No archived items."
+                : q ||
+                    category ||
+                    type !== "All types" ||
+                    difficulty !== "All levels"
+                  ? "No matches. Try different filters."
+                  : quizzes
+                    ? "Create your first quiz to start a draft."
+                    : "Write a question or preview a file to build your bank."}
+            </p>
+          )}
+          {list.data.rows.map((w) => {
+            const d = w.doc;
+            const copy = async (doc: Doc) => {
+              if ("items" in doc) {
+                const saved = await save({
+                  ...doc,
+                  title: ("Copy of " + doc.title).slice(0, 160),
+                  access: "private",
+                  participants: "",
+                });
+                nav("/create/" + saved.id);
+              } else
+                start({
+                  ...doc,
+                  title: ("Copy of " + doc.title).slice(0, 2000),
+                });
+            };
+            return (
+              <article className="work-row" key={w.id}>
+                <small>
+                  {termName(terms, d.category)} · {d.difficulty} ·{" "}
+                  {"items" in d
+                    ? d.items.length + " questions"
+                    : d.type +
+                      " · " +
+                      d.marks +
+                      (d.marks === 1 ? " mark" : " marks")}{" "}
+                  · v{w.version}
+                </small>
+                <h3>{d.title || "Untitled quiz"}</h3>
+                {"answers" in d && (
+                  <details>
+                    <summary>Preview answer</summary>
+                    <Preview q={d} solution={d} />
+                  </details>
+                )}
+                <div className="tools">
+                  {add && "answers" in d ? (
+                    <Button
+                      size="compact"
+                      onClick={() =>
+                        add([{ id: w.id, version: w.version, doc: d }])
+                      }
+                    >
+                      Add to quiz
+                    </Button>
+                  ) : (
+                    <>
+                      {!archived &&
+                        ("items" in d ? (
+                          <Button size="compact" asChild>
+                            <Link to={"/create/" + w.id}>Edit quiz</Link>
+                          </Button>
+                        ) : (
+                          <button
+                            onClick={() =>
+                              start(d, { id: w.id, version: w.version })
+                            }
+                          >
+                            Edit
+                          </button>
+                        ))}
+                      {!archived && <Run run={() => copy(d)}>Duplicate</Run>}
+                      {"answers" in d && (
+                        <button
+                          onClick={() => view(history === w.id ? "" : w.id)}
+                        >
+                          History
+                        </button>
+                      )}
+                      <Publish w={w} refresh={() => list.refetch()} />
+                      <Run
+                        run={async () => {
+                          if (
+                            archived ||
+                            confirm("Archive this item and stop sharing it?")
+                          ) {
+                            await action(w, archived ? "restore" : "archive");
+                            await list.refetch();
+                          }
+                        }}
+                      >
+                        {archived ? "Restore" : "Archive"}
+                      </Run>
+                      <Run
+                        run={async () => {
+                          if (
+                            confirm(
+                              "Delete from your library? Existing quiz snapshots keep their question versions.",
+                            )
+                          ) {
+                            await action(w, "delete");
+                            await list.refetch();
+                          }
+                        }}
+                      >
+                        Delete
+                      </Run>
+                    </>
+                  )}
+                </div>
+                {history === w.id && <History id={w.id} />}
+              </article>
+            );
+          })}
+          <Pages
+            page={page}
+            more={list.data.more}
+            set={(n) => update({ page: n })}
+          />
+        </>
+      )}
+    </>
+  );
+}

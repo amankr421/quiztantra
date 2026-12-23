@@ -1,5 +1,16 @@
 # Phase record
 
+## Phase 3 · Question bank and Quiz Studio
+
+Phase 2 was manually approved and the remaining localhost changes pushed at d6035e3. Phase 3 delivers the [Studio guide](STUDIO.md), [content schema](DATABASE_DESIGN.md) and [API](API_DESIGN.md). Read-only legacy review found 330 entries and 329 distinct normalized prompts. Rights and factual checks remain unresolved. No legacy questions were imported.
+
+Applied 0003_studio.sql and 0004_library.sql locally without resetting D1. Verified the existing account remained verified. The persistent database had 28 taxonomy entries, zero works and zero bookmarks after testing. The Worker returned 401 for guest owner requests. Chrome loaded the local catalog and redirected guest bank, editor and moderation navigations to login.
+
+- Strict TypeScript, ESLint, Prettier, 32 Vitest tests, production frontend and Wrangler dry-run passed. npm audit reported zero known vulnerabilities. The shared entry chunk still triggers the Vite size warning at 503.87 kB minified. Studio loads separately at 292.60 kB minified. Worker dry-run measured 288.72 KiB gzip.
+- Authentication and Studio integration passed on disposable Miniflare D1. Cases include duplicate and mixed batches, ownership, stale updates, account grants, scheduled and expiring access, answer exclusion, revocation, independent review, taxonomy, private bookmarks and preservation of published question versions.
+- Chrome passed ordinary author CRUD, image and code persistence, history, XLSX/CSV/JSON template previews, JSON and pasted imports, quiz reorder, draft reload, guest unlisted preview, public submission, virtual passkey staff authentication, taxonomy creation, approval, saving to library, reporting, return and account recovery. Seven widths from 320 to 1920 were checked for overflow in light and dark. Automated axe checks ran at the end of each theme sweep. Ignored screenshots at 390, 768 and 1440 are in .cache/phase3. The separate public suite passed 60 of 60 across Chromium, Firefox and WebKit.
+- No remote database, external image storage, live mail, hosted capacity validation, scoring or attempt engine. Resolve retention, media growth and operational moderation before public launch. Stop at the Phase 3 manual review gate.
+
 ## Phase 2 local authentication follow-up
 
 Standardized the app on localhost:8787 with npm run dev. The standalone Vite server returned HTML for /api/v1/me. Legacy browser navigation now redirects to Wrangler and local authentication screens link to the loopback mailbox. See [existing account instructions](LOCAL_DEVELOPMENT.md).

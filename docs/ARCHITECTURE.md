@@ -1,5 +1,11 @@
 # Proposed architecture
 
+## Phase 3 implementation
+
+The lazy-loaded Studio at apps/web/src/studio uses React Query for owner and review lists. It serializes debounced draft saves against the last acknowledged version. The Worker enforces ownership, publication, release access and answer filtering in apps/api/src/studio.ts. Browser and Worker validate the same document contracts from packages/validation/studio.ts. CSV, JSON, text and Excel parsing happen locally. The Worker receives bounded JSON and independently checks it. Render LaTeX as restricted KaTeX MathML and code as text. Keep the share fragment out of HTTP URLs.
+
+See [Studio operations](STUDIO.md) and [storage boundaries](DATABASE_DESIGN.md). These modules stop at publication and preview. No attempt state, answer release or exam timing is implemented.
+
 ## Implemented in Phase 2
 
 Wrangler serves the built Paper Lab SPA and dispatches /api/* to the strict TypeScript Hono Worker. React Router, TanStack Query and the session client consume same-origin JSON. Worker middleware in apps/api/src/index.ts assigns request IDs, handles errors, checks origin, body size, rate, sessions and CSRF. core.ts owns binding types, validation helpers, prepared statements, session lookup and permission checks. auth.ts, account.ts, factor.ts and admin.ts keep route-specific schemas, queries and operations together. security.ts isolates password hashing in a private SQLite-backed Durable Object. mail.ts selects the configured delivery adapter.

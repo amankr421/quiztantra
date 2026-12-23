@@ -2,7 +2,7 @@
 
 ## Current gate
 
-Phase 1 Paper Lab approved at 0b7c36c. Phase 2 account and administration workflows implemented and exercised locally. Review the [verification record](PROGRESS.md) before approving Phase 3. No question bank or Quiz Studio implementation yet. Keep hosted capacity, sender delivery, retention and recovery checks open before production.
+Phase 1 Paper Lab and Phase 2 accounts approved. Phase 3 implements bank management, imports, draft authoring, publication, the reviewed catalog, report handling and restricted sharing locally. Read [Studio operations](STUDIO.md) and [test evidence](PROGRESS.md). Wait for manual review and explicit approval before Phase 4. Keep hosted validation and data-retention gates open.
 
 Paper Lab is approved. Each increment prioritizes reliable working journeys, accurate content and secure data handling. Keep components separate from assessment, identity and ML rules. Test mobile, accessibility and performance continuously. Schedule dedicated cross-product UI/UX refinement in Phase 14 after major functionality, before final regression and release checks. Sprint styling is reserved for optional game modes.
 

@@ -1,5 +1,13 @@
 # Security and privacy decisions
 
+## Phase 3 content boundaries
+
+The Worker scopes draft queries and revision joins to the signed-in owner, checks staff MFA and uses explicit preview fields. Correct answers, explanations, sources, invitation IDs and solution tags remain on the author or moderation side. Treat every displayed prompt, option, code snippet, alt description and image as participant-visible. Authors must avoid putting solutions or sensitive data in these fields.
+
+Access is checked per request. The server stores unlisted digests and expires access after 30 days from publication or opening. The interface consumes fragment secrets before routing. Treat shared links as credentials. Never enable analytics or request-body logging on those paths. Private audience IDs stay in historical version documents. Admin review covers public submissions and specifically reported private positions. Deletion requests disable access and suppress publications through the owner status check. Identity exports do not yet include content. Complete content export, historical grant retention and physical erasure procedures before accepting real personal data.
+
+Studio writes use 180 requests per user per 15 minutes, including 20 import requests and 10 reports per respective window. Autosave has a separate 500 per network window. Other POSTs retain the 100 per network window. Revisit shared-campus traffic, GET scan cost, file decoding, moderation operations and storage retention before production.
+
 ## Implemented scope
 
 See [identity controls and role matrix](AUTHENTICATION.md) for the current trust boundaries, retention gaps and disabled providers. Use only synthetic data in local development. The public notices describe the local preview. Deletion requests disable access and require operator follow-up. Review sender reliability, MFA recovery, throttling under shared networks, backup erasure, retention jobs and hosted limits before processing real learner data. Later-phase controls below are targets.

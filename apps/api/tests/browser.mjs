@@ -1,3 +1,4 @@
+import { author, moderate } from "./studio-browser.mjs";
 import { site } from "./site.mjs";
 import { origin } from "./harness.mjs";
 import { chromium, expect } from "@playwright/test";
@@ -17,7 +18,7 @@ page.on("pageerror", () => issues.push("script"));
 page.on("console", (m) => {
   if (m.type() === "error") issues.push("console");
 });
-page.setDefaultTimeout(7000);
+page.setDefaultTimeout(12000);
 const email = "staff@example.test",
   newPass = randomUUID();
 let password = randomUUID();
@@ -28,6 +29,7 @@ const click = (name) => page.getByRole("button", { name, exact: true }).click();
 const heading = (name) =>
   page.getByRole("heading", { name, exact: true }).first().waitFor();
 async function check(screen) {
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.evaluate(() => document.fonts.ready);
   for (const theme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme: theme });
@@ -43,7 +45,7 @@ async function check(screen) {
       );
       if ([390, 768, 1440].includes(width) && !process.env.CI)
         await page.screenshot({
-          path: ".cache/phase2/" + screen + "-" + theme + "-" + width + ".png",
+          path: ".cache/phase3/" + screen + "-" + theme + "-" + width + ".png",
           fullPage: true,
         });
     }
@@ -109,8 +111,19 @@ async function login() {
   await page.waitForURL("**/dashboard");
 }
 try {
-  mkdirSync(".cache/phase2", { recursive: true });
-  await register("learner@example.test", randomUUID(), false);
+  mkdirSync(".cache/phase3", { recursive: true });
+  const learner = randomUUID();
+  await register("learner@example.test", learner, false);
+  await author({
+    page,
+    go,
+    fill,
+    click,
+    heading,
+    check,
+    email: "learner@example.test",
+    password: learner,
+  });
   await register(email, password, true);
   await login();
   await page.getByText("Email verified", { exact: false }).waitFor();
@@ -208,6 +221,7 @@ try {
     ).first("n"),
     0,
   );
+  await moderate({ page, click, heading, fill, check, go });
   await click("Log out");
   await heading("Welcome back");
   await go("/forgot-password");
@@ -234,7 +248,10 @@ try {
     e.name,
     e.stack
       ?.split("\n")
-      .filter((line) => line.includes("browser.mjs:"))
+      .filter(
+        (line) =>
+          line.includes("browser.mjs:") || line.includes("studio-browser.mjs:"),
+      )
       .slice(-2),
   );
   process.exitCode = 1;
