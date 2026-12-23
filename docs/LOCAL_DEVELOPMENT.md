@@ -1,5 +1,19 @@
 # Running QuizTantra locally
 
+## One local application
+
+Run `npm run dev` once from the repository root after installing dependencies. Keep that terminal open. If the app is already running, open [localhost:8787](http://localhost:8787/) directly. The same dev script from apps/web now delegates to the root. The integrated server owns the browser pages and /api/v1 under the same origin. Do not start standalone Vite. An old Vite server using the updated config redirects browser navigations from 5173 to 8787. A normal start does not require a listener on 5173.
+
+### Existing account awaiting verification
+
+1. Open the separate [development inbox](http://127.0.0.1:8788/) in a browser tab. Use the numeric host and trailing slash. No external email is sent.
+2. If there is no verification message for your address, open [Resend verification](http://localhost:8787/resend), enter the same email and choose **Send verification link**. Allow at least 60 seconds between sends. Refresh the inbox.
+3. Under **Verify your QuizTantra email**, check your address and choose **Open link** on the newest matching message. The page removes the secret fragment immediately. Enter the registration password and choose **Verify email**. If you refresh before submitting, reopen the link from the inbox.
+4. After confirmation open [Sign in](http://localhost:8787/login). If you forgot the password, use [Forgot password](http://localhost:8787/forgot-password) and open the newest matching **Reset your QuizTantra password** email. After resetting an unverified account, request a new verification email and use the new password.
+5. The mailbox lasts 15 minutes per message and clears on restart. The account stays in this repository's local D1. Do not re-register, reset D1 or manually change verification flags.
+
+## First run
+
 Use Node 24 and npm 11 from this repository root. No Docker, paid subscription, cloud login or external mail account is needed.
 
 1. Run `npm ci --ignore-scripts` and `npm run dev`. This builds the SPA, runs `npm run db:migrate` against local quiztantra-db and starts Wrangler plus a separate in-memory inbox. Stop with Ctrl+C. Restart after frontend edits. Use the exact hostname [localhost:8787](http://localhost:8787/) to keep cookies, CSRF and WebAuthn origins consistent. Check [/api/v1/health](http://localhost:8787/api/v1/health). Vite alone does not run the API.

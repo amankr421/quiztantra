@@ -17,7 +17,7 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open [QuizTantra](http://localhost:8787/) and [register](http://localhost:8787/register). Check the [development inbox](http://127.0.0.1:8788/) in a separate tab. The integrated command builds the SPA, applies local D1 migrations and starts Wrangler and the inbox. See [local setup, reset and Super Admin bootstrap](docs/LOCAL_DEVELOPMENT.md) and [authentication and grants](docs/AUTHENTICATION.md).
+Open [QuizTantra](http://localhost:8787/) and [register](http://localhost:8787/register). Check the [development inbox](http://127.0.0.1:8788/) in a separate tab. Use http://localhost:8787 for all app pages. Port 5173 was the standalone frontend and cannot authenticate. The integrated command builds the SPA, applies local D1 migrations and starts Wrangler and the inbox. See [local setup, reset and Super Admin bootstrap](docs/LOCAL_DEVELOPMENT.md) and [authentication and grants](docs/AUTHENTICATION.md).
 
 ## Verify changes
 

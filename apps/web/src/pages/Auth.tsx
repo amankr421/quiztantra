@@ -60,6 +60,11 @@ export default function Auth() {
   } = useForm<Fields>();
   const [error, setError] = useState(""),
     [success, setSuccess] = useState("");
+  const showInbox =
+    window.location.origin === "http://localhost:8787" &&
+    (login ||
+      (!!success &&
+        (signup || action === "resend" || action === "reset-request")));
   const nav = useNavigate();
   const session = useSession();
   const submit = handleSubmit(async (values) => {
@@ -176,6 +181,20 @@ export default function Auth() {
             {isSubmitting ? "Please wait…" : label}
           </Button>
         </form>
+      )}
+      {showInbox && (
+        <p>
+          Local emails go to the{" "}
+          <a
+            href="http://127.0.0.1:8788/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            development inbox
+          </a>
+          . Refresh it and open the newest link for your address. Messages
+          disappear after 15 minutes or a server restart.
+        </p>
       )}
       <div className="auth-links">
         {!login && <Link to="/login">Sign in</Link>}

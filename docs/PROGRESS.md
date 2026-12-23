@@ -1,5 +1,11 @@
 # Phase record
 
+## Phase 2 local authentication follow-up
+
+Standardized the app on localhost:8787 with npm run dev. The standalone Vite server returned HTML for /api/v1/me. Legacy browser navigation now redirects to Wrangler and local authentication screens link to the loopback mailbox. See [existing account instructions](LOCAL_DEVELOPMENT.md).
+
+Verified on the running Wrangler server with Chrome and a disposable identity. Tested registration, rejection before verification, opening the actual inbox link, verification, login, reload, logout, protected redirect, forgot password, reset through the inbox, old password rejection and new login. Removed the synthetic account and confirmed the original account count was restored. No change to authentication policy or database schema.
+
 ## Phase 2 password usability follow-up
 
 New passwords share one browser and Worker policy. Added keyboard-accessible visibility controls, live feedback and confirmation mismatch messages in Paper Lab. Existing credentials remain unchanged. See [authentication](AUTHENTICATION.md) for the shorter minimum, local common-password checks and limitations.
