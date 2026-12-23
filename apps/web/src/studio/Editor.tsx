@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { useRetry, RateLimited } from "@/lib/session";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Notice, Loading } from "@/components/ui/common";
@@ -61,38 +62,48 @@ function Compose({
   const [pane, show] = useState("Build"),
     [editing, edit] = useState(-1),
     [warning, warn] = useState(""),
-    [error, fail] = useState(""),
+    [failure, fail] = useState<unknown>(),
     [busy, working] = useState(false);
   const lock = useRef(false);
-  const dirty = doc !== saved.doc;
+  const { seconds, message: error } = useRetry(failure);
+  const dirty =
+    doc !== saved.doc && JSON.stringify(doc) !== JSON.stringify(saved.doc);
   const update = (v: Partial<Quiz>) => {
     set((q) => ({ ...q, ...v }));
-    fail("");
+    if (!seconds) fail(undefined);
     warn("");
   };
-  async function persist() {
-    if (lock.current || !dirty) return;
-    const parsed = quiz.safeParse(doc);
-    if (!parsed.success) {
-      fail(issue(parsed.error));
-      return;
-    }
-    lock.current = true;
-    working(true);
-    try {
-      const row = await save(parsed.data, {
-        id: initial.id,
-        version: saved.version,
-      });
-      record({ version: row.version, doc });
-      fail("");
-    } catch (e) {
-      fail((e as Error).message);
-    } finally {
-      lock.current = false;
-      working(false);
-    }
-  }
+  const persist = useCallback(
+    async function persist() {
+      if (lock.current || !dirty || seconds) return;
+      const parsed = quiz.safeParse(doc);
+      if (!parsed.success) {
+        fail(Error(issue(parsed.error)));
+        return;
+      }
+      lock.current = true;
+      working(true);
+      try {
+        if (JSON.stringify(parsed.data) === JSON.stringify(saved.doc)) {
+          set(parsed.data);
+          fail(undefined);
+          return;
+        }
+        const row = await save(parsed.data, {
+          id: initial.id,
+          version: saved.version,
+        });
+        record({ version: row.version, doc });
+        fail("");
+      } catch (e) {
+        fail(e);
+      } finally {
+        lock.current = false;
+        working(false);
+      }
+    },
+    [dirty, doc, saved, seconds, initial.id],
+  );
   useEffect(() => {
     if (!dirty) return;
     const quit = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -109,13 +120,15 @@ function Compose({
     window.addEventListener("beforeunload", quit);
     document.addEventListener("click", leave, true);
     const t =
-      !busy && !error ? setTimeout(() => void persist(), 1000) : undefined;
+      !busy && !seconds && (!error || failure instanceof RateLimited)
+        ? setTimeout(() => void persist(), 1500)
+        : undefined;
     return () => {
       clearTimeout(t);
       window.removeEventListener("beforeunload", quit);
       document.removeEventListener("click", leave, true);
     };
-  });
+  }, [dirty, busy, error, failure, persist, seconds]);
   const items = doc.items;
   const add = (rows: Saved[]) => {
     if (
@@ -162,7 +175,7 @@ function Compose({
               ? "Unsaved changes"
               : "Saved · v" + saved.version}
         </span>
-        <Run disabled={busy || !dirty} run={persist}>
+        <Run disabled={busy || !dirty || seconds > 0} run={persist}>
           Save now
         </Run>
       </div>
@@ -342,8 +355,8 @@ function Compose({
             />
             {(["opens", "closes"] as const).map((key) => (
               <label key={key}>
-                {key === "opens" ? "Available from" : "Available until"} · local
-                time
+                {key === "opens" ? "Available from" : "Available until"} ·{" "}
+                {Intl.DateTimeFormat().resolvedOptions().timeZone}
                 <input
                   className="field"
                   type="datetime-local"
@@ -359,6 +372,10 @@ function Compose({
               </label>
             ))}
           </div>
+          <p>
+            Leave the start blank to open immediately and the end blank for no
+            scheduled closing. Unlisted links still expire after 30 days.
+          </p>
           {(
             [
               ["shuffle", "Shuffle questions"],
@@ -421,14 +438,13 @@ function Compose({
             replace it or unpublish to revoke access.
           </p>
           {problem && <Notice urgent>{problem}</Notice>}
-          {!dirty && !problem && (
-            <div className="tools">
-              <Publish
-                w={{ ...initial, doc, version: saved.version }}
-                refresh={refresh}
-              />
-            </div>
-          )}
+          <div className="tools">
+            <Publish
+              disabled={dirty || busy || !!problem}
+              w={{ ...initial, doc, version: saved.version }}
+              refresh={refresh}
+            />
+          </div>
         </>
       )}
     </>

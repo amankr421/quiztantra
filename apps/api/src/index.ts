@@ -70,9 +70,8 @@ app.use("*", async (c, next) => {
     if (c.req.header("Content-Type")?.split(";")[0] !== "application/json")
       refuse(415, "JSON required.");
     const net = c.req.header("cf-connecting-ip") ?? "local";
-    if (c.req.path === "/api/v1/studio/save")
-      await limit(c, "draft-network", net, 500);
-    else await limit(c, "network", net, 100);
+    if (!c.req.path.startsWith("/api/v1/studio/"))
+      await limit(c, "network", net, 100);
     if (c.req.path === "/api/v1/auth/register")
       await limit(c, "signup", net, 12, 3600);
   }

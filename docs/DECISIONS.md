@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 3 publication reliability
+
+Separate Studio routes by operation and apply network and account limits independently of login. A private preview may legitimately deny a guest. Refresh the session on a 401 only if the client had a signed-in account. Keep release replacement explicit and conditional on both draft version and latest release. Show links according to the live audience. Never store unlisted secrets for later retrieval.
+
 ## Phase 3 decisions
 
 - Keep D1 as the only persistent application store. Use relational ownership, revision, release, report and audit boundaries around strict JSON documents. Ordered item references pin exact bank versions and per-quiz marks.

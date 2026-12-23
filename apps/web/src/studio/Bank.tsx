@@ -54,22 +54,34 @@ export function History({ id }: { id: string }) {
     </div>
   );
 }
-export function Publish({ w, refresh }: { w: Work; refresh: () => unknown }) {
-  const [url, set] = useState("");
+export function Publish({
+  w,
+  refresh,
+  disabled = false,
+}: {
+  w: Work;
+  refresh: () => unknown;
+  disabled?: boolean;
+}) {
+  const [issued, set] = useState<{ id: string; url: string }>();
+  const [copied, copy] = useState("");
   const quiz = "items" in w.doc;
   const live = w.state === "live" || w.state === "pending";
-  const permanent =
-    w.release &&
-    w.state === "live" &&
-    (!("items" in w.doc) || w.doc.access !== "unlisted") &&
-    w.published === w.version
-      ? link(w.release)
+  // A draft can have a different audience from the version still live.
+  const url =
+    w.release && w.state === "live"
+      ? w.publishedAccess === "unlisted"
+        ? issued?.id === w.release
+          ? issued.url
+          : ""
+        : link(w.release)
       : "";
   return (
     <>
       {live && (
         <small>
-          {w.state} · v{w.published}
+          {w.state} · v{w.published} · {w.publishedAccess}
+          {w.version !== w.published && " · draft v" + w.version}
         </small>
       )}
       {w.state === "returned" && (
@@ -77,6 +89,7 @@ export function Publish({ w, refresh }: { w: Work; refresh: () => unknown }) {
       )}
       {!w.archived && (
         <Run
+          disabled={disabled}
           run={async () => {
             if (
               !confirm(
@@ -90,8 +103,13 @@ export function Publish({ w, refresh }: { w: Work; refresh: () => unknown }) {
             )
               return;
             const r = await action(w, "publish");
-            set(r.state === "live" ? link(r.release, r.token) : "");
-            refresh();
+            set(
+              r.token
+                ? { id: r.release, url: link(r.release, r.token) }
+                : undefined,
+            );
+            copy("");
+            await refresh();
           }}
         >
           {!quiz ? "Submit for review" : live ? "Republish" : "Publish"}
@@ -102,24 +120,48 @@ export function Publish({ w, refresh }: { w: Work; refresh: () => unknown }) {
           run={async () => {
             if (confirm("Withdraw this release and revoke access?")) {
               await action(w, "withdraw");
-              set("");
-              refresh();
+              set(undefined);
+              await refresh();
             }
           }}
         >
           Unpublish
         </Run>
       )}
-      {(url || permanent) && live && (
-        <label className="share">
-          Share link · save unlisted links now. Republish to rotate.
-          <input
-            className="field"
-            readOnly
-            value={url || permanent}
-            onFocus={(e) => e.target.select()}
-          />
-        </label>
+      {w.state === "live" && !url && (
+        <p>Use your saved unlisted link or republish to issue a new one.</p>
+      )}
+      {url && (
+        <>
+          <label className="share">
+            Share link for v{w.published}
+            {w.publishedAccess === "unlisted" ? " · Save this link now." : ""}
+            <input
+              className="field"
+              readOnly
+              value={url}
+              onFocus={(e) => e.target.select()}
+            />
+          </label>
+          <Run
+            run={async () => {
+              try {
+                await navigator.clipboard.writeText(url);
+                copy(url);
+              } catch {
+                throw Error("Select the link above and copy it manually.");
+              }
+            }}
+          >
+            Copy Link
+          </Run>
+          <Button asChild size="compact" variant="outline">
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {quiz ? "Open Published Quiz" : "Open Published Question"}
+            </a>
+          </Button>
+          {copied === url && <span role="status">Link copied.</span>}
+        </>
       )}
     </>
   );

@@ -1,3 +1,4 @@
+import { useRetry } from "@/lib/session";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/common";
@@ -14,21 +15,22 @@ export function Run({
   disabled?: boolean;
 }) {
   const [busy, set] = useState(false),
-    [error, warn] = useState("");
+    [problem, warn] = useState<unknown>();
+  const { seconds, message: error } = useRetry(problem);
   return (
     <>
       <Button
         type="button"
         size="compact"
         variant={primary ? "primary" : "outline"}
-        disabled={busy || disabled}
+        disabled={busy || disabled || seconds > 0}
         onClick={async () => {
           set(true);
           warn("");
           try {
             await run();
           } catch (e) {
-            warn((e as Error).message);
+            warn(e);
           } finally {
             set(false);
           }

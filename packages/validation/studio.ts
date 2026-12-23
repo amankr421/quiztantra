@@ -184,6 +184,7 @@ export type Work<T = Doc> = {
   reason: string | null;
   published: number | null;
   release: string | null;
+  publishedAccess: string | null;
 };
 export function issue(e: z.ZodError) {
   return e.issues

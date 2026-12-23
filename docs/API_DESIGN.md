@@ -13,7 +13,7 @@ Prefix /api/v1/studio. Same-origin session, JSON, CSRF and request-ID convention
 |GET /works/:id/:version|Owner revision content|
 |POST /save|Strict doc and optional target containing id and version. New work or compare-and-swap revision. Duplicate copies have no target|
 |POST /import|1–50 question rows and confirm false for duplicate and schema preview. Confirm true repeats validation before atomic insert|
-|POST /action|Owner id of work, version and action from publish, withdraw, archive, restore or delete. Unlisted secret returned only at publication|
+|POST /action|Owner id of work, version and action from publish, withdraw, archive, restore or delete. The editor sends expectedRelease (latest release ID or null). A changed ID or version returns 409. Unlisted secret returned only at publication|
 |GET /catalog|Published page, search q, kind, category, level, collection and page. Staff may request review=1 and state including reported|
 |POST /open|Release UUID and optional unlisted token in request body. Participant field allowlist excludes solutions and invitation list|
 |POST /bookmark|Signed-in user saves or removes a public release with release and saved|
@@ -51,7 +51,7 @@ Prefix /api/v1. Success carries data and requestId. Failure carries error and re
 |POST /admin/action|id, action (suspend, restore, revoke or role), role only for role changes, current, confirm true|
 |POST /admin/permission|permission (users.manage or audit.read), enabled, current, confirm true. Applies to the admin role|
 
-Expect 400 for validation, 401 for authentication, 403 for policy refusal, 404 for missing resources, 409 for conflicts, 413 for oversized bodies, 415 for media type and 429 for throttling. Unexpected errors use generic 500 or configuration 503. Never log request bodies, sensitive headers or account search terms.
+Expect 400 for validation, 401 for authentication, 403 for policy refusal, 404 for missing resources, 409 for conflicts, 413 for oversized bodies, 415 for media type and 429 for throttling. Retry-After gives the remaining window in seconds. See [Studio limits](SECURITY_AND_PRIVACY.md). Unexpected errors use generic 500 or configuration 503. Never log request bodies, sensitive headers or account search terms.
 
 ## Future contracts and original proposals
 

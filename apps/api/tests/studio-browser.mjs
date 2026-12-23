@@ -131,6 +131,45 @@ export async function author({
   await check("quiz-settings");
   await page.setViewportSize({ width: 390, height: 844 });
   await click("Share");
+  accept();
+  await click("Publish");
+  const privateLink = await page.locator(".share input").inputValue();
+  await expect(
+    page.getByRole("link", { name: "Open Published Quiz" }),
+  ).toHaveAttribute("href", privateLink);
+  await check("private-share");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const guest = await page.context().browser().newPage();
+  try {
+    const requests = [];
+    guest.on("request", (req) => {
+      const path = new URL(req.url()).pathname;
+      if (path.endsWith("/studio/open") || path.endsWith("/me"))
+        requests.push(path);
+    });
+    await guest.goto(privateLink);
+    await guest.getByText(/This release is unavailable/).waitFor();
+    await guest.waitForTimeout(600);
+    assert.deepEqual(requests, ["/api/v1/me", "/api/v1/studio/open"]);
+    await guest.route("**/api/v1/studio/open", (route) =>
+      route.fulfill({
+        status: 429,
+        headers: { "Retry-After": "2" },
+        json: { error: "Too many requests." },
+      }),
+    );
+    await guest.reload();
+    const retry = guest.getByRole("button", { name: "Retry preview" });
+    await expect(retry).toBeDisabled();
+    await expect(guest.getByText(/Retry in \d+s/)).toBeVisible();
+    await expect(retry).toBeEnabled();
+    assert.equal(requests.length, 4);
+  } finally {
+    await guest.close();
+  }
+  accept();
+  await click("Unpublish");
+  await expect(page.locator(".share input")).toHaveCount(0);
   await page.getByLabel("Visibility").selectOption("unlisted");
   await saved();
   accept();

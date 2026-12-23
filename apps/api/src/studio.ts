@@ -38,13 +38,14 @@ function owner(c: C) {
 const moderator = (c: C) => requireUser(c, "content.review").id;
 const missing = () => refuse(404, "Content unavailable.");
 const conflict = () => refuse(409, "Content changed. Reload before saving.");
-const details = `SELECT w.id,w.version,w.doc,w.archived,r.state,r.reason,r.version published,r.id release FROM works w LEFT JOIN releases r ON r.rowid=(SELECT max(rowid) FROM releases WHERE work=w.id)`;
+const details = `SELECT w.id,w.version,w.doc,w.archived,r.state,r.reason,r.version published,r.access publishedAccess,r.id release FROM works w LEFT JOIN releases r ON r.rowid=(SELECT max(rowid) FROM releases WHERE work=w.id)`;
 type Row = {
   id: string;
   version: number;
   doc: string;
   archived: number;
   release: string | null;
+  publishedAccess: string | null;
   state: string | null;
   reason: string | null;
   published: number | null;
@@ -112,10 +113,28 @@ async function write<T>(run: () => Promise<T>) {
     throw e;
   }
 }
+// Avoid sharing capacity across unrelated operations. Match only fixed route
+// names so arbitrary URLs cannot create unlimited counter keys.
+const budgets = new Map<string, [number, number]>([
+  ["save", [600, 90]],
+  ["open", [300, 120]],
+  ["action", [240, 60]],
+  ["import", [100, 20]],
+  ["report", [60, 10]],
+  ["bookmark", [240, 60]],
+  ["term", [120, 40]],
+  ["review", [120, 40]],
+]);
 app.use("*", async (c, next) => {
-  if (c.req.method === "POST" && !c.req.path.endsWith("/open")) {
-    const uid = owner(c);
-    await limit(c, "studio", uid, 180, 900);
+  const path = c.req.path.slice("/api/v1/studio/".length);
+  const caps = budgets.get(path);
+  if (c.req.method === "POST" && caps) {
+    const net = c.req.header("cf-connecting-ip") ?? "local";
+    await limit(c, "studio-net-" + path, net, caps[0], 60);
+    const uid = path === "open" ? c.get("user")?.id : owner(c);
+    // Imports and reports have their own longer windows below.
+    if (uid && path !== "import" && path !== "report" && path !== "action")
+      await limit(c, "studio-user-" + path, uid, caps[1], 60);
   }
   await next();
 });
@@ -309,16 +328,27 @@ app.post("/action", async (c) => {
     id: key,
     version,
     action,
+    expectedRelease,
   } = await body(
     c,
     z.strictObject({
       ...base,
+      expectedRelease: id.nullable().optional(),
       action: z.enum(["archive", "restore", "delete", "publish", "withdraw"]),
     }),
   );
   const w = await mine(c, key),
     uid = owner(c);
+  await limit(
+    c,
+    "studio-user-" + action,
+    uid,
+    action === "publish" ? 30 : 60,
+    60,
+  );
   if (w.version !== version) return conflict();
+  if (expectedRelease !== undefined && expectedRelease !== w.release)
+    return conflict();
   if (action === "publish") {
     if (w.archived) return conflict();
     const d = w.doc,
@@ -334,7 +364,8 @@ app.post("/action", async (c) => {
     const result = await sql(
       c,
       `INSERT INTO releases(id,work,version,access,digest,state)
- SELECT ?,id,version,?,?,? FROM works WHERE id=? AND owner=? AND version=? AND deleted=0 AND archived=0`,
+ SELECT ?,id,version,?,?,? FROM works WHERE id=? AND owner=? AND version=? AND deleted=0 AND archived=0
+ AND (SELECT id FROM releases WHERE work=? ORDER BY rowid DESC LIMIT 1) IS ?`,
       release,
       access,
       token ? await digest(token) : null,
@@ -342,6 +373,8 @@ app.post("/action", async (c) => {
       key,
       uid,
       version,
+      key,
+      w.release,
     ).run();
     if (!result.meta.changes) return conflict();
     return ok(c, { release, token, state });

@@ -7,9 +7,13 @@ export const save = (doc: unknown, target?: Target) =>
   call<Target>("save", { doc, target });
 export const link = (release: string, token = "") =>
   location.origin + "/share/" + release + (token ? "#" + token : "");
-export const action = (target: Target, action: string) =>
+export const action = (
+  target: Target & { release?: string | null },
+  action: string,
+) =>
   call<{ release: string; token: string; state: string }>("action", {
     id: target.id,
     version: target.version,
     action,
+    expectedRelease: target.release,
   });

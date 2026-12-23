@@ -23,6 +23,13 @@ function client() {
       },
     );
     const json = await answer.json();
+    if (status === 429) {
+      const seconds = Number(answer.headers.get("Retry-After"));
+      assert.ok(
+        seconds > 0 && seconds <= 12,
+        "Retry-After reflects actual time remaining",
+      );
+    }
     assert.equal(
       answer.status,
       status,
@@ -141,6 +148,11 @@ try {
     draft = await a("save", { target: draft, doc });
   };
   let released = await publish();
+  await a(
+    "action",
+    { ...draft, action: "publish", expectedRelease: null },
+    409,
+  );
   const open = () => ({ release: released.release, token: released.token });
   await b("open", open(), 404);
   await guest("open", open(), 401);
@@ -229,6 +241,19 @@ try {
   await guest("open", { release: standalone.release }, 404);
   await a("works/" + item.id, undefined, 404);
   assert.equal((await a("works/" + draft.id)).questions.length, 1);
+  // Isolated fixture: fill the preview counter, not the publication budget.
+  await sql("DELETE FROM limits").run();
+  await guest("open", open(), 404);
+  await sql("UPDATE limits SET hits=300,until=unixepoch()+12").run();
+  await guest("open", open(), 429);
+  await change({
+    items: [
+      { id: (await a("works?q=Practice")).rows[0].id, version: 1, marks: 2 },
+    ],
+    access: "private",
+  });
+  released = await publish();
+  await a("action", { ...draft, action: "withdraw" });
   console.log(
     "Studio migration, import, pagination, access, releases, answer exclusion, review, reports, taxonomy and history passed",
   );

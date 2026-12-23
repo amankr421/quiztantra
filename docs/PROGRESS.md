@@ -1,5 +1,11 @@
 # Phase record
 
+## Phase 3 publication follow-up
+
+The local shared POST counter reached 100/100 in a 15-minute window. The draft counter was at 22/500. Historical logs lacked request-level detail. Reproducing a signed-out private preview in Chrome produced 79 opens and 79 session reads in two seconds. After the fix the same check produced one of each. The Worker now returns remaining seconds on 429 and logs the limit scope locally.
+
+On localhost:8787, synthetic accounts exercised v19 to v22 republishing, edit bursts and reversions, owner and invitation checks, unauthorized and guest denial, Copy Link, Open Published Quiz, blank bounds, Kolkata scheduling with a New York reader, unlisted secret handling, public review submission and withdrawal. Reopening a revoked unlisted link in the same tab rechecks access. Removed test accounts and verified original record counts. Moderator checks use isolated bindings. No migration or deployment. Phase 4 remains gated.
+
 ## Phase 3 · Question bank and Quiz Studio
 
 Phase 2 was manually approved and the remaining localhost changes pushed at d6035e3. Phase 3 delivers the [Studio guide](STUDIO.md), [content schema](DATABASE_DESIGN.md) and [API](API_DESIGN.md). Read-only legacy review found 330 entries and 329 distinct normalized prompts. Rights and factual checks remain unresolved. No legacy questions were imported.

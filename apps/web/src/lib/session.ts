@@ -1,4 +1,35 @@
+import { useEffect, useState } from "react";
 import { QueryClient, useQuery } from "@tanstack/react-query";
+export class RateLimited extends Error {
+  constructor(readonly until: number) {
+    super("Too many requests.");
+  }
+}
+export function useRetry(problem: unknown) {
+  const until = problem instanceof RateLimited ? problem.until : 0;
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    if (!until) return;
+    tick(Date.now());
+    const timer = setInterval(() => {
+      const t = Date.now();
+      tick(t);
+      if (t >= until) clearInterval(timer);
+    }, 500);
+    return () => clearInterval(timer);
+  }, [until]);
+  const seconds = Math.max(0, Math.ceil((until - now) / 1000));
+  return {
+    seconds,
+    message: until
+      ? seconds
+        ? "Too many requests. Retry in " + seconds + "s."
+        : "Ready to retry."
+      : problem instanceof Error
+        ? problem.message
+        : "",
+  };
+}
 export type Account = {
   id: string;
   email: string;
@@ -34,7 +65,21 @@ export async function api<T = unknown>(
     throw Error("The account service is unavailable.");
   });
   if (!response.ok) {
-    if (response.status === 401 && path !== "auth/login") await refresh();
+    if (response.status === 429) {
+      const wait = Number(response.headers.get("Retry-After"));
+      throw new RateLimited(
+        Date.now() + 1000 * (Number.isFinite(wait) && wait > 0 ? wait : 1),
+      );
+    }
+    // A guest opening a private release is already signed out. Refreshing
+    // would evict this active preview query and start the same request again.
+    if (
+      response.status === 401 &&
+      path !== "auth/login" &&
+      path !== "me" &&
+      client.getQueryData(key)
+    )
+      await refresh();
     throw Error(json.error || "Unable to complete this request.");
   }
   return json.data;

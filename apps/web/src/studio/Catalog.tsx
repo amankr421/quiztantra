@@ -2,7 +2,7 @@ import { linkSecret, forgetSecret } from "@/lib/session";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useSession } from "@/lib/session";
+import { useSession, useRetry, RateLimited } from "@/lib/session";
 import { Loading, Notice } from "@/components/ui/common";
 import { Action } from "@/components/Action";
 import { call, type Question, type Quiz, type Term } from "./shared";
@@ -20,15 +20,24 @@ export function Shared() {
   const [token] = useState(linkSecret);
   useEffect(() => {
     forgetSecret();
+    // Reopening the full link on its scrubbed URL is a same-document
+    // navigation. Consume the new fragment via the normal startup path.
+    const reopen = () => {
+      if (/^#[a-f0-9]{64}$/.test(window.location.hash))
+        window.location.reload();
+    };
+    window.addEventListener("hashchange", reopen);
+    return () => window.removeEventListener("hashchange", reopen);
   }, []);
   const result = useQuery({
     queryKey: ["shared", id, user.data?.id],
     queryFn: () => call<PublicQuiz>("open", { release: id, token }),
     enabled: !user.isPending,
     gcTime: 0,
-    staleTime: 0,
-    refetchOnWindowFocus: "always",
+    staleTime: 30000,
+    refetchOnWindowFocus: (query) => query.state.status === "success",
   });
+  const { seconds, message } = useRetry(result.error);
   const d = result.data;
   return (
     <div className="wrap page studio">
@@ -38,9 +47,18 @@ export function Shared() {
       ) : result.error || !d ? (
         <>
           <Notice urgent>
-            This release is unavailable. Check the link, schedule and account
-            access.
+            {result.error instanceof RateLimited
+              ? message
+              : "This release is unavailable. Check the link, schedule and account access."}
           </Notice>
+          {result.error instanceof RateLimited && (
+            <button
+              disabled={seconds > 0}
+              onClick={() => void result.refetch()}
+            >
+              Retry preview
+            </button>
+          )}
           {!user.data && (
             <Link to="/login">Sign in and reopen your invitation</Link>
           )}

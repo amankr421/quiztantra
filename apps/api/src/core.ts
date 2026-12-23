@@ -101,7 +101,15 @@ export async function limit(
     max,
   ).first();
   if (!row) {
-    c.header("Retry-After", String(seconds));
+    const remaining = await sql(
+      c,
+      "SELECT max(1, until-unixepoch()) AS remaining FROM limits WHERE bucket=?",
+      bucket,
+    ).first<number>("remaining");
+    const wait = remaining ?? 1;
+    c.header("Retry-After", String(wait));
+    if (local(c.env))
+      console.warn("Rate limit", c.get("requestId"), scope, 429, wait);
     refuse(429, "Too many requests. Please wait and try again.");
   }
 }

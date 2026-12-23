@@ -1,3 +1,4 @@
+import { useRetry } from "@/lib/session";
 import { useState, type ReactNode } from "react";
 import { Button } from "./ui/button";
 import { PasswordField } from "./PasswordField";
@@ -12,14 +13,15 @@ export function Action({
   children?: ReactNode;
 }) {
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
+    [problem, setError] = useState<unknown>(),
     [message, setMessage] = useState("");
+  const { seconds, message: error } = useRetry(problem);
   return (
     <form
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
-        if (busy) return;
+        if (busy || seconds) return;
         setBusy(true);
         setError("");
         setMessage("");
@@ -31,7 +33,7 @@ export function Action({
             .querySelectorAll<HTMLInputElement>("input[type=password]")
             .forEach((field) => (field.value = ""));
         } catch (err) {
-          setError((err as Error).message);
+          setError(err);
         } finally {
           setBusy(false);
         }
@@ -40,7 +42,9 @@ export function Action({
       {children}
       <Notice urgent>{error}</Notice>
       <Notice>{message}</Notice>
-      <Button disabled={busy}>{busy ? "Please wait…" : label}</Button>
+      <Button disabled={busy || seconds > 0}>
+        {busy ? "Please wait…" : label}
+      </Button>
     </form>
   );
 }

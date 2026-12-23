@@ -6,7 +6,19 @@ The Worker scopes draft queries and revision joins to the signed-in owner, check
 
 Access is checked per request. The server stores unlisted digests and expires access after 30 days from publication or opening. The interface consumes fragment secrets before routing. Treat shared links as credentials. Never enable analytics or request-body logging on those paths. Private audience IDs stay in historical version documents. Admin review covers public submissions and specifically reported private positions. Deletion requests disable access and suppress publications through the owner status check. Identity exports do not yet include content. Complete content export, historical grant retention and physical erasure procedures before accepting real personal data.
 
-Studio writes use 180 requests per user per 15 minutes, including 20 import requests and 10 reports per respective window. Autosave has a separate 500 per network window. Other POSTs retain the 100 per network window. Revisit shared-campus traffic, GET scan cost, file decoding, moderation operations and storage retention before production.
+Studio uses separate counters by route. The network and signed-in account limits below are per minute unless stated otherwise. Guest previews count against the network. Non-Studio POSTs keep the network limit of 100 per 15 minutes and existing authentication limits.
+
+|Operation|Network|Account|
+|---|---|---|
+|Save|600|90|
+|Open preview|300|120|
+|Actions combined|240|30 publications including republishes, 60 each for archive, restore, delete and withdraw|
+|Import|100|20 per 15 minutes|
+|Report|60|10 per 15 minutes|
+|Bookmark|240|60|
+|Term and review, each|120|40|
+
+Local throttle warnings record request ID, scope, status and remaining seconds. Revisit shared-campus traffic, GET scan cost, file decoding, moderation operations and storage retention before production.
 
 ## Implemented scope
 

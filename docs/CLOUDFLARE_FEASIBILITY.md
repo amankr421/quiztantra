@@ -2,7 +2,7 @@
 
 ## Phase 3 local capacity
 
-No external media or storage binding was added. Existing Workers and D1 handle content alongside identity. Quiz drafts debounce saves for one second. Each successful revision writes the document twice across current and history tables, plus indexes and throttle counters. An image at the 90,000-character data URL limit repeated through 100 quiz revisions contributes roughly 9 MB of historical text before other content and indexes. Small images are a local pilot constraint. Measure hosted CPU, response sizes, catalog scans, storage growth and concurrent edits before scaling. Evaluate approved object storage and deduplication before raising limits. No remote performance claim.
+No external media or storage binding was added. Existing Workers and D1 handle content alongside identity. Quiz drafts debounce saves for 1.5 seconds. Each successful revision writes the document twice across current and history tables, plus indexes and throttle counters. An image at the 90,000-character data URL limit repeated through 100 quiz revisions contributes roughly 9 MB of historical text before other content and indexes. Small images are a local pilot constraint. Measure hosted CPU, response sizes, catalog scans, storage growth and concurrent edits before scaling. Evaluate approved object storage and deduplication before raising limits. No remote performance claim.
 
 ## Phase 2 password and abuse-control gate · 2026-12-23
 
@@ -14,7 +14,7 @@ Local workerd measurements in milliseconds, elapsed rather than hosted CPU. The 
 
 [D1 Free](https://developers.cloudflare.com/d1/platform/pricing/) allows five million rows read and 100,000 rows written per day with 5 GB total storage. Atomic D1 window counters avoid the [location-specific behavior of Worker rate limits](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/). Each login attempts up to two counter writes before session and event writes. Indexes, triggers and rejected traffic can exhaust the write budget. Admin substring search and counts may scan many rows.
 
-POST limits per network are 100 per 15 minutes and 12 registrations per hour. Per normalized email allow four registrations, four reset requests and four resends per hour each, plus ten login attempts per 15 minutes. Verification allows six attempts per token and reauthentication eight per account per 15 minutes. Shared networks and targeted lockouts require monitoring.
+Non-Studio POST limits per network are 100 per 15 minutes and 12 registrations per hour. Per normalized email allow four registrations, four reset requests and four resends per hour each, plus ten login attempts per 15 minutes. Verification allows six attempts per token and reauthentication eight per account per 15 minutes. Shared networks and targeted lockouts require monitoring.
 
 Before launch measure hosted Worker CPU including WebAuthn, object memory, queue delay, D1 rows, cleanup, mail delivery and abuse overhead under representative concurrency. If budgets fail, gate traffic, reassess object distribution or request infrastructure approval. Never reduce password strength to meet quota.
 

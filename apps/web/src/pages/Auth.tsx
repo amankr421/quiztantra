@@ -16,6 +16,7 @@ import {
   linkSecret,
   refresh,
   useSession,
+  useRetry,
 } from "@/lib/session";
 const pages = {
   "/register": ["Create your account", "register", "Create account"],
@@ -58,8 +59,9 @@ export default function Auth() {
     reset: clear,
     formState: { errors, isSubmitting },
   } = useForm<Fields>();
-  const [error, setError] = useState(""),
+  const [problem, setError] = useState<unknown>(),
     [success, setSuccess] = useState("");
+  const { seconds, message: error } = useRetry(problem);
   const showInbox =
     window.location.origin === "http://localhost:8787" &&
     (login ||
@@ -94,7 +96,7 @@ export default function Auth() {
               : "If eligible, check your email for a verification link. Allow a minute before resending.",
       );
     } catch (e) {
-      setError((e as Error).message);
+      setError(e);
     }
   });
   return (
@@ -177,7 +179,7 @@ export default function Auth() {
             </label>
           )}
           <Notice urgent>{Object.values(errors)[0]?.message || error}</Notice>
-          <Button disabled={isSubmitting || session.isPending}>
+          <Button disabled={isSubmitting || session.isPending || seconds > 0}>
             {isSubmitting ? "Please wait…" : label}
           </Button>
         </form>
