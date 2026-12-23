@@ -1,0 +1,203 @@
+import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input, Notice } from "@/components/ui/common";
+import {
+  api,
+  applyTheme,
+  forgetSecret,
+  linkSecret,
+  refresh,
+  useSession,
+} from "@/lib/session";
+const pages = {
+  "/register": ["Create your account", "register", "Create account"],
+  "/login": ["Welcome back", "login", "Sign in"],
+  "/forgot-password": [
+    "Forgot your password?",
+    "reset-request",
+    "Request reset link",
+  ],
+  "/reset-password": ["Choose a new password", "reset", "Reset password"],
+  "/verify-email": ["Verify your email", "verify", "Verify email"],
+  "/resend": ["Request verification", "resend", "Send verification link"],
+} as const;
+type Fields = {
+  name: string;
+  email: string;
+  password: string;
+  confirm: string;
+  accepted: boolean;
+  remember: boolean;
+};
+export default function Auth() {
+  const { pathname } = useLocation();
+  const [title, action, label] =
+    pages[pathname.replace(/\/+$/, "") as keyof typeof pages];
+  const [secret] = useState(linkSecret);
+  useEffect(() => {
+    forgetSecret();
+  }, []);
+  const login = action === "login",
+    signup = action === "register",
+    verify = action === "verify",
+    reset = action === "reset",
+    newPass = signup || reset;
+  const missing = (verify || reset) && !secret;
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset: clear,
+    formState: { errors, isSubmitting },
+  } = useForm<Fields>();
+  const [error, setError] = useState(""),
+    [success, setSuccess] = useState("");
+  const nav = useNavigate();
+  const session = useSession();
+  const submit = handleSubmit(async (values) => {
+    setError("");
+    setSuccess("");
+    try {
+      await api("auth/" + action, {
+        ...values,
+        ...(verify || reset ? { token: secret } : {}),
+      });
+      if (login) {
+        const u = await refresh();
+        if (!u)
+          throw Error("Sign-in could not be confirmed. Check your cookies.");
+        applyTheme(u.theme);
+        nav("/dashboard", { replace: true });
+        return;
+      }
+      clear();
+      setSuccess(
+        verify
+          ? "Email verified. You can now sign in."
+          : reset
+            ? "Password updated. Sign in again. If you have not verified your email, request a new verification link."
+            : action === "reset-request"
+              ? "If this address is registered, check your email for a reset link."
+              : "If eligible, check your email for a verification link. Allow a minute before resending.",
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  });
+  return (
+    <section className="wrap page auth">
+      <h1>{title}</h1>
+      {verify && (
+        <p>
+          Use the password you chose during registration to confirm this
+          address.
+        </p>
+      )}
+      {missing ? (
+        <Notice urgent>Open a fresh link from your email.</Notice>
+      ) : success ? (
+        <Notice>{success}</Notice>
+      ) : (
+        <form onSubmit={submit} noValidate>
+          {signup && (
+            <label>
+              Full name
+              <Input
+                autoComplete="name"
+                maxLength={100}
+                {...register("name", {
+                  validate: (v) => !!v.trim() || "Enter your full name.",
+                })}
+              />
+            </label>
+          )}
+          {!reset && !verify && (
+            <label>
+              Email address
+              <Input
+                type="email"
+                autoComplete="username"
+                {...register("email", {
+                  validate: (v) =>
+                    z.email().safeParse(v.trim()).success ||
+                    "Enter a valid email address.",
+                })}
+              />
+            </label>
+          )}
+          {(login || verify || newPass) && (
+            <label>
+              {reset ? "New password" : "Password"}
+              <Input
+                type="password"
+                autoComplete={newPass ? "new-password" : "current-password"}
+                maxLength={128}
+                {...register("password", {
+                  required: "Enter a password.",
+                  validate: (v) =>
+                    !newPass ||
+                    Array.from(v).length >= 15 ||
+                    "Use at least 15 characters.",
+                })}
+              />
+            </label>
+          )}
+          {newPass && (
+            <>
+              <p>
+                Use 15 to 128 characters. Password managers and pasting are
+                welcome.
+              </p>
+              <label>
+                Confirm password
+                <Input
+                  type="password"
+                  autoComplete="new-password"
+                  {...register("confirm", {
+                    validate: (v) =>
+                      v === watch("password") || "Passwords must match.",
+                  })}
+                />
+              </label>
+            </>
+          )}
+          {login && (
+            <label className="check">
+              <input type="checkbox" {...register("remember")} />
+              Remember me on this device
+            </label>
+          )}
+          {signup && (
+            <label className="check">
+              <input
+                type="checkbox"
+                {...register("accepted", {
+                  required: "Review and accept the notices.",
+                })}
+              />
+              <span>
+                I accept the <Link to="/terms">terms</Link> and{" "}
+                <Link to="/privacy">privacy notice</Link>.
+              </span>
+            </label>
+          )}
+          <Notice urgent>{Object.values(errors)[0]?.message || error}</Notice>
+          <Button disabled={isSubmitting || session.isPending}>
+            {isSubmitting ? "Please wait…" : label}
+          </Button>
+        </form>
+      )}
+      <div className="auth-links">
+        {!login && <Link to="/login">Sign in</Link>}
+        {login && <Link to="/register">Create account</Link>}
+        {action !== "reset-request" && (
+          <Link to="/forgot-password">Forgot password?</Link>
+        )}
+        {action !== "resend" && <Link to="/resend">Resend verification</Link>}
+      </div>
+    </section>
+  );
+}

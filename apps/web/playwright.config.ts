@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-const baseURL = "http://127.0.0.1:4181";
+const baseURL = "http://localhost:8793";
 export default defineConfig({
   testDir: "tests",
   workers: 2,
@@ -24,7 +24,8 @@ export default defineConfig({
     reducedMotion: "reduce",
   },
   webServer: {
-    command: "npm run preview -- --host 127.0.0.1 --port 4181 --strictPort",
+    command: "node apps/api/tests/site.mjs",
+    cwd: "../..",
     url: baseURL,
   },
 });

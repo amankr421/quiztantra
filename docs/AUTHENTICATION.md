@@ -1,0 +1,39 @@
+# Phase 2 identity service
+
+## Request and session boundaries
+
+The React shell uses TanStack Query for current-account data, React Hook Form and Zod for sign-in and registration, and explicit forms for account changes. Hono serves /api/v1 on the same origin. Only JSON POSTs with exact configured Origin and X-QuizTantra: web are accepted for mutations. An existing session additionally requires X-CSRF derived from the random cookie and returned by GET /me. CORS grants no external origin. Clients refresh session state after rotation. Error responses have a safe message and request ID. No body or raw credential logging. The Worker applies a 16 KiB body limit. Static _headers restrict scripts to self and prevent framing. Inline styles remain available for the UI primitives.
+
+Email normalization trims and lowercases without provider-specific folding. Strict object schemas reject unrecognized fields. Public registration always starts at student. Unique email and a D1 batch prevent duplicate partial accounts. Registration and recovery requests return generic accepted responses. Verification requires the password as well as the emailed token to discourage pre-registration of another person's address. Login hashes a dummy candidate on unknown email. Only verified active accounts receive a session.
+
+The only password provider today is Argon2id v19 in a SQLite-backed Durable Object. The browser never computes or stores a password digest. The Worker routes password work to one named object, which executes synchronously one operation per turn without persisting inputs. See [feasibility](CLOUDFLARE_FEASIBILITY.md). A versioned credential string holds algorithm, parameters, a random 32-byte salt encoded as hex and the 32-byte output. Use a reviewed migration for future parameter upgrades.
+
+The opaque cookie is random 256-bit material. D1 stores its SHA-256 digest and a separate public session UUID. Production uses __Host-qt, Secure, HttpOnly, SameSite=Lax, Path=/ and no Domain. Local HTTP uses qt-local without Secure, restricted to the configured localhost origins. Do not run untrusted localhost services alongside the development app. Browser storage holds only a local theme preference. Standard sessions expire after 30 minutes idle or 12 hours absolute. Remembered sessions expire after seven days idle or 30 days absolute. Last-seen writes are coalesced for five minutes. Reauthentication and role changes rotate or invalidate credentials. Session deletion and epoch changes take effect on subsequent checks. The SPA rechecks on focus and handles unauthorized protected requests.
+
+## Role boundaries
+
+|Grant|Student|Teacher|Admin|Super Admin|
+|---|---|---|---|---|
+|Own profile, preferences, sessions and export|Yes|Yes|After MFA|After MFA|
+|quiz.private, future private creation and sharing|Yes|Yes|Yes|Yes|
+|class.host, future classroom use|No|Yes|Yes|Yes|
+|users.read|No|No|Yes|Yes|
+|users.manage|No|No|Configurable, students and teachers only|Yes|
+|audit.read|No|No|Configurable|Yes|
+|roles.grant, privileged promotions and admin permissions|No|No|No|Yes|
+
+Admin actions require a second factor, current password and confirmation. No self-management via admin actions. Enroll a passkey as a verified non-staff user before promotion. SimpleWebAuthn verifies RP ID, exact origin, one-use session challenge, signature and user verification. Challenges expire after 180 seconds. A successful assertion rotates the session. A password-only staff session can access basic own identity, logout and MFA, never admin data. One passkey per account currently. The private-quiz and classroom grants reserve scope only. A permission change invalidates affected admin sessions. D1 guards the last active Super Administrator against status change and demotion.
+
+## Mail and provider readiness
+
+Verification and recovery links carry random 32-byte values. D1 retains only a digest, purpose and expiry. A new issuance replaces its sibling after a 60-second cooldown. Conditional updates and triggers consume the token in the same database transaction. Password changes and resets invalidate all sessions and outstanding tokens, then attempt a notification. Delivery runs via waitUntil. On link delivery failure the failed token is revoked and mail_failed recorded. No durable retry queue is provisioned.
+
+The local adapter requires MODE=local and the exact configured localhost origin. The local process receives mail over an authenticated loopback POST. No public API or admin route exposes an inbox. Production requires explicit HTTPS ORIGIN, MODE=production, unique RATE_SECRET, approved FROM_EMAIL and secret BREVO_KEY. Never bind MAIL_KEY or local mail tooling there. No provider account was created and no external mail sent. The [Brevo API](https://developers.brevo.com/reference/send-transac-email) adapter is untested against live service. [Brevo Free](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan) lists 300 emails/day, including competing sends. [Resend](https://resend.com/pricing) lists 100/day and 3,000/month as an alternative requiring separate approval. Recheck limits, sender verification, SPF/DKIM, bounce handling and privacy terms before any real delivery.
+
+Google sign-in remains disabled. No approved credentials were present. Future setup requires GOOGLE_CLIENT_ID, secret GOOGLE_CLIENT_SECRET, external identity uniqueness on issuer and subject, and exact callbacks http://localhost:8787/api/v1/auth/google/callback and https://APPROVED_HOST/api/v1/auth/google/callback. Store single-use state, nonce and PKCE S256 verifier server-side with expiry. Verify authorization response, issuer, signature, audience, expiry and nonce via a maintained [OpenID Connect implementation](https://developers.google.com/identity/openid-connect/openid-connect). Require reauthentication before linking. Never merge by email alone. Reuse the same account-status, MFA and session-issuance boundaries.
+
+## Privacy and remaining gates
+
+A password-confirmed export returns own profile, role, preference and security event history. A deletion request immediately disables a non-staff account, invalidates sessions and credentials for access, and enters the manual erasure queue. Transfer staff duties first. Operators must review holds, erase eligible records and confirm completion. The 30-day target, 180-day audit policy, backup tombstones and external notifications remain proposed operational work. No automatic deletion guarantee. Configure and test retention and recovery before real data. Event logs record security outcomes and minimal actor IDs. The cleanup handler removes bounded batches of expired sessions, tokens and rate counters when scheduled. No schedule has been activated.
+
+References checked 2026-12-23 include OWASP [session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html), [recovery](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) and [SimpleWebAuthn](https://simplewebauthn.dev/docs/packages/server).

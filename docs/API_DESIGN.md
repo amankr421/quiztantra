@@ -1,5 +1,37 @@
 # Proposed HTTP and socket contracts
 
+## Phase 2 implemented HTTP API
+
+Prefix /api/v1. Success carries data and requestId. Failure carries error and requestId. All responses use no-store. GET returns 200 on success. POST requires same-origin application/json, X-QuizTantra set to web and X-CSRF for existing sessions. Unlisted fields are rejected. Success defaults to 200. See [authentication](AUTHENTICATION.md).
+
+|Method and route|Inputs and behavior|
+|---|---|
+|GET /health|Liveness only|
+|GET /me|Current identity and CSRF value or null for guests|
+|POST /auth/register|name, email, password, confirm, accepted true. Generic 202|
+|POST /auth/login|email, password, optional remember. Fresh cookie, staff must complete MFA|
+|POST /auth/verify|token, password|
+|POST /auth/resend and /auth/reset-request|email. Generic 202|
+|POST /auth/reset|token, password, confirm|
+|POST /auth/logout|Empty object|
+|GET /me/sessions|Own session metadata|
+|POST /me/profile|name and theme (system, light or dark)|
+|POST /me/password|current, password, confirm|
+|POST /me/revoke|Own session id|
+|POST /me/logout-all|Empty object|
+|POST /me/export|current. Returns account data|
+|POST /me/delete|current and confirm equal to DELETE. Requests erasure|
+|POST /factor/options and /factor/finish|current to begin, WebAuthn response to finish|
+|GET /admin/users|q and page, ten results per page plus counts and role permissions|
+|GET /admin/users/:id|User details without secrets|
+|GET /admin/audit|Latest 50 actions|
+|POST /admin/action|id, action (suspend, restore, revoke or role), role only for role changes, current, confirm true|
+|POST /admin/permission|permission (users.manage or audit.read), enabled, current, confirm true. Applies to the admin role|
+
+Expect 400 for validation, 401 for authentication, 403 for policy refusal, 404 for missing resources, 409 for conflicts, 413 for oversized bodies, 415 for media type and 429 for throttling. Unexpected errors use generic 500 or configuration 503. Never log request bodies, sensitive headers or account search terms.
+
+## Future contracts and original proposals
+
 Prefix /api/v1. JSON with opaque IDs, UTC ISO timestamps and integer score units. Strict request schemas reject extra fields. Errors return code, requestId and safe field issues. Cursor pagination uses stable sort plus ID, default 20 and maximum 100. All private responses use no-store. Never accept owner, score, role or timestamps from a learner as authoritative.
 
 |Route family and method|Actor and semantics|

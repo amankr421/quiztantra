@@ -1,0 +1,100 @@
+import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { Failure, limit, local, lookup, ok, refuse, type App } from "./core";
+import auth from "./auth";
+import account from "./account";
+import admin from "./admin";
+import factor from "./factor";
+export { Hasher } from "./security";
+const app = new Hono<App>();
+app.use("*", async (c, next) => {
+  const id = crypto.randomUUID();
+  c.set("requestId", id);
+  c.header("X-Request-ID", id);
+  c.header("Cache-Control", "no-store");
+  c.header(
+    "Content-Security-Policy",
+    "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+  );
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("Referrer-Policy", "no-referrer");
+  await next();
+});
+app.onError((err, c) => {
+  const known = err instanceof Failure;
+  if (!known) console.error("Request failed", c.get("requestId"));
+  return c.json(
+    {
+      error: known ? err.message : "Service temporarily unavailable.",
+      requestId: c.get("requestId"),
+    },
+    known ? err.status : 500,
+  );
+});
+app.notFound((c) =>
+  c.json({ error: "Not found.", requestId: c.get("requestId") }, 404),
+);
+app.get("/api/v1/health", (c) => ok(c, { status: "ok" }));
+app.use(
+  "*",
+  bodyLimit({
+    maxSize: 16384,
+    onError: () => refuse(413, "Request too large."),
+  }),
+);
+app.use("*", async (c, next) => {
+  const origin = c.env.ORIGIN;
+  if (
+    !local(c.env) &&
+    (c.env.MODE !== "production" ||
+      !origin?.startsWith("https://") ||
+      !c.env.BREVO_KEY ||
+      !c.env.FROM_EMAIL)
+  )
+    refuse(503, "Service is not configured.");
+  if (
+    new URL(c.req.url).origin !== origin ||
+    (c.req.header("Origin") && c.req.header("Origin") !== origin)
+  )
+    refuse(403, "Origin denied.");
+  const write = c.req.method === "POST";
+  if (write) {
+    if (
+      c.req.header("Origin") !== origin ||
+      c.req.header("X-QuizTantra") !== "web"
+    )
+      refuse(403, "Request denied.");
+    if (c.req.header("Content-Type")?.split(";")[0] !== "application/json")
+      refuse(415, "JSON required.");
+    const net = c.req.header("cf-connecting-ip") ?? "local";
+    await limit(c, "network", net, 100);
+    if (c.req.path === "/api/v1/auth/register")
+      await limit(c, "signup", net, 12, 3600);
+  }
+  const user = await lookup(c);
+  c.set("user", user);
+  if (write && user && c.req.header("X-CSRF") !== user.csrf)
+    refuse(403, "Refresh the page and try again.");
+  await next();
+});
+app.route("/api/v1/auth", auth);
+app.route("/api/v1/me", account);
+app.route("/api/v1/admin", admin);
+app.route("/api/v1/factor", factor);
+// Bounded cleanup. Schedule only after resource approval. Expiry checks never rely on it.
+export default {
+  fetch: app.fetch,
+  async scheduled(_event: ScheduledController, env: import("./core").Env) {
+    await env.DB.batch([
+      env.DB.prepare(
+        "DELETE FROM limits WHERE bucket IN (SELECT bucket FROM limits WHERE until<unixepoch() LIMIT 100)",
+      ),
+      env.DB.prepare(
+        "DELETE FROM tokens WHERE digest IN (SELECT digest FROM tokens WHERE expires_at<unixepoch() LIMIT 100)",
+      ),
+      env.DB.prepare(
+        "DELETE FROM sessions WHERE id IN (SELECT id FROM sessions WHERE expires_at<unixepoch() LIMIT 100)",
+      ),
+    ]);
+  },
+};

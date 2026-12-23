@@ -1,5 +1,13 @@
 # Proposed architecture
 
+## Implemented in Phase 2
+
+Wrangler serves the built Paper Lab SPA and dispatches /api/* to the strict TypeScript Hono Worker. React Router, TanStack Query and the session client consume same-origin JSON. Worker middleware in apps/api/src/index.ts assigns request IDs, handles errors, checks origin, body size, rate, sessions and CSRF. core.ts owns binding types, validation helpers, prepared statements, session lookup and permission checks. auth.ts, account.ts, factor.ts and admin.ts keep route-specific schemas, queries and operations together. security.ts isolates password hashing in a private SQLite-backed Durable Object. mail.ts selects the configured delivery adapter.
+
+D1 migrations own identity constraints and transactional triggers. The Worker uses D1 SQL directly. No ORM or separate persistent Node server is required. The Node launcher starts a local mailbox and Wrangler. Tests run workerd with disposable data. See [identity](AUTHENTICATION.md), [local setup](LOCAL_DEVELOPMENT.md) and [actual endpoints](API_DESIGN.md). Other services below remain design proposals.
+
+## Original system plan
+
 ## Phase 1 implementation boundary
 
 apps/web is a Vite SPA. Strict TypeScript routes in src/main.tsx render the public or minimal application shell. The shell owns navigation, theme and suspense. A global error boundary provides recovery. Tailwind utilities complement semantic CSS. QueryClientProvider is ready for later server data and makes no requests now. Public examples and categories are presentation data only. Their answers are intentionally public and must never share the delivery path of secured exams. React Hook Form and Zod check sample input locally. No API binding, account or local answer history exists. A future host must serve index.html for client routes while excluding API paths.

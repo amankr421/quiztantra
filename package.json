@@ -2,13 +2,22 @@
   "name": "quiztantra",
   "private": true,
   "scripts": {
-    "dev": "npm run dev -w apps/web",
-    "build": "npm run build -w apps/web",
-    "typecheck": "npm run typecheck -w apps/web",
-    "lint": "npm run lint -w apps/web",
+    "dev": "npm run build -w apps/web && npm run db:migrate && node scripts/local.mjs serve",
+    "build": "npm run typecheck -w apps/api && npm run build -w apps/web && node scripts/local.mjs build",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
     "test": "npm test -w apps/web",
     "e2e": "npm run e2e -w apps/web",
-    "format": "npm run format -w apps/web"
+    "format": "npm run format --workspaces --if-present && prettier --write scripts/local.mjs apps/api/tests",
+    "db:migrate": "node scripts/local.mjs migrate",
+    "admin:bootstrap": "node scripts/local.mjs bootstrap",
+    "integration": "node apps/api/tests/integration.mjs",
+    "test:accounts": "node apps/api/tests/browser.mjs",
+    "format:check": "prettier --check apps/web/src apps/web/tests apps/api/src apps/api/tests scripts/local.mjs",
+    "benchmark": "node apps/api/tests/bench.mjs"
   },
-  "workspaces": ["apps/*", "packages/*"]
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

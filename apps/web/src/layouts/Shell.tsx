@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useLayoutEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import * as Tooltip from "@radix-ui/react-tooltip";
@@ -51,7 +51,9 @@ function Switch() {
     </Tooltip.Provider>
   );
 }
+import { useSession } from "@/lib/session";
 function Drawer() {
+  const { data: user } = useSession();
   const [open, setOpen] = useState(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -79,15 +81,21 @@ function Drawer() {
             </Dialog.Close>
           </div>
           <Dialog.Description>
-            Explore the preview. Accounts and live exams are in development.
+            {user
+              ? "Signed in. Manage your account in Settings."
+              : "Sign in or explore the public preview."}
           </Dialog.Description>
           <nav aria-label="Mobile">
             {[
               ...mainLinks,
               ...moreLinks,
               ["Join Test", "/join"] as const,
-              ["Login", "/login"] as const,
-              ["Get Started", "/register"] as const,
+              ...(user
+                ? [["Settings", "/settings"] as const]
+                : [
+                    ["Login", "/login"] as const,
+                    ["Get Started", "/register"] as const,
+                  ]),
             ].map(([title, url]) => (
               <Dialog.Close asChild key={url}>
                 <Link to={url}>
@@ -103,6 +111,8 @@ function Drawer() {
   );
 }
 function Header({ app }: { app: boolean }) {
+  const { data: user } = useSession();
+  const navigating = useRef(false);
   return (
     <header>
       <div className="wrap bar">
@@ -120,14 +130,31 @@ function Header({ app }: { app: boolean }) {
                 <ChevronDown size={15} />
               </Dropdown.Trigger>
               <Dropdown.Portal>
-                <Dropdown.Content sideOffset={8} className="popover">
+                <Dropdown.Content
+                  sideOffset={8}
+                  className="popover"
+                  onCloseAutoFocus={(e) => {
+                    if (navigating.current) e.preventDefault();
+                    navigating.current = false;
+                  }}
+                >
                   {moreLinks.map(([label, url]) => (
-                    <Dropdown.Item asChild key={url}>
+                    <Dropdown.Item
+                      onSelect={() => {
+                        navigating.current = true;
+                      }}
+                      asChild
+                      key={url}
+                    >
                       <Link to={url}>{label}</Link>
                     </Dropdown.Item>
                   ))}
                   <Dropdown.Item asChild>
-                    <Link to="/register">Get Started</Link>
+                    {user ? (
+                      <Link to="/settings">Settings</Link>
+                    ) : (
+                      <Link to="/register">Get Started</Link>
+                    )}
                   </Dropdown.Item>
                 </Dropdown.Content>
               </Dropdown.Portal>
@@ -137,7 +164,11 @@ function Header({ app }: { app: boolean }) {
         <div className="flex gap-1 items-center">
           <Switch />
           <Button variant="ghost" size="compact" className="wide" asChild>
-            <Link to="/login">Login</Link>
+            {user ? (
+              <Link to="/dashboard">Account</Link>
+            ) : (
+              <Link to="/login">Login</Link>
+            )}
           </Button>
           <Button variant="solid" size="compact" asChild>
             <Link to="/join">Join Test</Link>
@@ -149,6 +180,7 @@ function Header({ app }: { app: boolean }) {
   );
 }
 function Footer() {
+  const { data: user } = useSession();
   return (
     <footer>
       <div className="wrap">
@@ -171,7 +203,11 @@ function Footer() {
             <Link to="/#sample">Sample assessment</Link>
             <Link to="/classrooms">Classrooms</Link>
             <Link to="/#faq">FAQ</Link>
-            <Link to="/register">Get Started</Link>
+            {user ? (
+              <Link to="/settings">Settings</Link>
+            ) : (
+              <Link to="/register">Get Started</Link>
+            )}
           </div>
           <div>
             <strong>Information</strong>
@@ -196,7 +232,7 @@ function Footer() {
 export function Shell({ app = false }: { app?: boolean }) {
   const { pathname, hash, key } = useLocation();
   const previousKey = useRef("default");
-  useEffect(() => {
+  useLayoutEffect(() => {
     const changed = previousKey.current !== key;
     previousKey.current = key;
     const main = document.querySelector("main");

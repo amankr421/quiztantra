@@ -1,0 +1,3 @@
+# Local only. npm run dev generates random values in ignored .dev.vars if missing.
+RATE_SECRET=
+MAIL_KEY=

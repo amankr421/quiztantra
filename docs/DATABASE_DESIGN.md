@@ -1,5 +1,33 @@
 # D1 logical design
 
+## Local identity schema
+
+Apply [0001_identity.sql](../database/migrations/0001_identity.sql) then [0002_admin_grants.sql](../database/migrations/0002_admin_grants.sql) with npm run db:migrate. These migrations are authoritative. Only permission definitions and role mappings are seeded.
+
+```mermaid
+erDiagram
+  users ||--|| profiles : owns
+  users ||--|| preferences : chooses
+  users ||--|| credentials : authenticates
+  users ||--|| user_roles : holds
+  roles ||--o{ user_roles : assigns
+  roles ||--o{ role_permissions : grants
+  permissions ||--o{ role_permissions : defines
+  users ||--o| passkeys : enrolls
+  users ||--o{ sessions : opens
+  users ||--o{ tokens : requests
+  users ||--o| deletion_requests : files
+  users o|--o{ security_events : generates
+  users o|--o{ audit : actor
+  users o|--o{ audit : target
+```
+
+The normalized email is unique. Account UUIDs link separate profile, preference, credential and effective role records. Creation runs as a D1 batch. Session digests, expiry and account epochs bound access. Token purpose separates verification and reset. Indexes support expiry cleanup, membership, session lists, status and user history. Times use Unix seconds. Independent limits rows use opaque bucket keys and fixed windows.
+
+Triggers consume verification links, invalidate sessions and apply audited actions atomically. Changes to admin-wide permissions revoke affected sessions. The last active Super Administrator cannot be suspended or demoted via these operations. Account deletion requests disable access. Security and audit references are nullable on physical deletion. Review retention before enabling erasure automation.
+
+## Original logical model and future domains
+
 Proposed schema, no migrations applied. Each singular table has an opaque text id primary key unless K(...) replaces it. A column named after a table references its primary key, owner/actor/learner/evaluator reference user, parent references the same table. ? means nullable. U is unique, I an additional index. Index child FKs used for lookup or deletion unless a leading key already covers them. Verify with query plans and write counters. Use UTC epoch milliseconds, integer scaled marks, explicit status checks and revision counters.
 
 ## Identity and content

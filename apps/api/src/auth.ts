@@ -1,0 +1,161 @@
+import { Hono } from "hono";
+import { z } from "zod";
+import {
+  body,
+  changes,
+  clear,
+  email,
+  hashes,
+  issue,
+  limit,
+  name,
+  ok,
+  refuse,
+  requireUser,
+  same,
+  sql,
+  type App,
+  type C,
+} from "./core";
+import { digest } from "./security";
+import { notify, sendLink } from "./mail";
+const auth = new Hono<App>();
+const accepted = (c: C) => ok(c, { accepted: true }, 202);
+const token = z.string().regex(/^[0-9a-f]{64}$/);
+const invalid = () =>
+  refuse(400, "This link is invalid or expired. Request a new link.");
+auth.post("/register", async (c) => {
+  const data = await body(
+    c,
+    z
+      .strictObject({ name, email, ...changes, accepted: z.literal(true) })
+      .refine(same),
+  );
+  await limit(c, "register", data.email, 4, 3600);
+  const encoded = await hashes(c).encode(data.password);
+  const id = crypto.randomUUID();
+  const [user] = await c.env.DB.batch([
+    sql(
+      c,
+      "INSERT INTO users(id,email,accepted_at,notice_version) VALUES(?,?,unixepoch(),'preview-2') ON CONFLICT(email) DO NOTHING",
+      id,
+      data.email,
+    ),
+    sql(
+      c,
+      "INSERT INTO credentials SELECT id,?,unixepoch() FROM users WHERE id=?",
+      encoded,
+      id,
+    ),
+    sql(
+      c,
+      "INSERT INTO profiles(user_id,name) SELECT id,? FROM users WHERE id=?",
+      data.name,
+      id,
+    ),
+  ]);
+  if (user!.meta.changes)
+    c.executionCtx.waitUntil(sendLink(c, data.email, "verify"));
+  return accepted(c);
+});
+auth.post("/login", async (c) => {
+  const data = await body(
+    c,
+    z.strictObject({
+      email,
+      password: z.string().min(1).max(128),
+      remember: z.boolean().default(false),
+    }),
+  );
+  await limit(c, "login", data.email, 10);
+  const row = await sql(
+    c,
+    "SELECT id,epoch,status,verified_at,encoded FROM users JOIN credentials ON user_id=id WHERE email=?",
+    data.email,
+  ).first<{
+    id: string;
+    epoch: number;
+    status: string;
+    verified_at: number | null;
+    encoded: string;
+  }>();
+  const matches = await hashes(c).matches(data.password, row?.encoded ?? "");
+  if (!matches || !row || row.status !== "active") {
+    if (row)
+      await sql(
+        c,
+        "INSERT INTO security_events(user_id,event) VALUES(?,'login_failed')",
+        row.id,
+      ).run();
+    refuse(401, "Check your sign-in details or account access.");
+  }
+  if (!row.verified_at) refuse(403, "Verify your email before signing in.");
+  await issue(c, row.id, row.epoch, data.remember);
+  return ok(c);
+});
+for (const path of ["/resend", "/reset-request"] as const) {
+  auth.post(path, async (c) => {
+    const data = await body(c, z.strictObject({ email }));
+    await limit(c, path, data.email, 4, 3600);
+    c.executionCtx.waitUntil(
+      sendLink(c, data.email, path === "/resend" ? "verify" : "reset"),
+    );
+    return accepted(c);
+  });
+}
+auth.post("/verify", async (c) => {
+  const data = await body(
+    c,
+    z.strictObject({ token, password: z.string().min(1).max(128) }),
+  );
+  const hash = await digest(data.token);
+  const stored = await sql(
+    c,
+    "SELECT encoded FROM credentials JOIN tokens USING(user_id) WHERE digest=? AND purpose='verify' AND expires_at>unixepoch()",
+    hash,
+  ).first<string>("encoded");
+  if (!stored) invalid();
+  await limit(c, "verify", hash, 6);
+  if (!(await hashes(c).matches(data.password, stored!)))
+    refuse(400, "Check the registration password or request a new link.");
+  const result = await sql(
+    c,
+    `UPDATE users SET verified_at=unixepoch() WHERE status='active' AND verified_at IS NULL AND id IN
+ (SELECT user_id FROM tokens WHERE digest=? AND purpose='verify' AND expires_at>unixepoch())`,
+    hash,
+  ).run();
+  if (!result.meta.changes) invalid();
+  return ok(c);
+});
+auth.post("/reset", async (c) => {
+  const data = await body(
+    c,
+    z.strictObject({ token, ...changes }).refine(same),
+  );
+  const hash = await digest(data.token);
+  const row = await sql(
+    c,
+    "SELECT email FROM tokens JOIN users ON user_id=id WHERE digest=? AND purpose='reset' AND expires_at>unixepoch() AND status='active'",
+    hash,
+  ).first<{ email: string }>();
+  if (!row) return invalid();
+  const encoded = await hashes(c).encode(data.password);
+  const result = await sql(
+    c,
+    `UPDATE credentials SET encoded=?,changed_at=unixepoch() WHERE user_id IN
+ (SELECT user_id FROM tokens WHERE digest=? AND purpose='reset' AND expires_at>unixepoch())`,
+    encoded,
+    hash,
+  ).run();
+  if (!result.meta.changes) invalid();
+  notify(c, row.email);
+  return ok(c);
+});
+auth.post("/logout", async (c) => {
+  await body(c, z.strictObject({}));
+  const u = requireUser(c);
+  await sql(c, "DELETE FROM sessions WHERE id=?", u.session).run();
+  clear(c);
+  return ok(c);
+});
+export default auth;

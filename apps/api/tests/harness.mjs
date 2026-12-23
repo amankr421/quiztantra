@@ -1,0 +1,45 @@
+import { Response } from "miniflare";
+import { runtime } from "./runtime.mjs";
+import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+export const origin = "http://localhost:8793";
+export async function setup(mode = "local") {
+  const inbox = [];
+  const mf = await runtime("apps/api/src/index.ts", {
+    d1Databases: ["DB"],
+    bindings: {
+      MODE: mode,
+      ORIGIN: origin,
+      RATE_SECRET: randomUUID(),
+      MAIL_KEY: randomUUID(),
+    },
+    serviceBindings: {
+      LOCAL_MAIL: async (r) => {
+        inbox.push(JSON.parse(await r.text()));
+        return new Response("ok");
+      },
+    },
+  });
+  await mf.ready;
+  const db = await mf.getD1Database("DB");
+  for (const file of ["0001_identity.sql", "0002_admin_grants.sql"]) {
+    const migration = readFileSync("database/migrations/" + file, "utf8");
+    const statements = migration
+      .trim()
+      .split(/;[\r\n]*(?=CREATE |INSERT INTO |$)/)
+      .filter(Boolean);
+    await db.batch(statements.map((s) => db.prepare(s)));
+  }
+  const sql = (s, ...args) => db.prepare(s).bind(...args);
+  async function mail(address, path) {
+    for (let i = 0; i < 100; i++) {
+      const m = inbox.findLast(
+        (m) => m.to === address && m.text.includes(path + "#"),
+      );
+      if (m) return m.text.split("#")[1];
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    throw Error("No test email received");
+  }
+  return { mf, sql, mail, inbox };
+}

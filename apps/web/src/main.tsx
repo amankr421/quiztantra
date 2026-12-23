@@ -1,7 +1,7 @@
 import { lazy, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Boundary } from "./components/ui/common";
 import { Library } from "./components/Categories";
 import { JoinPage } from "./components/Join";
@@ -10,9 +10,10 @@ import { Shell } from "./layouts/Shell";
 import "./styles/main.css";
 
 const Information = lazy(() => import("./pages/Information"));
-const client = new QueryClient({
-  defaultOptions: { queries: { retry: false } },
-});
+import { client } from "./lib/session";
+import "./styles/account.css";
+const Auth = lazy(() => import("./pages/Auth"));
+const Account = lazy(() => import("./pages/Account"));
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Boundary>
@@ -22,18 +23,34 @@ createRoot(document.getElementById("root")!).render(
             <Route element={<Shell />}>
               <Route index element={<Home />} />
               <Route path="tests" element={<Library />} />
+              {[
+                "login",
+                "register",
+                "forgot-password",
+                "resend",
+                "verify-email",
+                "reset-password",
+              ].map((path) => (
+                <Route
+                  key={path}
+                  path={path}
+                  caseSensitive
+                  element={<Auth key={path} />}
+                />
+              ))}
               <Route path="join" element={<JoinPage />} />
               <Route path="*" element={<Information />} />
             </Route>
             <Route element={<Shell app />}>
-              {[
-                "dashboard",
-                "classrooms",
-                "admin",
-                "create",
-                "ai-studio",
-                "arena",
-              ].map((path) => (
+              {["dashboard", "settings", "admin"].map((path) => (
+                <Route
+                  key={path}
+                  path={path}
+                  caseSensitive
+                  element={<Account key={path} />}
+                />
+              ))}
+              {["classrooms", "create", "ai-studio", "arena"].map((path) => (
                 <Route path={path} key={path} element={<Information />} />
               ))}
             </Route>

@@ -1,5 +1,21 @@
 # Free-plan feasibility
 
+## Phase 2 password and abuse-control gate · 2026-12-23
+
+Cloudflare lists [Node crypto Argon2 as unsupported](https://developers.cloudflare.com/workers/runtime-apis/nodejs/crypto/). The [Workers Free limit](https://developers.cloudflare.com/workers/platform/limits/) is 10 ms CPU per invocation and 100,000 dynamic requests per day. Avoid hashing in the entry Worker. Use @noble/hashes Argon2id v19 in a private named SQLite Durable Object with 19 MiB, two passes, parallelism one and a 32-byte output. This meets the [OWASP minimum](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). A PBKDF2 fallback was unnecessary. No lower-cost fallback is enabled.
+
+Local workerd measurements in milliseconds, elapsed rather than hosted CPU. The initial feasibility probe with a 16-byte salt took 259 then 176, 188, 186, 186, 184. The final npm run benchmark with production derivation and 32 random salt bytes encoded as hex took 131 then 88, 86, 86, 87, 88 (warm median 87). Separate integration requests took 105 for standalone registration, 242 and 246 for concurrent same-address registrations, 89–120 for successful logins and 98 for password reset. A second run with the expanded policy tests took 260 and 340 ms for standalone registrations, 354 and 620 ms for concurrent registrations, 240–329 ms for logins and 309 ms for reset. Small samples on one machine cannot establish throughput.
+
+[Durable Objects](https://developers.cloudflare.com/durable-objects/platform/limits/) default to 30 seconds CPU per invocation. [Free SQLite objects](https://developers.cloudflare.com/durable-objects/platform/pricing/) have 100,000 requests and 13,000 GB-s per day. One serialized object avoids concurrent memory-heavy derivations but can queue under load. At 87 ms per hash, 1,000 isolated single-hash calls would use roughly 11 GB-s at 128 MiB if duration tracked local elapsed time. This excludes other work, idle duration and extra reauthentication calls.
+
+[D1 Free](https://developers.cloudflare.com/d1/platform/pricing/) allows five million rows read and 100,000 rows written per day with 5 GB total storage. Atomic D1 window counters avoid the [location-specific behavior of Worker rate limits](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/). Each login attempts up to two counter writes before session and event writes. Indexes, triggers and rejected traffic can exhaust the write budget. Admin substring search and counts may scan many rows.
+
+POST limits per network are 100 per 15 minutes and 12 registrations per hour. Per normalized email allow four registrations, four reset requests and four resends per hour each, plus ten login attempts per 15 minutes. Verification allows six attempts per token and reauthentication eight per account per 15 minutes. Shared networks and targeted lockouts require monitoring.
+
+Before launch measure hosted Worker CPU including WebAuthn, object memory, queue delay, D1 rows, cleanup, mail delivery and abuse overhead under representative concurrency. If budgets fail, gate traffic, reassess object distribution or request infrastructure approval. Never reduce password strength to meet quota.
+
+## Planning estimates
+
 Official public documentation checked 2026-12-23 using workspace date. These are published allowances, not remaining account balances. No dashboard or billing changes. Recheck before staging, including competing account usage, regional availability and product changes. All proposals assume zero paid overage.
 
 |Service and evidence|Published Free allowance and charging boundary|

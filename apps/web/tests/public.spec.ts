@@ -116,7 +116,9 @@ test("keyboard, theme persistence, FAQ and menu", async ({ page }) => {
   await page.getByRole("menuitem", { name: "FAQ" }).click();
   await expect(page).toHaveURL(/#faq$/);
   const q = page.getByText("What is QuizTantra?");
+  await page.getByRole("menu").waitFor({ state: "hidden" });
   await q.focus();
+  await expect(q).toBeFocused();
   await page.keyboard.press("Space");
   await expect(
     page.getByText(/A learning and assessment platform/),
@@ -175,7 +177,9 @@ test("linked routes, direct entry and 404 recovery", async ({ page }) => {
     "/admin",
     "/forgot-password",
   ])) {
+    const account = page.waitForResponse((r) => r.url().endsWith("/api/v1/me"));
     await page.goto(url);
+    await (await account).finished();
     await page.getByRole("heading", { level: 1 }).waitFor();
     await expect(page.getByText("Page not found")).toHaveCount(0);
   }

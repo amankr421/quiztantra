@@ -1,5 +1,9 @@
 # Verification strategy
 
+## Phase 2 local tests
+
+Follow [setup](LOCAL_DEVELOPMENT.md). The integration harness bundles the Worker and applies both migrations in temporary Miniflare D1. A loopback bridge serves compiled browser assets and forwards API traffic to workerd. The account browser script uses a Chromium virtual authenticator. Run the public Playwright suite separately on the same port. Do not capture traces with credentials. These checks complement the real Wrangler smoke test. They do not validate live delivery, physical authenticator compatibility, hosted quotas or an independent security assessment.
+
 Phase 0 checks documentation and repository state only. The following suites are planned. Keep tests beside modules where possible and cross-boundary scenarios under tests. Use labeled synthetic fixtures with deterministic clocks and seeded order. Never use real learners or production bindings in CI.
 
 ## Gates

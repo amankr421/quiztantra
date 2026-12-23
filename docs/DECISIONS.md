@@ -1,5 +1,14 @@
 # Architecture decision log
 
+## Phase 2 decisions · 2026-12-23
+
+These decisions supersede tentative identity choices below.
+
+- Use versioned D1 SQL and bound queries for explicit control over conditional writes, triggers and migrations. Defer Drizzle until there is a concrete benefit. Keep one effective role per account to bound grant combinations. Super Administrators can change two admin-wide grants. Staff require WebAuthn with user verification.
+- Choose Argon2id in a dedicated Durable Object after runtime evaluation. The foreground Worker has a much smaller CPU allowance. Revisit serialization and capacity after approved hosted measurements. See [measurements](CLOUDFLARE_FEASIBILITY.md).
+- Serve same-origin browser and API traffic. Use revocable cookies, session-bound CSRF and D1 counters shared across instances. Keep only a local ephemeral inbox enabled. Brevo needs approval and validation. Defer Google until explicit client and linking setup.
+- Deletion requests disable access immediately. Erasure, audit retention and backups require an operator policy and testing before onboarding real users.
+
 2026-12-23 · Phase 0. Proposed decisions can be revised at their listed gates. Append superseding entries with rationale and impact.
 
 |ID and status|Choice and rationale|Revisit trigger|

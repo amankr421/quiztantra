@@ -1,5 +1,12 @@
 # QuizTantra working agreement
 
+## Phase 2 boundaries
+
+- Use npm run dev from the root for the integrated app. Follow docs/LOCAL_DEVELOPMENT.md. Only use local QuizTantra D1 and isolated test bindings. Never deploy this local Wrangler configuration.
+- Check sessions, roles, permissions, MFA and resource ownership on the Worker. Keep grants and invalidation atomic. Require verified passkey enrollment before staff promotion. Preserve the password work factor and benchmark changes in workerd.
+- Keep test inboxes loopback-only. Never log or commit passwords, tokens, cookies, secret bindings, local databases or browser traces. Run integration and account workflows alongside the public regression suite before accepting identity changes.
+- Stop before Phase 3 until explicitly authorized.
+
 - Work only inside the authorized QuizTantra workspace. Never modify the legacy repository, other projects or unrelated Cloudflare resources.
 - Read docs/PROGRESS.md, docs/DEVELOPMENT_ROADMAP.md and docs/DECISIONS.md first. Follow the approved phase and stop at its gate. Never automatically begin another phase.
 - Keep code typed, modular and maintainable. Prefer simple reliable designs. Deliver working behavior within scope. No decorative placeholders or fabricated users, data, metrics, tests or completion claims.

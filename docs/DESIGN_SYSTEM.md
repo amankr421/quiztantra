@@ -1,5 +1,9 @@
 # QuizTantra design system
 
+## Account surfaces
+
+Keep the approved Paper Lab navigation and type hierarchy. Use explicit form labels, accessible error and busy states, password-manager compatible inputs and reauthentication at sensitive actions. Keep signed-in navigation separate from guest entry. On small screens preserve readable user details, role controls and confirmation actions. Test registration, settings and administration in both themes from 320 to 1920 pixels.
+
 ## Approved identity
 
 Aman approved C, Paper Lab, across public pages, dashboards, banks, exams, studios, classrooms and administration. Sprint may inform voluntary games. The standalone studies in design/concepts are historical references. No study switcher or prototype route ships in apps/web.

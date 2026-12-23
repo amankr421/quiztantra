@@ -1,0 +1,294 @@
+import { setup, origin } from "./harness.mjs";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+const { mf, sql, mail, inbox } = await setup();
+const email = "person@example.test";
+const password = randomUUID();
+const register = {
+  name: "Test Person",
+  email,
+  password,
+  confirm: password,
+  accepted: true,
+};
+function client() {
+  let cookie = "",
+    csrf = "";
+  return {
+    async call(path, status = 200, body, extra = {}) {
+      const start = performance.now();
+      const r = await mf.dispatchFetch(origin + "/api/v1/" + path, {
+        method: body === undefined ? "GET" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-QuizTantra": "web",
+          Origin: origin,
+          cookie,
+          "X-CSRF": csrf,
+          ...extra,
+        },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      });
+      const ms = Math.round(performance.now() - start);
+      const response = await r.json();
+      assert.equal(
+        r.status,
+        status,
+        path +
+          " expected " +
+          status +
+          " actual " +
+          r.status +
+          " " +
+          (response.error ?? ""),
+      );
+      assert.ok(response.requestId);
+      assert.equal(r.headers.get("cache-control"), "no-store");
+      assert.ok(
+        !/encoded|argon2id|passwordHash|stack|token":|digest":|D1_ERROR/.test(
+          JSON.stringify(response),
+        ),
+      );
+      const next = r.headers.get("set-cookie");
+      if (next) {
+        assert.ok(/HttpOnly/i.test(next));
+        assert.ok(/SameSite=Lax/i.test(next));
+        cookie = next.split(";")[0];
+      }
+      if (path === "me") csrf = response.data?.csrf ?? "";
+      if (
+        ["auth/login", "auth/register", "auth/reset"].includes(path) &&
+        status < 300
+      )
+        console.log(path, status, ms + " ms");
+      return response.data;
+    },
+    get cookie() {
+      return cookie;
+    },
+  };
+}
+const a = client(),
+  b = client();
+try {
+  await a.call("health");
+  await a.call("auth/register", 403, register, {
+    Origin: "https://example.invalid",
+  });
+  await a.call("auth/register", 403, register, { "X-QuizTantra": "" });
+  await a.call("auth/register", 413, "x".repeat(17000));
+  await a.call("auth/register", 400, "{");
+  await a.call("auth/register", 400, { ...register, role: "admin" });
+  await a.call("auth/register", 400, { ...register, accepted: false });
+  await a.call("auth/register", 400, { ...register, password: "short" });
+  await Promise.all([
+    a.call("auth/register", 202, register),
+    b.call("auth/register", 202, {
+      ...register,
+      email: " PERSON@EXAMPLE.TEST ",
+    }),
+  ]);
+  assert.equal(await sql("SELECT count(*) n FROM users").first("n"), 1);
+  const verify = await mail(email, "verify-email");
+  assert.ok(
+    (await sql("SELECT digest FROM tokens").first("digest")) !== verify,
+  );
+  await a.call("auth/login", 403, { email, password });
+  await a.call("auth/resend", 202, { email });
+  await sql("UPDATE tokens SET expires_at=0,created_at=0").run();
+  await a.call("auth/verify", 400, { token: verify, password });
+  await a.call("auth/resend", 202, { email });
+  inbox.splice(0, 1);
+  const valid = await mail(email, "verify-email");
+  await a.call("auth/verify", 400, { token: "a".repeat(64), password });
+  await a.call("auth/verify", 200, { token: valid, password });
+  await a.call("auth/verify", 400, { token: valid, password });
+  await a.call("auth/login", 401, { email, password: "wrong" });
+  await a.call("auth/login", 200, { email, password, remember: true });
+  const me = await a.call("me");
+  const other = "other@example.test";
+  await b.call("auth/register", 202, { ...register, email: other });
+  await b.call("auth/verify", 200, {
+    token: await mail(other, "verify-email"),
+    password,
+  });
+  await b.call("auth/login", 200, { email: other, password });
+  const second = await b.call("me");
+  await a.call("me/revoke", 404, { id: (await b.call("me/sessions"))[0].id });
+  assert.ok(await b.call("me"));
+  await b.call("admin/permission", 403, {});
+  await b.call("me/delete", 403, { current: "wrong", confirm: "DELETE" });
+  await b.call("me/delete", 202, { current: password, confirm: "DELETE" });
+  assert.equal(await b.call("me"), null);
+  assert.ok(
+    await sql(
+      "SELECT requested_at FROM deletion_requests WHERE user_id=?",
+      second.id,
+    ).first(),
+  );
+  assert.equal(
+    (await a.call("me/export", 200, { current: password })).email,
+    email,
+  );
+  assert.equal(me.role, "student");
+  assert.ok(me.verified);
+  await a.call("admin/users", 403);
+  await a.call("admin/action", 403, {});
+  await a.call(
+    "me/profile",
+    403,
+    { name: "A", theme: "light" },
+    { "X-CSRF": "bad" },
+  );
+  await a.call("me/profile", 400, {
+    name: "A",
+    theme: "light",
+    role: "super_admin",
+  });
+  const text = "O'Neil; SELECT";
+  await a.call("me/profile", 200, { name: text, theme: "dark" });
+  assert.equal((await a.call("me")).name, text);
+  await b.call("auth/login", 200, { email, password });
+  await b.call("me");
+  assert.ok(a.cookie !== b.cookie);
+  const sessions = await a.call("me/sessions");
+  assert.equal(sessions.length, 2);
+  await a.call("me/revoke", 200, {
+    id: sessions.find((s) => !s.is_current).id,
+  });
+  assert.equal(await b.call("me"), null);
+  await b.call("auth/login", 200, { email, password });
+  await sql("UPDATE sessions SET expires_at=0 WHERE remembered=0").run();
+  assert.equal(await b.call("me"), null);
+  await b.call("auth/login", 200, { email, password });
+  await a.call("me/logout-all", 200, {});
+  assert.equal(await b.call("me"), null);
+  await a.call("auth/login", 200, { email, password });
+  await a.call("me");
+  await a.call("auth/logout", 200, {});
+  assert.equal(await a.call("me"), null);
+  await b.call("auth/login", 200, { email, password });
+  await sql("UPDATE sessions SET last_seen=unixepoch()-2000").run();
+  assert.equal(await b.call("me"), null);
+  await sql("DELETE FROM limits").run();
+  const recovery = await a.call("auth/reset-request", 202, { email });
+  assert.deepEqual(
+    await b.call("auth/reset-request", 202, { email: "none@example.test" }),
+    recovery,
+  );
+  const expired = await mail(email, "reset-password");
+  const next = randomUUID();
+  const reset = { token: expired, password: next, confirm: next };
+  await sql("UPDATE tokens SET expires_at=0,created_at=0").run();
+  await a.call("auth/reset", 400, reset);
+  inbox.splice(0);
+  await a.call("auth/reset-request", 202, { email });
+  reset.token = await mail(email, "reset-password");
+  await b.call("auth/login", 200, { email, password });
+  await a.call("auth/reset", 400, { ...reset, token: "0".repeat(64) });
+  await a.call("auth/reset", 200, reset);
+  assert.equal(await b.call("me"), null);
+  await a.call("auth/reset", 400, reset);
+  await a.call("auth/login", 401, { email, password });
+  await a.call("auth/login", 200, { email, password: next });
+  await a.call("me");
+  await a.call("me/password", 200, {
+    current: next,
+    password,
+    confirm: password,
+  });
+  assert.equal(await a.call("me"), null);
+  await sql("DELETE FROM limits").run();
+  await sql("UPDATE users SET status='suspended'").run();
+  await a.call("auth/login", 401, { email, password });
+  for (let i = 0; i < 10; i++)
+    await b.call("auth/login", 401, { email: "nobody@example.test", password });
+  await a.call("auth/login", 429, { email: "nobody@example.test", password });
+  await sql("UPDATE users SET status='active' WHERE id=?", me.id).run();
+  await sql(
+    "INSERT INTO passkeys VALUES(?,?,?,0)",
+    me.id,
+    randomUUID(),
+    "00",
+  ).run();
+  await sql(
+    "INSERT INTO audit(target,action,detail) VALUES(?,'bootstrap','super_admin')",
+    me.id,
+  ).run();
+  await assert.rejects(
+    sql("UPDATE user_roles SET role='student' WHERE user_id=?", me.id).run(),
+  );
+  await assert.rejects(
+    sql("UPDATE users SET status='suspended' WHERE id=?", me.id).run(),
+  );
+  assert.equal(
+    await sql("SELECT role FROM user_roles WHERE user_id=?", me.id).first(
+      "role",
+    ),
+    "super_admin",
+  );
+  // Isolate ordinary admin policy from the browser's real WebAuthn ceremony.
+  const staffEmail = "staff@example.test";
+  await b.call("auth/register", 202, { ...register, email: staffEmail });
+  await b.call("auth/verify", 200, {
+    token: await mail(staffEmail, "verify-email"),
+    password,
+  });
+  const staffId = await sql(
+    "SELECT id FROM users WHERE email=?",
+    staffEmail,
+  ).first("id");
+  await sql(
+    "INSERT INTO passkeys VALUES(?,?,?,0)",
+    staffId,
+    randomUUID(),
+    "00",
+  ).run();
+  await sql(
+    "UPDATE user_roles SET role='admin' WHERE user_id=?",
+    staffId,
+  ).run();
+  await b.call("auth/login", 200, { email: staffEmail, password });
+  await b.call("admin/users", 403);
+  await sql("UPDATE sessions SET mfa=1 WHERE user_id=?", staffId).run();
+  await b.call("me");
+  await b.call("admin/users");
+  const action = { current: password, confirm: true, id: me.id };
+  await b.call("admin/action", 403, { ...action, action: "suspend" });
+  await b.call("admin/action", 403, {
+    ...action,
+    action: "role",
+    role: "super_admin",
+  });
+  await b.call("admin/action", 403, {
+    ...action,
+    action: "role",
+    role: "student",
+    id: staffId,
+  });
+  await b.call("admin/permission", 403, {
+    current: password,
+    confirm: true,
+    permission: "audit.read",
+    enabled: false,
+  });
+  await sql(
+    "INSERT INTO audit(actor,action,detail) VALUES(?,'restrict_admin','audit.read')",
+    me.id,
+  ).run();
+  assert.equal(await b.call("me"), null);
+  console.log(
+    "Identity, session, recovery, permission, validation and abuse assertions passed",
+  );
+} finally {
+  await mf.dispose();
+}
+const prod = await setup("production");
+try {
+  const r = await prod.mf.dispatchFetch(origin + "/api/v1/me");
+  assert.equal(r.status, 503);
+  assert.equal(prod.inbox.length, 0);
+  console.log("Unconfigured production denied");
+} finally {
+  await prod.mf.dispose();
+}

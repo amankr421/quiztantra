@@ -1,0 +1,134 @@
+.workspace,
+.auth {
+  overflow-wrap: anywhere;
+}
+.auth {
+  max-width: 500px;
+}
+.workspace {
+  max-width: 880px;
+}
+.auth h1,
+.workspace h1 {
+  font-size: clamp(2.1rem, 5vw, 3.2rem);
+}
+.workspace h2 {
+  font-size: 1.7rem;
+  margin-bottom: 16px;
+}
+.workspace section {
+  padding: 30px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+}
+.workspace form,
+.auth form {
+  display: grid;
+  gap: 16px;
+  max-width: 510px;
+  margin: 20px 0;
+}
+.workspace label,
+.auth label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+}
+.workspace label.check,
+.auth label.check {
+  display: flex;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 500;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--focus);
+  flex: none;
+}
+.auth a,
+.workspace nav a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.auth-links,
+.workspace nav,
+.session-row,
+.user-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+}
+.auth-links a,
+.workspace nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.workspace nav form {
+  margin: 0 0 0 auto;
+}
+.workspace nav {
+  margin-bottom: 30px;
+}
+.workspace .btn {
+  margin-block: 6px;
+  min-height: 44px;
+}
+.auth [role="alert"],
+.workspace [role="alert"] {
+  color: var(--error);
+}
+.auth [role]:empty,
+.workspace [role]:empty {
+  display: none;
+}
+.auth [role="status"],
+.workspace [role="status"] {
+  padding: 14px;
+  border-left: 4px solid var(--lime);
+  background: var(--paper);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.session-row,
+.user-list button {
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  padding: 16px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.session-row p,
+.page .account-id {
+  font-size: 0.95rem;
+}
+.user-list button[aria-pressed="true"] {
+  border-left: 4px solid var(--lime);
+  background: var(--paper);
+}
+.user-list,
+.workspace details {
+  margin: 20px 0;
+}
+.workspace .admin-search {
+  max-width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+@media (max-width: 540px) {
+  .workspace nav form {
+    margin: 0;
+  }
+  .workspace .admin-search {
+    grid-template-columns: 1fr;
+  }
+  .workspace form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

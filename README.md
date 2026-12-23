@@ -6,36 +6,40 @@ Intelligent Assessment, Adaptive Learning & Real-Time Examination Platform
 
 Owner and developer • Aman Kumar · [GitHub](https://github.com/amankr421/quiztantra)
 
-Phase 1 is the Paper Lab public frontend. Try three released examples, search ten planned categories and check a six-digit sample code locally. There is no authentication, live room, question database, AI service, trained model or production deployment yet.
+Phase 2 adds verified accounts, session management, profile settings and passkey-protected administration to the Paper Lab frontend. The public examples and sample code are local previews. No question bank, live room, ML service or public deployment is enabled.
 
 ## Run locally
 
-Use Node 24 and npm 11 from the repository root. No credentials or environment variables are required.
+Use Node 24 and npm 11 from the repository root. The launcher generates ignored local secrets. Use synthetic account data only.
 
 ```sh
 npm ci --ignore-scripts
 npm run dev
 ```
 
-Open [QuizTantra](http://localhost:5173/). The dev server uses loopback only. The reference studies under design/concepts are independent of the web build.
+Open [QuizTantra](http://localhost:8787/) and [register](http://localhost:8787/register). Check the [development inbox](http://127.0.0.1:8788/) in a separate tab. The integrated command builds the SPA, applies local D1 migrations and starts Wrangler and the inbox. See [local setup, reset and Super Admin bootstrap](docs/LOCAL_DEVELOPMENT.md) and [authentication and grants](docs/AUTHENTICATION.md).
 
 ## Verify changes
 
 ```sh
 npm run typecheck
 npm run lint
+npm run format:check
 npm test
 npm run build
+npm run benchmark
+npm run integration
+npm run test:accounts
 npm run e2e
 ```
 
-Playwright starts a temporary server on port 4181 for the production build and uses installed Chrome locally. For Firefox and WebKit, install them with `npx playwright install firefox webkit` and set CROSS_BROWSER=1 in the shell before running E2E. Keep PLAYWRIGHT_BROWSERS_PATH consistent if using a custom cache. Screenshots go to .cache/phase1 locally. CI uses Playwright Chromium. Run `npm run format` for Prettier.
+Playwright starts a temporary server on port 8793 for the production build and uses installed Chrome locally. For Firefox and WebKit, install them with `npx playwright install firefox webkit` and set CROSS_BROWSER=1 in the shell before running E2E. Keep PLAYWRIGHT_BROWSERS_PATH consistent if using a custom cache. Screenshots go to .cache/phase1 and .cache/phase2 locally. CI uses Playwright Chromium. Run `npm run format` for Prettier.
 
-## Public routes
+## Browser routes
 
 - / includes the assessment preview, planned features, subject links, sample lobby, privacy information and FAQ.
 - /tests supports a category query and local search. /join validates code format only. /privacy and /terms describe the preview.
-- /login, /register, /forgot-password, /dashboard, /create, /ai-studio, /arena, /classrooms and /admin explain unavailable functionality. Unknown paths show a recovery link.
+- /register, /verify-email, /resend, /login, /forgot-password and /reset-password support identity workflows. /dashboard, /settings and /admin enforce access checks. /create, /ai-studio, /arena and /classrooms remain planned. Unknown paths show a recovery link.
 
 ## Start here
 

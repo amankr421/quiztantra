@@ -23,22 +23,6 @@ export const categories = [
   ["Placement Preparation", BriefcaseBusiness],
 ] as const;
 export const planned = {
-  "/login": [
-    "Log in",
-    "Account access will open when secure sign-in is available.",
-  ],
-  "/register": [
-    "Get started",
-    "Registration is in development. You can try the public samples without an account.",
-  ],
-  "/forgot-password": [
-    "Reset password",
-    "Password recovery will open alongside sign-in.",
-  ],
-  "/dashboard": [
-    "Student dashboard",
-    "Your attempt history and revision topics will appear here once learning records are available.",
-  ],
   "/create": [
     "Quiz Studio",
     "The editor will let you build questions, choose marks and publish a fixed version.",
@@ -54,10 +38,6 @@ export const planned = {
   "/classrooms": [
     "Classrooms",
     "Teachers will be able to assign tests and review submissions for their own classes.",
-  ],
-  "/admin": [
-    "Administration",
-    "This public preview has no administrative access.",
   ],
 } as const;
 export const mainLinks = [

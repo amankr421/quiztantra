@@ -19,6 +19,18 @@ export function useTheme() {
     media.addEventListener("change", change);
     return () => media.removeEventListener("change", change);
   }, [manual, root]);
+  useEffect(() => {
+    const sync = () => {
+      setDark(root.dataset.theme === "dark");
+      try {
+        setManual(!!localStorage.getItem("qt-theme"));
+      } catch {
+        setManual(true);
+      }
+    };
+    window.addEventListener("qt-theme", sync);
+    return () => window.removeEventListener("qt-theme", sync);
+  }, [root]);
   function toggle() {
     const theme = dark ? "light" : "dark";
     root.dataset.theme = theme;

@@ -1,5 +1,11 @@
 # Security and privacy decisions
 
+## Implemented scope
+
+See [identity controls and role matrix](AUTHENTICATION.md) for the current trust boundaries, retention gaps and disabled providers. Use only synthetic data in local development. The public notices describe the local preview. Deletion requests disable access and require operator follow-up. Review sender reliability, MFA recovery, throttling under shared networks, backup erasure, retention jobs and hosted limits before processing real learner data. Later-phase controls below are targets.
+
+## Planning baseline
+
 Proposed controls. Verify in the target runtime before admitting real learners. See [threat tests](THREAT_MODEL.md).
 
 ## Identity boundary

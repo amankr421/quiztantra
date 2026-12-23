@@ -1,5 +1,9 @@
 # Approval-gated roadmap
 
+## Current gate
+
+Phase 1 Paper Lab approved at 0b7c36c. Phase 2 account and administration workflows implemented and exercised locally. Review the [verification record](PROGRESS.md) before approving Phase 3. No question bank or Quiz Studio implementation yet. Keep hosted capacity, sender delivery, retention and recovery checks open before production.
+
 Paper Lab is approved. Each increment prioritizes reliable working journeys, accurate content and secure data handling. Keep components separate from assessment, identity and ML rules. Test mobile, accessibility and performance continuously. Schedule dedicated cross-product UI/UX refinement in Phase 14 after major functionality, before final regression and release checks. Sprint styling is reserved for optional game modes.
 
 Numbers are delivery phases. M covers the controlled MVP through 6. E expands the product. Release checks apply to any launch even if later features are deferred. Each row requires its listed tests, security review, documentation and gate plus a clean reviewed diff, updated progress and decision log, meaningful commit and verified push where access permits. Stop for approval between phases. Follow-up extensions in the matrix require explicit inclusion in a phase or a later approved increment.

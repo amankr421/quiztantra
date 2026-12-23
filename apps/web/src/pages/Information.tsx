@@ -7,9 +7,16 @@ export default function Information() {
     return (
       <State label="Preview information" title="Privacy">
         <p>
-          Sample answers and code checks stay in the page’s memory. Only your
-          theme preference is saved to this site’s local storage. This preview
-          has no accounts, analytics or exam monitoring.
+          Sample answers and code checks stay in memory. Accounts store name,
+          email, a password hash, preferences, session records, security events
+          and any enrolled passkey public key. The browser uses an HttpOnly
+          session cookie and stores a local theme preference.
+        </p>
+        <p>
+          Use test information only. Local development mail is visible to anyone
+          with access to the local inbox. Export details or request deletion in
+          Settings. Requests disable access immediately and require manual
+          erasure review. No exam monitoring is active.
         </p>
         <p>
           Future exams will disclose observation rules and review options before
@@ -22,10 +29,11 @@ export default function Information() {
     return (
       <State label="Preview information" title="Terms">
         <p>
-          This is a development preview. The sample questions are for
-          exploration only. No exam entry, certification or official results are
-          available. Please use sample codes and avoid sharing personal
-          information.
+          Use only test accounts and unique passwords in this local development
+          environment. Keep verification and recovery links private. The sample
+          questions are for exploration only. No exam entry, certification or
+          official results are available. Please use sample codes and avoid
+          sharing personal information.
         </p>
         <p>Full service terms will be provided before public registration.</p>
       </State>
@@ -40,12 +48,7 @@ export default function Information() {
   return (
     <State label="In development" title={match[1][0]}>
       <p>{match[1][1]}</p>
-      {pathname === "/login" && (
-        <p>
-          <Link to="/register">Registration</Link> ·{" "}
-          <Link to="/forgot-password">Forgot password?</Link>
-        </p>
-      )}
+
       <p>
         <Link to="/#sample">Try the sample questions</Link>
       </p>
