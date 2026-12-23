@@ -1,5 +1,13 @@
 # Phase 2 identity service
 
+## Password policy for new credentials
+
+Registration, reset and password change use packages/validation/password.ts in both React and the Worker. Require 8–128 Unicode code points, at least one digit from 0–9 and one punctuation mark or symbol. Uppercase is optional. Spaces are preserved, including at either end, and do not satisfy the symbol check. Pasting and password-manager autofill remain available. Confirmation compares the exact input.
+
+A local common-word list and pattern checks reject predictable passwords, including common substitutions, repeated strings, keyboard walks and sequences. This is a limited local screen. It does not query a breach corpus. Comparison folding never changes the bytes supplied to Argon2id. Login, verification and current-password prompts accept previous credentials without applying new composition rules. There is no migration or automatic rewrite.
+
+The shorter minimum is a usability decision. [NIST SP 800-63B](https://pages.nist.gov/800-63-4/sp800-63b.html) recommends avoiding composition rules and requires a longer minimum for single-factor passwords. Encourage longer unique manager-generated passwords. Administrative access still requires a verified passkey.
+
 ## Request and session boundaries
 
 The React shell uses TanStack Query for current-account data, React Hook Form and Zod for sign-in and registration, and explicit forms for account changes. Hono serves /api/v1 on the same origin. Only JSON POSTs with exact configured Origin and X-QuizTantra: web are accepted for mutations. An existing session additionally requires X-CSRF derived from the random cookie and returned by GET /me. CORS grants no external origin. Clients refresh session state after rotation. Error responses have a safe message and request ID. No body or raw credential logging. The Worker applies a 16 KiB body limit. Static _headers restrict scripts to self and prevent framing. Inline styles remain available for the UI primitives.

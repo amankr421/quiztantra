@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "./ui/button";
-import { Input, Notice } from "./ui/common";
+import { PasswordField } from "./PasswordField";
+import { Notice } from "./ui/common";
 export function Action({
   label,
   run,
@@ -44,16 +45,5 @@ export function Action({
   );
 }
 export function Current() {
-  return (
-    <label>
-      Current password
-      <Input
-        name="current"
-        type="password"
-        required
-        autoComplete="current-password"
-        maxLength={128}
-      />
-    </label>
-  );
+  return <PasswordField label="Current password" name="current" required />;
 }

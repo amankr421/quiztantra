@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 2 password usability follow-up
+
+Apply the requested 8–128 character policy with digit, symbol and local guess checks only when setting a password. Share the validator to prevent browser and Worker drift. Retain exact matching, existing credentials, password hashing parameters, throttles and staff MFA. See [policy and trade-offs](AUTHENTICATION.md).
+
 ## Phase 2 decisions · 2026-12-23
 
 These decisions supersede tentative identity choices below.

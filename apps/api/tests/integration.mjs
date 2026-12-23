@@ -1,3 +1,4 @@
+import { argon2id } from "@noble/hashes/argon2.js";
 import { setup, origin } from "./harness.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -81,6 +82,23 @@ try {
   await a.call("auth/register", 400, { ...register, role: "admin" });
   await a.call("auth/register", 400, { ...register, accepted: false });
   await a.call("auth/register", 400, { ...register, password: "short" });
+  for (const weak of [
+    "moss7!x",
+    "moss rain!",
+    "moss rain7",
+    "abc12345!",
+    "passw0rd!",
+    "qwerty@123",
+    "x".repeat(127) + "9!",
+  ]) {
+    await a.call("auth/register", 400, {
+      ...register,
+      password: weak,
+      confirm: weak,
+    });
+  }
+  // Start the concurrency scenario with a fresh test network budget.
+  await sql("DELETE FROM limits").run();
   await Promise.all([
     a.call("auth/register", 202, register),
     b.call("auth/register", 202, {
@@ -107,18 +125,24 @@ try {
   await a.call("auth/login", 200, { email, password, remember: true });
   const me = await a.call("me");
   const other = "other@example.test";
-  await b.call("auth/register", 202, { ...register, email: other });
+  const short = "v " + randomUUID().slice(0, 4) + "9!";
+  await b.call("auth/register", 202, {
+    ...register,
+    email: other,
+    password: short,
+    confirm: short,
+  });
   await b.call("auth/verify", 200, {
     token: await mail(other, "verify-email"),
-    password,
+    password: short,
   });
-  await b.call("auth/login", 200, { email: other, password });
+  await b.call("auth/login", 200, { email: other, password: short });
   const second = await b.call("me");
   await a.call("me/revoke", 404, { id: (await b.call("me/sessions"))[0].id });
   assert.ok(await b.call("me"));
   await b.call("admin/permission", 403, {});
   await b.call("me/delete", 403, { current: "wrong", confirm: "DELETE" });
-  await b.call("me/delete", 202, { current: password, confirm: "DELETE" });
+  await b.call("me/delete", 202, { current: short, confirm: "DELETE" });
   assert.equal(await b.call("me"), null);
   assert.ok(
     await sql(
@@ -177,7 +201,7 @@ try {
     recovery,
   );
   const expired = await mail(email, "reset-password");
-  const next = randomUUID();
+  const next = randomUUID() + "🌻".repeat(92);
   const reset = { token: expired, password: next, confirm: next };
   await sql("UPDATE tokens SET expires_at=0,created_at=0").run();
   await a.call("auth/reset", 400, reset);
@@ -186,12 +210,28 @@ try {
   reset.token = await mail(email, "reset-password");
   await b.call("auth/login", 200, { email, password });
   await a.call("auth/reset", 400, { ...reset, token: "0".repeat(64) });
+  await a.call("auth/reset", 400, {
+    ...reset,
+    password: "Password1!",
+    confirm: "Password1!",
+  });
+  await a.call("auth/reset", 400, { ...reset, confirm: "different" });
   await a.call("auth/reset", 200, reset);
   assert.equal(await b.call("me"), null);
   await a.call("auth/reset", 400, reset);
   await a.call("auth/login", 401, { email, password });
   await a.call("auth/login", 200, { email, password: next });
   await a.call("me");
+  await a.call("me/password", 400, {
+    current: next,
+    password: "summer2025!",
+    confirm: "summer2025!",
+  });
+  await a.call("me/password", 400, {
+    current: next,
+    password,
+    confirm: "different",
+  });
   await a.call("me/password", 200, {
     current: next,
     password,
@@ -277,6 +317,25 @@ try {
     me.id,
   ).run();
   assert.equal(await b.call("me"), null);
+  // A pre-policy password can still authenticate without rewriting its hash.
+  const legacy = randomUUID().replace(/[^a-z]/g, "") + " legacy phrase here";
+  const salt = randomUUID();
+  const hash = Buffer.from(
+    argon2id(legacy, salt, { m: 19456, t: 2, p: 1, dkLen: 32 }),
+  ).toString("hex");
+  const encoded = ["argon2id", "v=19", "m=19456,t=2,p=1", salt, hash].join("$");
+  await sql(
+    "UPDATE credentials SET encoded=? WHERE user_id=?",
+    encoded,
+    staffId,
+  ).run();
+  await b.call("auth/login", 200, { email: staffEmail, password: legacy });
+  assert.ok(
+    (await sql(
+      "SELECT encoded FROM credentials WHERE user_id=?",
+      staffId,
+    ).first("encoded")) === encoded,
+  );
   console.log(
     "Identity, session, recovery, permission, validation and abuse assertions passed",
   );

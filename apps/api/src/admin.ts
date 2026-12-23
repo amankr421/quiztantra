@@ -1,3 +1,4 @@
+import { existingPassword } from "./core";
 import { Hono } from "hono";
 import { z } from "zod";
 import { body, ok, reauth, refuse, requireUser, sql, type App } from "./core";
@@ -64,7 +65,7 @@ admin.post("/permission", async (c) => {
   const { current, permission, enabled } = await body(
     c,
     z.strictObject({
-      current: z.string().max(128),
+      current: existingPassword,
       permission: z.enum(["users.manage", "audit.read"]),
       enabled: z.boolean(),
       confirm: z.literal(true),
@@ -96,7 +97,7 @@ admin.post("/action", async (c) => {
       action: z.enum(["suspend", "restore", "revoke", "role"]),
       role: z.enum(["student", "teacher", "admin", "super_admin"]).optional(),
       confirm: z.literal(true),
-      current: z.string().max(128),
+      current: existingPassword,
     }),
   );
   const role = data.action === "role";

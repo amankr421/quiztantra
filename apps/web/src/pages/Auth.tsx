@@ -1,3 +1,8 @@
+import { PasswordField, NewPasswords } from "@/components/PasswordField";
+import {
+  passwordIssue,
+  mismatch,
+} from "../../../../packages/validation/password";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
@@ -128,41 +133,23 @@ export default function Auth() {
               />
             </label>
           )}
-          {(login || verify || newPass) && (
-            <label>
-              {reset ? "New password" : "Password"}
-              <Input
-                type="password"
-                autoComplete={newPass ? "new-password" : "current-password"}
-                maxLength={128}
-                {...register("password", {
-                  required: "Enter a password.",
-                  validate: (v) =>
-                    !newPass ||
-                    Array.from(v).length >= 15 ||
-                    "Use at least 15 characters.",
-                })}
-              />
-            </label>
+          {(login || verify) && (
+            <PasswordField
+              label="Password"
+              {...register("password", { required: "Enter a password." })}
+            />
           )}
           {newPass && (
-            <>
-              <p>
-                Use 15 to 128 characters. Password managers and pasting are
-                welcome.
-              </p>
-              <label>
-                Confirm password
-                <Input
-                  type="password"
-                  autoComplete="new-password"
-                  {...register("confirm", {
-                    validate: (v) =>
-                      v === watch("password") || "Passwords must match.",
-                  })}
-                />
-              </label>
-            </>
+            <NewPasswords
+              signup={signup}
+              password={register("password", {
+                validate: (v) => passwordIssue(v) || true,
+                deps: "confirm",
+              })}
+              confirm={register("confirm", {
+                validate: (v) => v === watch("password") || mismatch,
+              })}
+            />
           )}
           {login && (
             <label className="check">

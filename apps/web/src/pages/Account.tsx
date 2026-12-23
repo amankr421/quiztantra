@@ -1,3 +1,8 @@
+import { NewPasswords } from "@/components/PasswordField";
+import {
+  passwordIssue,
+  mismatch,
+} from "../../../../packages/validation/password";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -144,32 +149,14 @@ function Settings({ user }: { user: Account }) {
         <Action
           label="Change password"
           run={async (f) => {
-            if (f.get("password") !== f.get("confirm"))
-              throw Error("Passwords must match.");
+            const problem = passwordIssue(String(f.get("password")));
+            if (problem) throw Error(problem);
+            if (f.get("password") !== f.get("confirm")) throw Error(mismatch);
             await leave("me/password", Object.fromEntries(f));
           }}
         >
           <Current />
-          <label>
-            New password (15–128 characters)
-            <Input
-              required
-              minLength={15}
-              maxLength={128}
-              type="password"
-              name="password"
-              autoComplete="new-password"
-            />
-          </label>
-          <label>
-            Confirm new password
-            <Input
-              required
-              name="confirm"
-              autoComplete="new-password"
-              type="password"
-            />
-          </label>
+          <NewPasswords />
         </Action>
       </section>
       {!user.enrolled && <Passkey user={user} />}

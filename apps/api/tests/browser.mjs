@@ -19,8 +19,8 @@ page.on("console", (m) => {
 });
 page.setDefaultTimeout(7000);
 const email = "staff@example.test",
-  password = randomUUID(),
   newPass = randomUUID();
+let password = randomUUID();
 const go = (path) => page.goto(origin + path);
 const fill = (label, value) =>
   page.getByLabel(label, { exact: true }).fill(value);
@@ -60,7 +60,31 @@ async function check(screen) {
 async function register(address, pw, first) {
   await go("/register");
   await heading("Create your account");
-  if (first) await check("register");
+  if (first) {
+    await check("register");
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 860 });
+      const field = page.getByLabel("Password", { exact: true });
+      await field.fill("Password1!");
+      await page.getByText(/Choose a less common/).waitFor();
+      await field.fill("moss rain!");
+      await page.getByText(/Add a digit/).waitFor();
+      await field.fill("moss rain7");
+      await page.getByText(/Add a special/).waitFor();
+      await field.fill("moss 7!x");
+      await page.getByText(/Password meets/).waitFor();
+      await fill("Confirm password", "wrong");
+      await page.getByText("Passwords do not match.").waitFor();
+      await click("Show password");
+      await expect(field).toHaveAttribute("type", "text");
+      await page
+        .getByRole("button", { name: "Hide password", exact: true })
+        .press("Space");
+      await expect(field).toHaveAttribute("type", "password");
+      await fill("Confirm password", "moss 7!x");
+      await expect(page.getByText("Passwords do not match.")).toHaveCount(0);
+    }
+  }
   await fill("Full name", first ? "Example Operator" : "Example Student");
   await fill("Email address", address);
   await fill("Password", pw);
@@ -96,6 +120,17 @@ try {
   await fill("Full name", "Example Staff");
   await click("Save changes");
   await page.getByText("Profile saved.").waitFor();
+  const change = page.locator("form").filter({ hasText: "Change password" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await change.getByLabel("Current password", { exact: true }).fill(password);
+  password = " " + randomUUID() + " ";
+  await fill("New password", password);
+  await fill("Confirm password", password);
+  await click("Change password");
+  await heading("Welcome back");
+  await login();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await heading("Account settings");
   const cdp = await context.newCDPSession(page);
   await cdp.send("WebAuthn.enable");
   await cdp.send("WebAuthn.addVirtualAuthenticator", {
@@ -109,7 +144,7 @@ try {
     },
   });
   const form = page.locator("form").filter({ hasText: "Register passkey" });
-  await form.getByLabel("Current password").fill(password);
+  await form.getByLabel("Current password", { exact: true }).fill(password);
   await click("Register passkey");
   await expect(
     page.getByRole("heading", { name: "Register a passkey" }),
@@ -148,7 +183,7 @@ try {
     await page
       .locator("form")
       .filter({ hasText: "Account action" })
-      .getByLabel("Current password")
+      .getByLabel("Current password", { exact: true })
       .fill(password);
     await page.getByRole("checkbox").check();
     await click("Confirm action");
@@ -163,7 +198,7 @@ try {
   await page.getByText("Role permissions", { exact: true }).click();
   const grant = page.locator("form").filter({ hasText: "Admin permission" });
   await grant.getByRole("combobox").selectOption("audit.read");
-  await grant.getByLabel("Current password").fill(password);
+  await grant.getByLabel("Current password", { exact: true }).fill(password);
   await grant.getByRole("checkbox").check();
   await click("Change admin permission");
   await expect(grant.getByRole("status")).toHaveText("Done.");
@@ -180,6 +215,9 @@ try {
   await click("Request reset link");
   await page.getByText(/If this address/).waitFor();
   await go("/reset-password#" + (await mail(email, "reset-password")));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fill("New password", "welcome@123");
+  await page.getByText(/Choose a less common/).waitFor();
   await fill("New password", newPass);
   await fill("Confirm password", newPass);
   await click("Reset password");

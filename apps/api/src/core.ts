@@ -1,3 +1,4 @@
+import { passwordIssue } from "../../../packages/validation/password";
 import type { Context } from "hono";
 import type { Hasher } from "./security";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
@@ -68,11 +69,15 @@ export const name = z
   .min(1)
   .max(100)
   .regex(/^[^\p{Cc}]+$/u);
-export const password = z
+// Existing credentials only have a length bound, including legacy passphrases.
+export const existingPassword = z
   .string()
-  .max(128)
-  .refine((v) => Array.from(v).length >= 15 && v.trim().length > 0);
-export const changes = { password, confirm: z.string().max(128) };
+  .min(1)
+  .refine((v) => Array.from(v).length <= 128);
+export const changes = {
+  password: existingPassword.refine((v) => !passwordIssue(v)),
+  confirm: existingPassword,
+};
 export const same = (x: { password: string; confirm: string }) =>
   x.password === x.confirm;
 export const hashes = (c: C) => c.env.HASHER.getByName("auth-v1");

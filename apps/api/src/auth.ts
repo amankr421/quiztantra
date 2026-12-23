@@ -1,3 +1,4 @@
+import { existingPassword } from "./core";
 import { Hono } from "hono";
 import { z } from "zod";
 import {
@@ -63,7 +64,7 @@ auth.post("/login", async (c) => {
     c,
     z.strictObject({
       email,
-      password: z.string().min(1).max(128),
+      password: existingPassword,
       remember: z.boolean().default(false),
     }),
   );
@@ -106,7 +107,7 @@ for (const path of ["/resend", "/reset-request"] as const) {
 auth.post("/verify", async (c) => {
   const data = await body(
     c,
-    z.strictObject({ token, password: z.string().min(1).max(128) }),
+    z.strictObject({ token, password: existingPassword }),
   );
   const hash = await digest(data.token);
   const stored = await sql(

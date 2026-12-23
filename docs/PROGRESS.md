@@ -1,5 +1,11 @@
 # Phase record
 
+## Phase 2 password usability follow-up
+
+New passwords share one browser and Worker policy. Added keyboard-accessible visibility controls, live feedback and confirmation mismatch messages in Paper Lab. Existing credentials remain unchanged. See [authentication](AUTHENTICATION.md) for the shorter minimum, local common-password checks and limitations.
+
+Local checks passed for strict types, lint, formatting, production build and 27 unit tests. Workerd integration covered the 8 and 128 character boundaries, common-password rejection across all three write paths, mismatch handling and legacy sign-in with an unchanged hash. The Chrome workflow checked feedback and toggles at 390 and 1440 pixels, changed a password containing spaces, signed in again, completed admin MFA and reset the password. The layout sweep covered seven widths in light and dark modes.
+
 ## Phase 2 · 2026-12-23
 
 Started at 0b7c36c on main. Phase 1 unit, lint, type and build checks passed. Initial cross-browser run passed 59 of 60 with a WebKit FAQ focus failure. Fixed navigation focus timing and synchronized direct navigation tests with session loading. Final public suite passed all 60 in Chromium, Firefox and WebKit.

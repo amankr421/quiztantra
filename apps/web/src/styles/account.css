@@ -132,3 +132,49 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.password-field {
+  min-width: 0;
+}
+.password-field > div {
+  position: relative;
+  margin-top: 6px;
+}
+.password-field .field {
+  width: 100%;
+  padding-inline-end: 48px;
+  min-height: 46px;
+}
+.password-field input::-ms-reveal {
+  display: none;
+}
+.password-field button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.password-field button:hover {
+  color: var(--ink);
+}
+.password-guide {
+  margin-top: -9px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.password-guide:empty {
+  display: none;
+}
+.password-guide .valid {
+  color: var(--focus);
+}
+.password-guide.invalid,
+.password-guide .invalid {
+  color: var(--error);
+}
+.password-field [aria-invalid="true"] {
+  border-color: var(--error);
+}

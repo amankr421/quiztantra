@@ -1,3 +1,4 @@
+import { existingPassword } from "./core";
 import { Hono } from "hono";
 import { z } from "zod";
 import {
@@ -23,10 +24,7 @@ import {
 const factor = new Hono<App>();
 factor.post("/options", async (c) => {
   const u = requireUser(c);
-  const data = await body(
-    c,
-    z.strictObject({ current: z.string().min(1).max(128) }),
-  );
+  const data = await body(c, z.strictObject({ current: existingPassword }));
   await reauth(c, data.current);
   const rpID = new URL(c.env.ORIGIN).hostname;
   const key = await sql(

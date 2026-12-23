@@ -1,3 +1,4 @@
+import { existingPassword } from "./core";
 import { Hono } from "hono";
 import { z } from "zod";
 import {
@@ -97,7 +98,7 @@ me.post("/logout-all", async (c) => {
   clear(c);
   return ok(c);
 });
-const current = z.string().min(1).max(128);
+const current = existingPassword;
 me.post("/password", async (c) => {
   const u = requireUser(c);
   const data = await body(
