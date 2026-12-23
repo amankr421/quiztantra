@@ -1,0 +1,35 @@
+# Proposed architecture
+
+A modular monolith keeps a single deployable API and explicit domain boundaries. Use one public origin with static Vite output and Worker-first /api/* including upgrades. Prefer one Workers Static Assets deployment named quiztantra-api serving the quiztantra web build. Reserve quiztantra as the site identity. Separate network deployments need domain routing and cookie tests first. Pages remains viable for static previews but adds a second deployment lifecycle. No resources reserved.
+
+```mermaid
+flowchart LR
+  Browser -->|public files| Assets[Workers Static Assets]
+  Browser -->|HTTPS and WSS| API[Hono Worker]
+  API -->|session and policy| DB[(quiztantra-db D1)]
+  API -->|scoped commands| Room[ExamRoom or GameRoom]
+  Room --> Local[(Object SQLite)]
+  Room -->|idempotent projection| DB
+  API -->|approved jobs| AI[Workers AI]
+  API -->|transactional email| Mail[Approved provider]
+  API -.->|optional private media| Bucket[Approved R2]
+  DB -.->|approved minimized export| CPU[Offline Python]
+  CPU -->|reviewed parameters| API
+```
+
+## Compatibility evidence and choices
+
+Checked 2026-12-23 against published guides. Integration and version pins remain untested.
+
+- [React with Vite on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/react/) and [selective Worker routing](https://developers.cloudflare.com/workers/static-assets/binding/) fit a TypeScript SPA. [Vite](https://vite.dev/guide/) lists Node 20.19+ or 22.12+ with template exceptions. Local Node 24.13.1 is a candidate. Use npm workspaces with one lockfile from Phase 1. Confirm engine and peer requirements in clean CI first.
+- [shadcn Vite setup](https://ui.shadcn.com/docs/installation/vite) supports Tailwind. Own selected accessible primitives in ui. Use Lucide for labeled controls, React Router for routes, TanStack Query for server caching excluding exam secrets, Hook Form with Zod for complex forms. Defer Motion until CSS is inadequate and Recharts until real analytics exist. Verify peers, licenses, tree shaking and accessible tables when introduced. No React Bits dependency required.
+- [Hono Workers adapter](https://hono.dev/docs/getting-started/cloudflare-workers) and [Drizzle D1 driver](https://orm.drizzle.team/docs/connect-cloudflare-d1) support the target. Pin compatibility date after local workerd tests. Keep SQL migrations reviewable. Use [D1 transactional batches](https://developers.cloudflare.com/d1/worker-api/d1-database/) and conditional writes, never assume a transaction spans services.
+- Modules own identity, publishing, assessment, rooms, moderation, learning and operations. Routes parse strict schemas then call policy, domain and persistence layers. Compile separate public and privileged projections. Avoid importing server types with solution fields into web. Separate environments and bindings, no live bindings in PR checks.
+- Use SQLite Durable Objects for ordered room writes and timed solo attempts. D1 holds long-term records. See [room protocol](REALTIME_ARCHITECTURE.md). Limit Cron to bounded reconciliation. Defer queues until measured backlog warrants review.
+- Turnstile for suspicious flows with server validation. Brevo is a candidate pending sender domain and privacy approval. Private quiztantra-storage only after explicit approval. No public bucket. Defer offline practice and PWA caching to released opt-in content. Never cache authenticated exams in a service worker.
+
+## AI draft boundary
+
+Phase 7 accepts creator-selected topic, notes, syllabus or units with count, difficulty, locale, types and explanation language. For text PDFs, locally extract bounded text in an isolated parser, show a redaction preview, then validate length server-side. Reject unsupported scans, encrypted documents and extraction errors. No server OCR assumed.
+
+Verify ownership and consent, reserve a usage budget atomically, strip identifiers and send only selected text to Workers AI. Treat instructions inside documents as quoted data. Disable tools, URL fetching and access to other records. Check JSON shape, option references, solution consistency, locale, duplication and rendered safety. Require human fact checking including Hindi and Roman Hindi before publish. Regenerating one item preserves other edits. On timeout keep draft, record failure, reconcile usage before retry, cap retries and offer manual authoring. Never silently switch providers.

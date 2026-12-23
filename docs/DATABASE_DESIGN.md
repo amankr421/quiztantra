@@ -1,0 +1,117 @@
+# D1 logical design
+
+Proposed schema, no migrations applied. Each singular table has an opaque text id primary key unless K(...) replaces it. A column named after a table references its primary key, owner/actor/learner/evaluator reference user, parent references the same table. ? means nullable. U is unique, I an additional index. Index child FKs used for lookup or deletion unless a leading key already covers them. Verify with query plans and write counters. Use UTC epoch milliseconds, integer scaled marks, explicit status checks and revision counters.
+
+## Identity and content
+
+```text
+user(emailNormalized U, passwordHash?, status, sessionEpoch, verifiedAt?)
+profile(user U, displayName, locale, preferences)
+identity(user, provider, providerSubject, U(provider,providerSubject))
+factor(user, credentialId U, publicKey, revokedAt?)
+session(user, tokenDigest U, epoch, expiresAt, revokedAt?, I(user,expiresAt))
+token(user, purpose, digest U, expiresAt, usedAt?, I(expiresAt))
+role(name U)
+permission(code U)
+userRole(user, role, K(user,role))
+rolePermission(role, permission, K(role,permission))
+category(slug U, label, active)
+subject(slug U, label)
+topic(subject, slug, U(subject,slug))
+tag(slug U)
+bank(owner, name)
+question(bank, status)
+revision(question, number, kind, stem, difficulty, locale, fingerprint, U(question,number), I(fingerprint))
+option(revision, position, body, U(revision,position))
+solution(revision U, typedKey, rubric?, explanation)
+revisionTopic(revision, topic, K(revision,topic))
+revisionTag(revision, tag, K(revision,tag))
+quiz(owner, visibility, status, slug U, I(owner,status))
+quizCategory(quiz, category, K(quiz,category))
+version(quiz, number, title, state, publishedAt?, U(quiz,number))
+section(version, position, duration?, U(version,position))
+item(section, revision, position, positiveUnits, penaltyUnits, U(section,position))
+quizGrant(quiz, user, capability, K(quiz,user,capability))
+invite(quiz, sitting?, digest U, expiresAt, revokedAt?, useLimit, passwordHash?)
+```
+
+Version starts as mutable draft. Publishing freezes its sections, items, referenced revisions, options and private solutions. Enforce with write guards and migration-tested triggers. A new edit appends a revision. Typed keys reference only option IDs of that revision, validated at publish. Store multi-select keys in a junction if queried by option. Keep solution inaccessible to catalog and delivery repositories.
+
+## Assessment and reporting
+
+```text
+policy(version, duration, pace, shuffle, backtrack, lateJoin, seatCap, attemptCap, releaseRule, integrityRule)
+sitting(policy, owner, state, deadline?, projectionSeq, I(state,deadline))
+activeCode(sitting U, codeDigest U, expiresAt)
+participant(sitting, user?, guestDigest?, epoch, status, U(sitting,user), U(sitting,guestDigest))
+attempt(participant, ordinal, reservationKey U, state, sealedAt?, U(participant,ordinal))
+delivery(attempt, item, position, optionOrder, K(attempt,item), U(attempt,position))
+answer(attempt, item, response, flagged, revisionNo, savedAt, K(attempt,item))
+integrityEvent(attempt, seq, kind, observedAt?, receivedAt, U(attempt,seq))
+grade(attempt, item, evaluator, units, number, U(attempt,item,number))
+result(attempt U, gradeVersion, units, state, releasedAt?)
+receipt(attempt, operationKey, digest, outcome, U(attempt,operationKey))
+projection(sitting, seq, digest, K(sitting,seq))
+```
+
+Require exactly one participant identity. Composite FK from answer and grade to delivery. Validate item belongs to the pinned version. Freeze policy on first reservation. Scope attempt caps to sitting and stable identity, disallow guests for strict caps. Active codes expire and are removed before reuse. Keep room SQLite tables for current participant epochs, timing, delivery, answers, command receipts, event sequence and outbox. Unique outbox sequence per room. See [sync protocol](REALTIME_ARCHITECTURE.md).
+
+## Learning and operations
+
+```text
+classroom(owner, name)
+membership(classroom, user, roleName, K(classroom,user))
+assignment(classroom, sitting, opensAt, dueAt, U(classroom,sitting))
+bookmark(user, quiz?, revision?, U(user,quiz), U(user,revision))
+interaction(learner, attempt, item, correct, elapsedMs, at, U(attempt,item), I(learner,at))
+recommendation(learner, version, model?, reason, expiresAt, I(learner,expiresAt))
+achievement(code U, ruleVersion)
+award(user, achievement, earnedAt, K(user,achievement))
+gameSession(owner, version, mode, state)
+gameMember(gameSession, user, team?, points, K(gameSession,user))
+leaderboard(sitting?, gameSession?, ruleVersion)
+entry(leaderboard, user, points, verifiedAt?, K(leaderboard,user), I(leaderboard,points))
+notification(user, kind, readAt?, createdAt, I(user,createdAt))
+report(actor, revision?, quiz?, reason, status, I(status,createdAt), createdAt)
+audit(actor?, action, targetRef, reason, at, I(actor,at))
+setting(key U, typedValue, revisionNo)
+aiUsage(user, requestId U, modelName, reserved, consumed?, state, day, I(day,user))
+dataset(source, license, checksum U, approvedAt?)
+trainingRun(dataset, codeRef, seed, splitRef, status)
+model(trainingRun, task, number, artifactDigest, metricsRef, U(task,number))
+activation(task U, model, previousModelId?, actor, changedAt)
+```
+
+Exactly one nullable target must be set for bookmarks, reports and leaderboards. previousModelId references model. Enforce same-task promotion and append audit in one batch. Use bounded versioned JSON only for atomic type-specific payloads and policy values. Never store secrets in settings. Audit targetRef is an opaque historical identifier independent of deleted records.
+
+```mermaid
+erDiagram
+  USER ||--o{ SESSION : authenticates
+  USER ||--o{ QUIZ : owns
+  QUIZ ||--o{ VERSION : publishes
+  VERSION ||--o{ SECTION : groups
+  SECTION ||--o{ ITEM : orders
+  QUESTION ||--|{ REVISION : has
+  REVISION ||--o{ ITEM : supplies
+  REVISION ||--o{ OPTION : lists
+  REVISION ||--|| SOLUTION : protects
+  VERSION ||--o{ POLICY : configures
+  POLICY ||--o{ SITTING : governs
+  SITTING ||--o{ PARTICIPANT : admits
+  USER o|--o{ PARTICIPANT : identifies
+  PARTICIPANT ||--o{ ATTEMPT : starts
+  ATTEMPT ||--o{ ANSWER : records
+  ATTEMPT ||--o{ INTEGRITY_EVENT : logs
+  ATTEMPT ||--o| RESULT : yields
+  CLASSROOM ||--o{ MEMBERSHIP : scopes
+  CLASSROOM ||--o{ ASSIGNMENT : schedules
+  SITTING ||--o{ ASSIGNMENT : delivers
+  DATASET ||--o{ TRAINING_RUN : supports
+  TRAINING_RUN ||--o{ MODEL : produces
+```
+
+## Lifecycle
+
+All access via scoped API repositories. Self owns profile and learning rows, editors own drafts, staff require explicit roster or platform permissions. Default FK RESTRICT on published content, results and model provenance. Cascade owned disposable tokens, sessions, joins and bookmarks on permitted purge. Transfer or archive owned resources before anonymizing an account. Purge dependent assessment rows in bounded child-first batches after holds expire. Remove actor links while retaining minimal audit evidence.
+
+Generate numbered Drizzle SQL under database/migrations. Review SQL and checksums, run on empty and previous local D1 snapshots, check foreign keys and representative reads. Expand nullable columns first, backfill by cursor, verify counts, switch readers, then contract in a later release. Test object schema upgrades on wake. Take approved recovery point and rehearse rollback using compatible code or restore plus outbox reconciliation. Never edit applied migrations.

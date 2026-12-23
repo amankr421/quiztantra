@@ -1,0 +1,27 @@
+# Verification strategy
+
+Phase 0 checks documentation and repository state only. The following suites are planned. Keep tests beside modules where possible and cross-boundary scenarios under tests. Use labeled synthetic fixtures with deterministic clocks and seeded order. Never use real learners or production bindings in CI.
+
+## Gates
+
+- From Phase 1, GitHub Actions on PRs runs clean locked install, type checking, lint, Vitest, production build and Playwright smoke. Use read-only permissions, pinned actions, no deploy secrets in untrusted PRs. Add schema and workerd integration jobs in Phase 2. Keep reports sanitized and short-lived.
+- Test Chromium, Firefox and WebKit at 320, 390, 768 and 1440 CSS px, zoom and reduced motion. Check keyboard order, focus return, screen reader names, contrast and Hindi text manually. Confirm actual Android Chrome and iOS Safari suspension on devices before live release. Emulation alone is insufficient.
+- Run authorization tests for anonymous, guest, learner, creator, other owner, teacher, moderator, suspended user and MFA admin across own, invited, revoked and unrelated resources. Inspect response fields at draft, running, sealed, graded and released states.
+- Test migrations from empty and previous schema, duplicate keys, interrupted backfill and restore. Compare query plans and rows touched. Record provider counters separately from local timing. No production load testing.
+
+## Critical exam oracles
+
+|Scenario|Expected invariant|
+|---|---|
+|Two starts claim the final seat or attempt|One reservation wins. Retry returns its existing receipt|
+|Save arrives just before, exactly at and after cutoff|Only pre-cutoff commit eligible, independent of client clock|
+|Pause twice, reconnect, resume, advance|No added duration from duplicate command. Prior item rejects edits|
+|Kill room after durable save before ACK|Retry yields same revision and answer|
+|Alarm, manual submit and host end race|One seal, one projection per revision and one scored result|
+|D1 unavailable after seal|Pending sync visible. Replay catches up without double award|
+|Released score with unreleased solution|No hidden fields in responses or export|
+|Phone call, keyboard resize or screen reader navigation|No automatic misconduct finding|
+
+Start load tests at 25 simulated participants, then 100 and isolated 500 stress only within approved environment limits. Measure p50/p95/p99 ACK, join success, deadline rejection accuracy, recovery time, CPU, rows, frame volume and memory. Provisional pilot target p95 ACK under one second on documented test network, zero lost acknowledged answers and zero duplicate seals. Stop on invariant failure. Recalculate admission using measured worst-case retries.
+
+ML gates require rights manifest, split independence, train-only transforms, baseline comparison, reproducible metrics, parity and rollback. AI gates require bounded output, schema rejection, unsafe document handling and creator review. Record command, environment, commit, observed result and omissions per release. A skipped critical test blocks that feature.
