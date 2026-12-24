@@ -15,6 +15,7 @@
     "test:accounts": "node apps/api/tests/browser.mjs && npm run test:exams && npm run test:live",
     "test:exams": "node apps/api/tests/exam-site.mjs",
     "test:live": "node apps/api/tests/exam-site.mjs --live",
+    "test:shared": "node apps/api/tests/shared-network.mjs",
     "format:check": "prettier --check packages/validation apps/web/src apps/web/tests apps/api/src apps/api/tests scripts/local.mjs",
     "benchmark": "node apps/api/tests/bench.mjs"
   },

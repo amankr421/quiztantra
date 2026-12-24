@@ -3,13 +3,16 @@ import { runtime } from "./runtime.mjs";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 export const origin = "http://localhost:8793";
-export async function setup(mode = "local") {
+export async function setup(mode = "local", httpsFixture = false) {
   const inbox = [];
   const mf = await runtime("apps/api/src/index.ts", {
     d1Databases: ["DB"],
     bindings: {
       MODE: mode,
-      ORIGIN: origin,
+      ORIGIN: httpsFixture ? "https://fixture.invalid" : origin,
+      ...(httpsFixture
+        ? { BREVO_KEY: randomUUID(), FROM_EMAIL: "test@example.test" }
+        : {}),
       RATE_SECRET: randomUUID(),
       MAIL_KEY: randomUUID(),
     },

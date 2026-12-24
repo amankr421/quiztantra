@@ -73,20 +73,13 @@ app.use("*", async (c, next) => {
       refuse(403, "Request denied.");
     if (c.req.header("Content-Type")?.split(";")[0] !== "application/json")
       refuse(415, "JSON required.");
-    const net = c.req.header("cf-connecting-ip") ?? "local";
-    if (
-      !c.req.path.startsWith("/api/v1/studio/") &&
-      !c.req.path.startsWith("/api/v1/rooms/") &&
-      !c.req.path.startsWith("/api/v1/exams/")
-    )
-      await limit(c, "network", net, 100);
-    if (c.req.path === "/api/v1/auth/register")
-      await limit(c, "signup", net, 12, 3600);
   }
   const user = await lookup(c);
   c.set("user", user);
   if (write && user && c.req.header("X-CSRF") !== user.csrf)
     refuse(403, "Refresh the page and try again.");
+  if (write && user && /^\/api\/v1\/(me|admin|factor)\//.test(c.req.path))
+    await limit(c, "account-" + c.req.path.split("/")[3], user.id, 100);
   await next();
 });
 app.route("/api/v1/exams", exams);

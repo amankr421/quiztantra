@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import { QueryClient, useQuery } from "@tanstack/react-query";
 export class RateLimited extends Error {
-  constructor(readonly until: number) {
-    super("Too many requests.");
+  constructor(
+    readonly until: number,
+    message = "This action is temporarily limited.",
+    readonly emailOnly = false,
+  ) {
+    super(message);
   }
 }
 export function useRetry(problem: unknown) {
@@ -18,12 +22,15 @@ export function useRetry(problem: unknown) {
     }, 500);
     return () => clearInterval(timer);
   }, [until]);
-  const seconds = Math.max(0, Math.ceil((until - now) / 1000));
+  const seconds = Math.max(
+    0,
+    Math.ceil((until - Math.max(now, Date.now())) / 1000),
+  );
   return {
     seconds,
     message: until
       ? seconds
-        ? "Too many requests. Retry in " + seconds + "s."
+        ? (problem as RateLimited).message + " Retry in " + seconds + "s."
         : "Ready to retry."
       : problem instanceof Error
         ? problem.message
@@ -79,6 +86,8 @@ export async function api<T = unknown>(
       const wait = Number(response.headers.get("Retry-After"));
       throw new RateLimited(
         Date.now() + 1000 * (Number.isFinite(wait) && wait > 0 ? wait : 1),
+        json.error || undefined,
+        response.headers.get("X-Retry-Scope") === "email",
       );
     }
     // A guest opening a private release is already signed out. Refreshing
@@ -101,14 +110,23 @@ export const useSession = () =>
   useQuery({
     queryKey: key,
     queryFn: () => api<Account | null>("me"),
-    refetchOnWindowFocus: "always",
+    refetchOnWindowFocus: true,
+    retryOnMount: false,
   });
-export async function refresh() {
+let refreshing: Promise<Account | null> | undefined;
+export function refresh() {
+  return (refreshing ??= refreshSession().finally(() => {
+    refreshing = undefined;
+  }));
+}
+async function refreshSession() {
   await client.cancelQueries();
   client.removeQueries({ predicate: (q) => q.queryKey[0] !== "session" });
-  const user = await api<Account | null>("me");
-  client.setQueryData(key, user);
-  return user;
+  return client.fetchQuery({
+    queryKey: key,
+    queryFn: () => api<Account | null>("me"),
+    staleTime: 0,
+  });
 }
 export const isAdmin = (u: Account) =>
   ["admin", "super_admin"].includes(u.role);

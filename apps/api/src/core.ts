@@ -95,13 +95,13 @@ export async function limit(
   const row = await sql(
     c,
     `INSERT INTO limits VALUES(?,1,unixepoch()+?)
- ON CONFLICT(bucket) DO UPDATE SET hits=CASE WHEN until<=unixepoch() THEN 1 ELSE hits+1 END,
- until=CASE WHEN until<=unixepoch() THEN excluded.until ELSE until END
- WHERE hits<? OR until<=unixepoch() RETURNING hits`,
+ ON CONFLICT(bucket) DO UPDATE SET hits=CASE WHEN until<=unixepoch() OR hits=0 THEN 1 ELSE hits+1 END,
+ until=CASE WHEN until<=unixepoch() OR hits=0 THEN excluded.until ELSE until END
+ WHERE hits<? OR until<=unixepoch() RETURNING until`,
     bucket,
     seconds,
     max,
-  ).first();
+  ).first<{ until: number }>();
   if (!row) {
     const remaining = await sql(
       c,
@@ -110,10 +110,30 @@ export async function limit(
     ).first<number>("remaining");
     const wait = remaining ?? 1;
     c.header("Retry-After", String(wait));
+    if (
+      [
+        "register",
+        "/resend",
+        "/reset-request",
+        "failed-email-short",
+        "failed-email-long",
+      ].includes(scope)
+    )
+      c.header("X-Retry-Scope", "email");
     if (local(c.env))
       console.warn("Rate limit", c.get("requestId"), scope, 429, wait);
-    refuse(429, "Too many requests. Please wait and try again.");
+    const message = scope.startsWith("failed-email")
+      ? "Several sign-in attempts failed. You can reset your password or wait."
+      : scope === "register" || scope === "/resend"
+        ? "Check your inbox and spam folder for a verification link."
+        : scope === "/reset-request"
+          ? "Check your inbox and spam folder for a reset link."
+          : scope === "verify"
+            ? "Check your registration password or request a new verification link."
+            : "This action is temporarily limited.";
+    refuse(429, message);
   }
+  return { bucket, until: row.until };
 }
 export const cookie = (c: C) => (local(c.env) ? "qt-local" : "__Host-qt");
 export const clear = (c: C) =>

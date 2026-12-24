@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 5 follow-up · Authentication budgets
+
+Retire shared signup and account POST buckets. Retain independent operation bursts and email, account or token protections. Reserve short and sustained failure budgets before password comparison and refund successful checks. This adds D1 writes and bounds concurrent guesses. The [incident report](AUTH_LIMITS.md) records the policy, evidence and remaining shared-network limits.
+
 ## Phase 5 live examinations
 
 - Keep Solo independent. Bind one SQLite ExamRoom to one live sitting pinned to a release. The object serializes admission, answers and controls. D1 indexes history and receives verified results. A single writer and stable command IDs allow safe retries across connection changes.

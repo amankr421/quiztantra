@@ -14,7 +14,7 @@ The Worker scopes draft queries and revision joins to the signed-in owner, check
 
 Access is checked per request. The server stores unlisted digests and expires access after 30 days from publication or opening. The interface consumes fragment secrets before routing. Treat shared links as credentials. Never enable analytics or request-body logging on those paths. Private audience IDs stay in historical version documents. Admin review covers public submissions and specifically reported private positions. Deletion requests disable access and suppress publications through the owner status check. Identity exports do not yet include content. Complete content export, historical grant retention and physical erasure procedures before accepting real personal data.
 
-Studio uses separate counters by route. The network and signed-in account limits below are per minute unless stated otherwise. Guest previews count against the network. Exam writes use [separate account limits](API_DESIGN.md). Other POSTs keep the network limit of 100 per 15 minutes and existing authentication limits.
+Studio uses separate counters by route. The network and signed-in account limits below are per minute unless stated otherwise. Guest previews count against the network. Exam writes use [separate account limits](API_DESIGN.md). [Authentication budgets](AUTH_LIMITS.md) separate network bursts, login failures and recovery.
 
 |Operation|Network|Account|
 |---|---|---|

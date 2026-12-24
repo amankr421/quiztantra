@@ -1,5 +1,7 @@
 # Phase 2 identity service
 
+See [authentication limits and recovery](AUTH_LIMITS.md) for the current localhost and production policies, shared-network investigation and Chrome regression procedure.
+
 ## Password policy for new credentials
 
 Registration, reset and password change use packages/validation/password.ts in both React and the Worker. Require 8–128 Unicode code points, at least one digit from 0–9 and one punctuation mark or symbol. Uppercase is optional. Spaces are preserved, including at either end, and do not satisfy the symbol check. Pasting and password-manager autofill remain available. Confirmation compares the exact input.

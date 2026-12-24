@@ -97,8 +97,7 @@ try {
       confirm: weak,
     });
   }
-  // Start the concurrency scenario with a fresh test network budget.
-  await sql("DELETE FROM limits").run();
+  // Invalid bodies above must leave the registration allowance untouched.
   await Promise.all([
     a.call("auth/register", 202, register),
     b.call("auth/register", 202, {
@@ -107,6 +106,13 @@ try {
     }),
   ]);
   assert.equal(await sql("SELECT count(*) n FROM users").first("n"), 1);
+  const repeated = { ...register, email: "repeat@example.test" };
+  for (let i = 0; i < 8; i++)
+    await client().call("auth/register", 202, repeated);
+  await client().call("auth/register", 429, {
+    ...repeated,
+    email: " REPEAT@example.test ",
+  });
   const verify = await mail(email, "verify-email");
   assert.ok(
     (await sql("SELECT digest FROM tokens").first("digest")) !== verify,
@@ -122,6 +128,13 @@ try {
   await a.call("auth/verify", 200, { token: valid, password });
   await a.call("auth/verify", 400, { token: valid, password });
   await a.call("auth/login", 401, { email, password: "wrong" });
+  // Successful sign-ins and session reads must not deplete failure budgets.
+  for (let i = 0; i < 12; i++) {
+    const fresh = client();
+    await fresh.call("auth/login", 200, { email, password });
+    await fresh.call("me");
+    await fresh.call("auth/logout", 200, {});
+  }
   await a.call("auth/login", 200, { email, password, remember: true });
   const me = await a.call("me");
   const other = "other@example.test";
@@ -244,6 +257,18 @@ try {
   for (let i = 0; i < 10; i++)
     await b.call("auth/login", 401, { email: "nobody@example.test", password });
   await a.call("auth/login", 429, { email: "nobody@example.test", password });
+  // Advance only the short windows in this isolated fixture. Blocked retries
+  // must not spend the five remaining slots of the longer window.
+  await sql("UPDATE limits SET until=0 WHERE until<=unixepoch()+60").run();
+  for (let i = 0; i < 5; i++)
+    await b.call("auth/login", 401, { email: "NOBODY@example.test", password });
+  await a.call("auth/login", 429, { email: "nobody@example.test", password });
+  await sql("UPDATE limits SET until=0 WHERE until<=unixepoch()+60").run();
+  await a.call("auth/login", 429, { email: "nobody@example.test", password });
+  await client().call("auth/reset-request", 202, {
+    email: "nobody@example.test",
+  });
+  await client().call("auth/resend", 202, { email: "nobody@example.test" });
   await sql("UPDATE users SET status='active' WHERE id=?", me.id).run();
   await sql(
     "INSERT INTO passkeys VALUES(?,?,?,0)",
@@ -350,4 +375,35 @@ try {
   console.log("Unconfigured production denied");
 } finally {
   await prod.mf.dispose();
+}
+// Isolated workerd on a synthetic HTTPS origin. No delivery or remote requests.
+const secure = await setup("production", true);
+try {
+  const site = "https://fixture.invalid";
+  const login = async () => {
+    const response = await secure.mf.dispatchFetch(
+      site + "/api/v1/auth/login",
+      {
+        method: "POST",
+        headers: {
+          Origin: site,
+          "X-QuizTantra": "web",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: "unknown@example.test",
+          password: randomUUID(),
+        }),
+      },
+    );
+    await response.text();
+    return response.status;
+  };
+  const outcomes = await Promise.all(Array.from({ length: 7 }, login));
+  assert.deepEqual(outcomes.sort(), [401, 401, 401, 401, 401, 429, 429]);
+  console.log(
+    "Production-mode concurrent failure cap enforced in isolated workerd",
+  );
+} finally {
+  await secure.mf.dispose();
 }

@@ -3,7 +3,7 @@ import {
   passwordIssue,
   mismatch,
 } from "../../../../packages/validation/password";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Notice } from "@/components/ui/common";
 import {
   api,
+  RateLimited,
   applyTheme,
   forgetSecret,
   linkSecret,
@@ -61,7 +62,16 @@ export default function Auth() {
   } = useForm<Fields>();
   const [problem, setError] = useState<unknown>(),
     [success, setSuccess] = useState("");
-  const { seconds, message: error } = useRetry(problem);
+  const pending = useRef(false);
+  const [limitedEmail, setLimitedEmail] = useState("");
+  const email = watch("email")?.trim().toLowerCase();
+  const { seconds, message: error } = useRetry(
+    problem instanceof RateLimited &&
+      problem.emailOnly &&
+      email !== limitedEmail
+      ? null
+      : problem,
+  );
   const showInbox =
     window.location.origin === "http://localhost:8787" &&
     (login ||
@@ -70,6 +80,8 @@ export default function Auth() {
   const nav = useNavigate();
   const session = useSession();
   const submit = handleSubmit(async (values) => {
+    if (pending.current || seconds || session.isPending) return;
+    pending.current = true;
     setError("");
     setSuccess("");
     try {
@@ -96,7 +108,10 @@ export default function Auth() {
               : "If eligible, check your email for a verification link. Allow a minute before resending.",
       );
     } catch (e) {
+      setLimitedEmail(values.email?.trim().toLowerCase() ?? "");
       setError(e);
+    } finally {
+      pending.current = false;
     }
   });
   return (

@@ -20,7 +20,22 @@ import {
 } from "./core";
 import { digest } from "./security";
 import { notify, sendLink } from "./mail";
+import { authBurst, checkLogin, registration } from "./auth-limits";
 const auth = new Hono<App>();
+for (const action of [
+  "login",
+  "register",
+  "verify",
+  "reset",
+  "resend",
+  "reset-request",
+  "logout",
+]) {
+  auth.use("/" + action, async (c, next) => {
+    await authBurst(c, action);
+    await next();
+  });
+}
 const accepted = (c: C) => ok(c, { accepted: true }, 202);
 const token = z.string().regex(/^[0-9a-f]{64}$/);
 const invalid = () =>
@@ -32,7 +47,7 @@ auth.post("/register", async (c) => {
       .strictObject({ name, email, ...changes, accepted: z.literal(true) })
       .refine(same),
   );
-  await limit(c, "register", data.email, 4, 3600);
+  await registration(c, data.email);
   const encoded = await hashes(c).encode(data.password);
   const id = crypto.randomUUID();
   const [user] = await c.env.DB.batch([
@@ -68,7 +83,6 @@ auth.post("/login", async (c) => {
       remember: z.boolean().default(false),
     }),
   );
-  await limit(c, "login", data.email, 10);
   const row = await sql(
     c,
     "SELECT id,epoch,status,verified_at,encoded FROM users JOIN credentials ON user_id=id WHERE email=?",
@@ -80,7 +94,9 @@ auth.post("/login", async (c) => {
     verified_at: number | null;
     encoded: string;
   }>();
-  const matches = await hashes(c).matches(data.password, row?.encoded ?? "");
+  const matches = await checkLogin(c, data.email, () =>
+    hashes(c).matches(data.password, row?.encoded ?? ""),
+  );
   if (!matches || !row || row.status !== "active") {
     if (row)
       await sql(
@@ -140,6 +156,7 @@ auth.post("/reset", async (c) => {
     hash,
   ).first<{ email: string }>();
   if (!row) return invalid();
+  await limit(c, "reset-token", hash, 6);
   const encoded = await hashes(c).encode(data.password);
   const result = await sql(
     c,

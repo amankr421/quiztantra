@@ -1,5 +1,11 @@
 # Phase record
 
+## Phase 5 follow-up · Shared networks
+
+Reproduced the saturated registration budget in isolated Chrome. Replaced shared account traffic limits with [per-operation budgets](AUTH_LIMITS.md), progressive failed-login protection, scoped cooldown feedback and duplicate submission guards. No database migration or deployment. Phase 6 awaits approval.
+
+Thirteen distinct registrations, verifications and logins passed from one local network in isolated Chrome including concurrent regular and private profiles. The thirteenth succeeded after live room workflows. Recovery and a real HTTP 429 countdown passed. Tested the running 8787 app without adding users or joining the existing room. All 32 unit and 60 cross-browser public tests passed alongside identity, Studio, solo and live regressions. Production-mode limits were exercised only inside isolated workerd.
+
 ## Phase 5 · Live examinations
 
 Phase 4 approved by the owner. Implemented [live rooms](LIVE_ROOMS.md) with additive D1 migration 0006, SQLite ExamRoom v3 binding, invitations, private access, guest practice, both pacing modes, synchronized host controls, recovery, progress, verified reports, feedback gates and CSV. Stop for approval before Phase 6. No deployment.
