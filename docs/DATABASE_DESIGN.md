@@ -1,5 +1,9 @@
 # D1 logical design
 
+## Phase 5 local schema
+
+Additive migration 0006 creates live_rooms and live_seats. A partial unique index admits one open sitting across the pilot. Each room references a host and pinned release. Each seat identifies exactly one account or scoped guest with uniqueness per room. The SQLite ExamRoom binding (Wrangler v3) owns mutable progress. D1 stores admission status, saved responses, summaries and fingerprints for reconciliation. Failed projection holds release and retries. Existing solo records remain independent. See [recovery](LIVE_ROOMS.md).
+
 ## Phase 4 attempt records
 
 [Migration 0005](../database/migrations/0005_exams.sql) adds attempts and three indexes without modifying existing records. Each row references a release and a student. An INSERT with a conditional count enforces the next ordinal, a unique triple prevents duplicate reservations and a partial unique index allows one unfinished row per student and release. Timestamps are UTC milliseconds. Release schedules remain UTC seconds. The immutable quiz revision supplies the policy and ordered question references.

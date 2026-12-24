@@ -6,7 +6,9 @@ Intelligent Assessment, Adaptive Learning & Real-Time Examination Platform
 
 Owner and developer • Aman Kumar · [GitHub](https://github.com/amankr421/quiztantra)
 
-Phase 4 adds [timed examinations](docs/EXAMINATIONS.md) to published quizzes. Sign in to [open a quiz](http://localhost:8787/library), [resume or review an attempt](http://localhost:8787/history), or check participant results in [Quiz Studio](http://localhost:8787/create). See the [author and reviewer guide](docs/STUDIO.md) for the [question bank](http://localhost:8787/bank) and [moderation](http://localhost:8787/moderation). Live rooms and deployment remain gated.
+Host a [live examination](docs/LIVE_ROOMS.md) from [Quiz Studio](http://localhost:8787/create), [join with a code](http://localhost:8787/join) or return to [Live rooms](http://localhost:8787/rooms). This local pilot supports [25 reserved seats](docs/LIVE_CAPACITY.md).
+
+For [solo examinations](docs/EXAMINATIONS.md), [open a quiz](http://localhost:8787/library) or [review an attempt](http://localhost:8787/history). See the [author and reviewer guide](docs/STUDIO.md) for the [question bank](http://localhost:8787/bank) and [moderation](http://localhost:8787/moderation).
 
 ## Run locally
 
@@ -40,7 +42,7 @@ Playwright starts a temporary server on port 8793 for the production build and u
 - /share/:id shows quiz instructions or a standalone question. /exam/:id is the participant workspace and receipt. /history lists attempts. /results/:work shows creator results.
 
 - / includes the assessment preview, planned features, subject links, sample lobby, privacy information and FAQ.
-- /tests supports a category query and local search. /join validates code format only. /privacy and /terms describe the preview.
+- /tests supports a category query and local search. /join admits eligible participants into live rooms.
 - /register, /verify-email, /resend, /login, /forgot-password and /reset-password support identity workflows. /dashboard, /settings and /admin enforce access checks. /ai-studio, /arena and /classrooms remain planned. Unknown paths show a recovery link.
 
 ## Start here

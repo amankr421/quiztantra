@@ -60,7 +60,7 @@ export async function api<T = unknown>(
   body?: unknown,
 ): Promise<T> {
   const response = await fetch("/api/v1/" + path, {
-    keepalive: path === "exams/save",
+    keepalive: path === "exams/save" || path.endsWith("/state"),
     method: body === undefined ? "GET" : "POST",
     credentials: "same-origin",
     cache: "no-store",
@@ -131,6 +131,7 @@ export function applyTheme(theme: Account["theme"]) {
 let initialSecret = "";
 if (
   (location.pathname.startsWith("/share/") ||
+    location.pathname === "/join" ||
     ["/verify-email", "/reset-password"].includes(
       location.pathname.replace(/\/+$/, ""),
     )) &&

@@ -1,5 +1,13 @@
 # Phase record
 
+## Phase 5 · Live examinations
+
+Phase 4 approved by the owner. Implemented [live rooms](LIVE_ROOMS.md) with additive D1 migration 0006, SQLite ExamRoom v3 binding, invitations, private access, guest practice, both pacing modes, synchronized host controls, recovery, progress, verified reports, feedback gates and CSV. Stop for approval before Phase 6. No deployment.
+
+Local evidence includes 32 unit tests, 60 public browser tests across Chromium, Firefox and WebKit, identity, Studio, solo and room integration and Chrome journeys. On localhost:8787, separate Chrome contexts exercised registration, the private lobby, locking, announcements, pause, sleep and reconnect, host advance, receipts, CSV, guest admission with password, individual pacing, progress inspection and manual release. Invitation credentials were masked in local screenshots. See the [25-seat burst and recovery report](LIVE_CAPACITY.md).
+
+The normal app was restored after disposable-storage tests. Baseline counts matched for accounts, works, revisions, releases and submitted attempts. No test rooms or seats remained in the normal database. Hosted cost, retention and larger-scale testing remain open.
+
 ## Phase 4 · Solo examination engine
 
 Phase 3 approved by the owner. Implemented signed-in admission, timed answers, per-question budgets, shuffle persistence, forward-only rules, flags, autosave, recovery, scoring, release controls and student and creator history. See [instructions and scoring](EXAMINATIONS.md). Local migration 0005 adds D1 reservations and results. Wrangler migration v2 adds Solo objects. No remote deployment. Stop before Phase 5.

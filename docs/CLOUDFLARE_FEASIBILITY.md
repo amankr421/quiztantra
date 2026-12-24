@@ -1,5 +1,9 @@
 # Free-plan feasibility
 
+## Phase 5 evidence
+
+The [local measurement](LIVE_CAPACITY.md) covers a single 25-seat room with real concurrent socket upgrades. The Worker enforces the pilot boundary. Local timings do not validate hosted costs or quotas.
+
 ## Phase 4 local scope
 
 The SOLO binding uses SQLite Durable Objects with one object per reservation. Progress writes update the attempt and alarm together. API traffic follows edits, navigation, deadline transitions and deliberate reads. The browser countdown does not poll each second. D1 stores admission, rate counters and sealed receipts. Test hosted CPU, alarm retry, storage growth, request costs and the largest media-rich review before expanding beyond the local pilot. No external resource was provisioned.

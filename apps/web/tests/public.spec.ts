@@ -141,7 +141,9 @@ test("code validation stays local", async ({ page }) => {
   }
   await page.getByLabel("Exam code").fill("001234");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("status")).toContainText("No room was opened");
+  await expect(page.getByRole("status")).toContainText(
+    "Sign in or enter a guest name",
+  );
   expect(requests).toEqual([]);
 });
 test("category search, empty state, preview feedback and restart", async ({

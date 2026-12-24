@@ -1,5 +1,9 @@
 # Security and privacy decisions
 
+## Phase 5 room boundaries
+
+Treat codes, invitation fragments, guest cookies, socket tickets and exports as sensitive. The Worker checks publication access and seat or owner identity. Guest aliases are self-reported and confined to enabled unlisted practice. The host sees progress counts and final scores. Live answer choices stay private. No answer key is released while the room is open or score projection is pending. Keep test screenshots masked. See [admission](LIVE_ROOMS.md) and [socket authorization](REALTIME_ARCHITECTURE.md).
+
 ## Phase 4 attempt boundaries
 
 Admission requires a verified session, a live release and its audience grant. The Worker verifies attempt ownership on every interaction. Only the quiz owner can read the creator report or release held scores. Active delivery excludes answer keys except after an irreversible check in instant feedback mode. Student history omits held scores. The creator receives participant names and performance summaries. Responses, status and timing persist in Solo storage and in D1 after submission. An unacknowledged edit may remain in tab session storage until replaced or the tab closes. Keep test records synthetic pending cross-store export, retention and erasure work.

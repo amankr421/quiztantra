@@ -259,6 +259,9 @@ export default function AccountPage() {
               <Link to="/history">Examination history</Link>
             </Button>{" "}
             <Button asChild variant="outline">
+              <Link to="/rooms">Live rooms</Link>
+            </Button>{" "}
+            <Button asChild variant="outline">
               <Link to="/library">Published library</Link>
             </Button>
           </section>

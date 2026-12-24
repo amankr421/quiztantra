@@ -22,12 +22,12 @@ export const faq = [
     "A learning and assessment platform in development. You can try the sample questions and browse planned subjects now.",
   ],
   [
-    "How will I join a live exam?",
-    "Your host will share a code or invitation. The join form currently checks the format on your device. It cannot connect to an exam yet.",
+    "How do I join a live exam?",
+    "Open your invitation or enter the six-digit code. Private rooms require your invited account. Guest practice is available when the host enables it.",
   ],
   [
     "Can teachers create their own tests?",
-    "Quiz Studio will let teachers write questions, set marks, publish a version and share it with a class. The editor is still in development.",
+    "In Quiz Studio, write questions, set marks, publish a version and select Host live exam.",
   ],
   [
     "How will AI-generated quizzes work?",
@@ -35,7 +35,7 @@ export const faq = [
   ],
   [
     "Does QuizTantra work on mobile?",
-    "You can use the preview on a phone now. Future exams will include touch-friendly navigation and recovery of acknowledged answers after a connection drop.",
+    "Timed and live tests support touch navigation. Reopen a test to recover answers the server has saved.",
   ],
   [
     "How will exam privacy be protected?",

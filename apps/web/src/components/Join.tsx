@@ -1,20 +1,50 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { api, linkSecret, useSession, useRetry } from "@/lib/session";
+import { device } from "../live/device";
 import { useForm } from "react-hook-form";
 import { ArrowRight } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input, Notice } from "./ui/common";
 export function JoinForm() {
-  const [notice, setNotice] = useState(false);
+  const [notice, setNotice] = useState<unknown>();
+  const session = useSession(),
+    nav = useNavigate(),
+    retry = useRetry(notice);
   const {
     register,
     handleSubmit,
-    formState: { errors },
-  } = useForm<{ code: string }>();
+    formState: { errors, isSubmitting },
+  } = useForm<{ code: string; name: string; password: string }>({
+    defaultValues: {
+      code: /^\d{6}$/.test(linkSecret()) ? linkSecret() : "",
+      name: "",
+      password: "",
+    },
+  });
   return (
     <form
       className="join"
       noValidate
-      onSubmit={handleSubmit(() => setNotice(true))}
+      onSubmit={handleSubmit(async ({ code, name, password }) => {
+        if (!session.data && !name.trim()) {
+          setNotice(
+            Error("Sign in or enter a guest name if the host allows guests."),
+          );
+          return;
+        }
+        try {
+          const r = await api<{ id: string }>("rooms/join", {
+            code: code.trim(),
+            name: session.data ? "" : name,
+            password,
+            device,
+          });
+          nav("/room/" + r.id);
+        } catch (e) {
+          setNotice(e);
+        }
+      })}
     >
       <label htmlFor="code">Exam code</label>
       <div className="enter">
@@ -26,7 +56,9 @@ export function JoinForm() {
           aria-invalid={!!errors.code}
           aria-describedby="code-help code-error"
           {...register("code", {
-            onChange: () => setNotice(false),
+            onChange: () => {
+              if (!retry.seconds) setNotice(false);
+            },
             validate: async (value) => {
               try {
                 const { joinCode } = await import("@/lib/join");
@@ -38,20 +70,42 @@ export function JoinForm() {
             },
           })}
         />
-        <Button type="submit">
+        <Button
+          type="submit"
+          disabled={session.isPending || isSubmitting || !!retry.seconds}
+        >
           Join Test <ArrowRight />
         </Button>
       </div>
       <p id="code-help">
-        Preview only. Try 123456 to check the format. No code is sent or saved.
+        Enter the six digits from your host. Your name, progress and score are
+        visible to the host.
       </p>
+      {!session.data && (
+        <>
+          <Link
+            className="inline-flex min-h-11 items-center underline"
+            to="/login"
+          >
+            Sign in for account access
+          </Link>
+          <label>
+            Guest name (if allowed)
+            <Input maxLength={70} {...register("name")} />
+          </label>
+        </>
+      )}
+      <details>
+        <summary>Room password (if required)</summary>
+        <label>
+          Room password
+          <Input type="password" autoComplete="off" {...register("password")} />
+        </label>
+      </details>
       <Notice id="code-error" urgent>
         {errors.code?.message}
       </Notice>
-      <Notice>
-        {notice &&
-          "The format looks right. Live joining is still in development. No room was opened."}
-      </Notice>
+      <Notice>{retry.message}</Notice>
     </form>
   );
 }
@@ -59,7 +113,7 @@ export function JoinPage() {
   return (
     <section className="wrap page">
       <h1>Join with code</h1>
-      <p>When live exams open, enter the code from your host here.</p>
+      <p>Join the waiting lobby or return to a live exam.</p>
       <JoinForm />
     </section>
   );

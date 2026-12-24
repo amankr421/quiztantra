@@ -18,7 +18,11 @@ function restore(key: string, v: View): Draft {
   }
   return { value: i.value, marked: i.marked };
 }
-export function useAttempt(initial: View, uid: string) {
+export type Channel = {
+  hostPaced: boolean;
+  send: (change?: Command) => Promise<View>;
+};
+export function useAttempt(initial: View, uid: string, channel?: Channel) {
   const key = "qt-pending-" + uid + "-" + initial.state.id;
   const [view, setView] = useState(initial),
     [draft, setDraft] = useState(() => restore(key, initial));
@@ -70,12 +74,16 @@ export function useAttempt(initial: View, uid: string) {
     move(!!action || read);
     const sent = current.current;
     try {
-      const next = read
-        ? await api<View>("exams/attempt/" + s.id)
-        : await api<View>("exams/save", {
-            attempt: s.id,
-            change: { ...sent, rev: s.rev, ...action },
-          });
+      const next = channel
+        ? await channel.send(
+            read ? undefined : { ...sent, rev: s.rev, ...action },
+          )
+        : read
+          ? await api<View>("exams/attempt/" + s.id)
+          : await api<View>("exams/save", {
+              attempt: s.id,
+              change: { ...sent, rev: s.rev, ...action },
+            });
       offset.current = next.now - Date.now();
       tock(Date.now());
       const n = next.state.items[next.state.current]!;
@@ -160,10 +168,14 @@ export function useAttempt(initial: View, uid: string) {
   useEffect(() => {
     const flush = () => {
       if (dirty && !running.current && !s.finished)
-        void api("exams/save", {
-          attempt: s.id,
-          change: { ...current.current, rev: s.rev },
-        }).catch(() => {});
+        void (
+          channel
+            ? channel.send({ ...current.current, rev: s.rev })
+            : api("exams/save", {
+                attempt: s.id,
+                change: { ...current.current, rev: s.rev },
+              })
+        ).catch(() => {});
     };
     window.addEventListener("pagehide", flush);
     return () => window.removeEventListener("pagehide", flush);

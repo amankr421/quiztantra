@@ -1,5 +1,9 @@
 # Proposed architecture
 
+## Phase 5 implementation
+
+[Live rooms](LIVE_ROOMS.md) use the existing Worker, D1 and a SQLite ExamRoom per sitting. [Protocol](REALTIME_ARCHITECTURE.md) and [schema](DATABASE_DESIGN.md) describe the implemented split between live authority and reports. Solo continues to use its independent object.
+
 ## Phase 4 implementation
 
 The Worker admits a verified account through the existing release policy. D1 reserves an ordinal on that release. The SQLite-backed Solo Durable Object named by reservation ID serializes revisions, fixes shuffled order and schedules deadlines. An alarm and the manual path share the same seal. Sealed progress is a durable outbox until D1 accepts the result. The authenticated Worker reads pinned revisions to deliver the current prompt or authorized review. See [examinations](EXAMINATIONS.md). No live-room protocol or remote binding is active.

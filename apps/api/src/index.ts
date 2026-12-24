@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { Failure, limit, local, lookup, ok, refuse, type App } from "./core";
 import exams from "./exams";
+import live from "./live";
+export { ExamRoom } from "./room";
 export { Solo } from "./solo";
 import studio from "./studio";
 import auth from "./auth";
@@ -74,6 +76,7 @@ app.use("*", async (c, next) => {
     const net = c.req.header("cf-connecting-ip") ?? "local";
     if (
       !c.req.path.startsWith("/api/v1/studio/") &&
+      !c.req.path.startsWith("/api/v1/rooms/") &&
       !c.req.path.startsWith("/api/v1/exams/")
     )
       await limit(c, "network", net, 100);
@@ -87,6 +90,7 @@ app.use("*", async (c, next) => {
   await next();
 });
 app.route("/api/v1/exams", exams);
+app.route("/api/v1/rooms", live);
 app.route("/api/v1/studio", studio);
 app.route("/api/v1/auth", auth);
 app.route("/api/v1/me", account);
@@ -96,6 +100,12 @@ app.route("/api/v1/factor", factor);
 export default {
   fetch: app.fetch,
   async scheduled(_event: ScheduledController, env: import("./core").Env) {
+    const due = await env.DB.prepare(
+      "SELECT id FROM live_rooms WHERE phase IN ('lobby','paused','running','closing') AND wake<=? LIMIT 8",
+    )
+      .bind(Date.now())
+      .all<{ id: string }>();
+    for (const r of due.results) await env.ROOMS.getByName(r.id).reconcile();
     await env.DB.batch([
       env.DB.prepare(
         "DELETE FROM limits WHERE bucket IN (SELECT bucket FROM limits WHERE until<unixepoch() LIMIT 100)",

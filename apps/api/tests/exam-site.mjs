@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { site } from "./site.mjs";
 import { origin } from "./harness.mjs";
 import { examBrowser } from "./exam-browser.mjs";
+import { liveBrowser } from "./live-browser.mjs";
 const { close, mail } = await site();
 const browser = await chromium.launch({
   channel: process.env.CI ? undefined : "chrome",
@@ -33,12 +34,21 @@ async function session(name) {
   return p;
 }
 try {
-  await examBrowser(
-    await session("Author"),
-    await session("Participant"),
-    origin,
-    await session("Other"),
-  );
+  if (process.argv.includes("--live"))
+    await liveBrowser(
+      await session("Author"),
+      await session("Participant"),
+      await session("Other"),
+      await (await browser.newContext()).newPage(),
+      origin,
+    );
+  else
+    await examBrowser(
+      await session("Author"),
+      await session("Participant"),
+      origin,
+      await session("Other"),
+    );
 } finally {
   await browser.close();
   await close();

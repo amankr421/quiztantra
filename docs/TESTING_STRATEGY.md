@@ -1,5 +1,9 @@
 # Verification strategy
 
+## Phase 5 verification
+
+Follow the [room drill](LIVE_ROOMS.md) and [load procedure](LIVE_CAPACITY.md). Run `npm run integration` for concurrency, ticket and failure paths and `npm run test:live` for the Chrome workflow after building. Use disposable local storage for repeated registrations. Keep invitations masked and test traces outside Git.
+
 ## Phase 4 verification
 
 Run the [manual drill](EXAMINATIONS.md) against a synthetic local quiz. The integration suite tests concurrent reservations, stale versions, duplicate submissions, precise scoring, result authorization, unlisted and public admission, scheduled close and alarms. After building, npm run test:exams uses isolated Chrome contexts for the owner, participant and outsider. It covers all five types, rendered math, code and image, saved order, offline recovery, tab closure, review flags, limits, creator reports and held results. It runs inside test:accounts. The full one-minute deadline check is specific to the integrated localhost:8787 run.

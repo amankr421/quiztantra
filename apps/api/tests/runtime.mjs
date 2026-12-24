@@ -17,6 +17,7 @@ export async function runtime(entry, options = {}) {
       compatibilityFlags: ["nodejs_compat"],
       durableObjects: {
         SOLO: { className: "Solo", useSQLite: true },
+        ROOMS: { className: "ExamRoom", useSQLite: true },
         HASHER: { className: "Hasher", useSQLite: true },
       },
       ...options,

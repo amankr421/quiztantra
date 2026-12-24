@@ -4,7 +4,7 @@ import type { Quiz, Question } from "../../../packages/validation/studio";
 import type { Command, Progress } from "../../../packages/validation/exam";
 import { valid, grade } from "./grading";
 
-type Seed = {
+export type Seed = {
   id: string;
   started: number;
   deadline: number;
@@ -27,7 +27,7 @@ function order(n: number, mix: boolean) {
     }
   return a;
 }
-function begin(p: Seed): Progress {
+export function begin(p: Seed): Progress {
   return {
     id: p.id,
     rev: 0,
@@ -63,7 +63,7 @@ function move(s: Progress, n: number, at: number) {
 }
 // Apply elapsed time even after sleep or delayed alarms. A revisit gets only
 // the unused budget. An expired item can never accept another response.
-function advance(s: Progress, p: Seed, now: number) {
+export function advance(s: Progress, p: Seed, now: number) {
   while (!s.finished) {
     const item = s.items[s.current]!;
     const due = p.timer
@@ -77,7 +77,7 @@ function advance(s: Progress, p: Seed, now: number) {
     else move(s, next, due);
   }
 }
-function apply(s: Progress, p: Seed, c: Command, now: number) {
+export function apply(s: Progress, p: Seed, c: Command, now: number) {
   const item = s.items[s.current]!;
   if (
     c.rev !== s.rev ||

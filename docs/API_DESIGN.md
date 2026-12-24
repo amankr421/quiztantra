@@ -1,5 +1,11 @@
 # Proposed HTTP and socket contracts
 
+## Phase 5 live HTTP contract
+
+Under `/api/v1/rooms`, GET the collection for the latest 100 rooms associated with the signed-in account. POST `/create` as release owner, then POST `/join` as a participant with the invitation code and any required password or guest name. POST `/:id/state` with a device identity for an authorized snapshot, explicit takeover, host control or participant change. Use the same command ID and payload on retries. Refresh on revision conflicts. Host reports are restricted to the owner. Held participant snapshots omit solutions.
+
+POST `/:id/ticket` issues a short-lived HttpOnly cookie scoped to GET `/:id/socket`. The socket accepts only a same-origin upgrade and consumes the ticket once. See [live protocol](REALTIME_ARCHITECTURE.md). Creation allows 12 requests per owner per 15 minutes subject to the tighter database pilot cap. Per minute, joins allow 100 per network and 15 per signed-in account, state allows 200 per actor and tickets allow 30 per actor.
+
 ## Phase 4 solo API
 
 All routes under /api/v1/exams use the existing same-origin verified session and staff MFA rules. Mutations require JSON and CSRF. Save permits 180 requests per minute per account. Start and release allow 30 each. These counters are independent of login. See [exam semantics](EXAMINATIONS.md).

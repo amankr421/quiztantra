@@ -13,6 +13,7 @@ const Information = lazy(() => import("./pages/Information"));
 import { client } from "./lib/session";
 import "./styles/account.css";
 const Exam = lazy(() => import("./exam/Exam"));
+const Live = lazy(() => import("./live/Live"));
 const Studio = lazy(() => import("./studio/Studio"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Account = lazy(() => import("./pages/Account"));
@@ -44,6 +45,9 @@ createRoot(document.getElementById("root")!).render(
               <Route path="*" element={<Information />} />
             </Route>
             <Route element={<Shell app />}>
+              {["rooms", "rooms/new/:release", "room/:id"].map((path) => (
+                <Route key={path} path={path} element={<Live />} />
+              ))}
               {["exam/:id", "history", "results/:work"].map((path) => (
                 <Route key={path} path={path} element={<Exam />} />
               ))}

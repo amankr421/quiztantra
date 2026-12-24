@@ -1,5 +1,15 @@
 # Examination protocol
 
+## Implemented Phase 5 protocol
+
+Solo uses its own object. ExamRoom owns the live lobby, running, paused, closing and closed states. A room uses one pinned release. Host pacing shares a question cursor. Participant pacing maintains individual cursors. Server alarms enforce deadlines, retire idle lobbies, expire socket leases and retry failed D1 projection. A request also reconciles elapsed deadlines before accepting work.
+
+Clients use the [HTTP API](API_DESIGN.md) for commands and snapshots. Match control or seat revision and command identity on retry. A different device requires explicit takeover. A 15-second single-use ticket authorizes a room socket for the same session and origin. Participant refresh and host progress signals prompt a fresh authorized read. Reconnect with jitter and reconcile on focus. A disconnected online client polls every ten seconds. Socket leases expire after one minute and require fresh authorization.
+
+See [operations](LIVE_ROOMS.md) and [capacity](LIVE_CAPACITY.md). The following original design describes longer-term targets, including transport and states beyond this implementation.
+
+## Original proposal
+
 ## Authority and states
 
 One SQLite ExamRoom per sitting, including a private one-participant object for solo mocks. GameRoom uses a separate namespace and scoring policy. D1 stores version, membership grants and admission reservations. The object owns current enrollment, order, control revision, deadlines, accepted answers, receipts and unsynced events. D1 reports are eventually consistent and display sync status. Never elect a second writer on disconnect.

@@ -1,5 +1,12 @@
 # Architecture decision log
 
+## Phase 5 live examinations
+
+- Keep Solo independent. Bind one SQLite ExamRoom to one live sitting pinned to a release. The object serializes admission, answers and controls. D1 indexes history and receives verified results. A single writer and stable command IDs allow safe retries across connection changes.
+- Use hibernating sockets for small invalidation signals and the existing authenticated HTTP channel for mutations and role-filtered snapshots. This preserves CSRF and session checks on every command. It costs an extra read on change. A socket never carries responses or keys.
+- Let verified owners host their own releases without classroom roles. Guest practice is opt-in and limited to unlisted rooms. Keep live scores sealed until room closure and projection verification. Manual release adds a host gate.
+- Enforce the [measured local pilot boundary](LIVE_CAPACITY.md) in admission and storage. Larger rooms and hosted validation require separate approval.
+
 ## Phase 4 solo examinations
 
 - Keep admission, participant history and creator reporting in D1. Use a SQLite Durable Object per attempt for ordering, time, progress and submission. A release replacement gets a separate attempt allowance. Reuse an ordinal on a repeated start.

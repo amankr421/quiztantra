@@ -12,7 +12,7 @@ import { points } from "./grading";
 const app = new Hono<App>();
 const missing = () => refuse(404, "Attempt unavailable.");
 const id = z.uuid();
-const command = z.strictObject({
+export const command = z.strictObject({
   rev: z.int().nonnegative(),
   value: z.array(z.string().max(500)).max(8),
   marked: z.boolean(),

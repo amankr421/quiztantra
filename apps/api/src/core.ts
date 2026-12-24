@@ -6,6 +6,7 @@ import { z } from "zod";
 import { digest, random, stamp } from "./security";
 export type Env = {
   DB: D1Database;
+  ROOMS: DurableObjectNamespace<import("./room").ExamRoom>;
   SOLO: DurableObjectNamespace<import("./solo").Solo>;
   HASHER: DurableObjectNamespace<Hasher>;
   MODE: string;

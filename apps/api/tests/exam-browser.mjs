@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 
 // Authenticated synthetic contexts only. Use the regular author APIs for setup.
-export async function examBrowser(owner, student, origin, denied) {
+export async function quizFixture(owner, student, origin) {
   const me = async (p) =>
     (await (await p.request.get(origin + "/api/v1/me")).json()).data;
   const { csrf } = await me(owner),
@@ -123,6 +123,16 @@ export async function examBrowser(owner, student, origin, denied) {
     "/share/" +
     (await post("action", { ...quiz, action: "publish" })).release;
   const link = await publish();
+  return { link, quiz, doc, publish, post, items };
+}
+export async function examBrowser(owner, student, origin, denied) {
+  const fixture = await quizFixture(owner, student, origin);
+  const { link, post, items, doc } = fixture;
+  let quiz = fixture.quiz;
+  const publish = async () =>
+    origin +
+    "/share/" +
+    (await post("action", { ...quiz, action: "publish" })).release;
   let p = student;
   const button = (name) => p.getByRole("button", { name, exact: true });
   const click = (name) => button(name).click();

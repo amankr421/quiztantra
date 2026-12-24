@@ -79,6 +79,11 @@ export function Publish({
   return (
     <>
       {quiz && <Link to={"/results/" + w.id}>Participant results</Link>}
+      {quiz && w.state === "live" && w.release && (
+        <Link to={"/rooms/new/" + w.release + "?access=" + w.publishedAccess}>
+          Host live exam
+        </Link>
+      )}
       {live && (
         <small>
           {w.state} · v{w.published} · {w.publishedAccess}

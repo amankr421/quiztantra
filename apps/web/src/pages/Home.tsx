@@ -25,8 +25,8 @@ export function Home() {
           Practice better. <span>Test smarter.</span>
         </h1>
         <p>
-          Try three sample questions today. We’re building mock tests, live
-          exams, AI tools for creating quizzes and personalized practice.
+          Practise with sample questions, take a timed mock test or join a live
+          exam.
         </p>
         <div className="actions">
           <Button asChild>
@@ -95,7 +95,7 @@ export function Home() {
 
       <section className="wrap block-section split ruled">
         <div>
-          <Badge>Live exams · Planned</Badge>
+          <Badge>Live exams</Badge>
           <h2>From lobby to last answer.</h2>
           <ol className="flow">
             {[
@@ -114,17 +114,16 @@ export function Home() {
         </div>
         <Card className="lobby">
           <div className="flex items-center gap-2">
-            <Radio /> Host lobby preview
+            <Radio /> Live examinations
           </div>
-          <h3>Mathematics</h3>
-          <p>Sample room · Joining disabled</p>
-          <div className="room-code" aria-label="Code hidden">
-            — — — — — —
-          </div>
-          <div className="flex justify-between gap-4 border-t pt-4">
-            <span>Participants</span>
-            <strong>Waiting to start</strong>
-          </div>
+          <h3>Run a live test</h3>
+          <p>
+            Choose a published quiz and invite up to 25 people. Lead each
+            question or let participants work at their own pace.
+          </p>
+          <Button asChild>
+            <Link to="/rooms">Live rooms</Link>
+          </Button>
         </Card>
       </section>
 

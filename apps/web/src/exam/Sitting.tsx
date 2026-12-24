@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/useTheme";
 import { Preview } from "../studio/Question";
 import type { View } from "../../../../packages/validation/exam";
-import { useAttempt } from "./useAttempt";
+import { useAttempt, type Channel } from "./useAttempt";
 import { Receipt } from "./Exam";
 export function clock(seconds: number) {
   const n = Math.max(0, Math.ceil(seconds));
@@ -11,7 +11,15 @@ export function clock(seconds: number) {
     .map((k) => String(k).padStart(2, "0"))
     .join(":");
 }
-export function Sitting({ initial, uid }: { initial: View; uid: string }) {
+export function Sitting({
+  initial,
+  uid,
+  channel,
+}: {
+  initial: View;
+  uid: string;
+  channel?: Channel;
+}) {
   const {
     view,
     draft,
@@ -23,7 +31,7 @@ export function Sitting({ initial, uid }: { initial: View; uid: string }) {
     stopped,
     status,
     problem,
-  } = useAttempt(initial, uid);
+  } = useAttempt(initial, uid, channel);
   const { dark, toggle } = useTheme();
   if (view.state.finished) return <Receipt view={view} />;
   const { state: s, rules: r } = view,
@@ -55,7 +63,13 @@ export function Sitting({ initial, uid }: { initial: View; uid: string }) {
       <header className="exam-bar">
         <div>
           <strong>QuizTantra</strong>
-          <span> / Examination</span>
+          <span>
+            {channel?.hostPaced
+              ? " / Host paced"
+              : channel
+                ? " / Live exam"
+                : " / Examination"}
+          </span>
         </div>
         <div className="exam-clock">
           <small>Time left </small>
@@ -163,33 +177,39 @@ export function Sitting({ initial, uid }: { initial: View; uid: string }) {
               </button>
             )}
           </div>
-          <div className="tools exam-actions">
-            <Button
-              variant="outline"
-              disabled={
-                blocked || r.forward || k === 0 || s.items[k - 1]?.locked
-              }
-              onClick={() => act({ next: k - 1 })}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={blocked || last || next < 0}
-              onClick={() => act({ next })}
-            >
-              Next
-            </Button>
-            {!last && next >= 0 ? (
-              <Button disabled={blocked} onClick={() => act({ next })}>
-                Save and Next
+          {channel?.hostPaced ? (
+            <p>
+              Answers save automatically. The host controls the next question.
+            </p>
+          ) : (
+            <div className="tools exam-actions">
+              <Button
+                variant="outline"
+                disabled={
+                  blocked || r.forward || k === 0 || s.items[k - 1]?.locked
+                }
+                onClick={() => act({ next: k - 1 })}
+              >
+                Previous
               </Button>
-            ) : (
-              <Button disabled={blocked} onClick={submit}>
-                Submit Test
+              <Button
+                variant="ghost"
+                disabled={blocked || last || next < 0}
+                onClick={() => act({ next })}
+              >
+                Next
               </Button>
-            )}
-          </div>
+              {!last && next >= 0 ? (
+                <Button disabled={blocked} onClick={() => act({ next })}>
+                  Save and Next
+                </Button>
+              ) : (
+                <Button disabled={blocked} onClick={submit}>
+                  Submit Test
+                </Button>
+              )}
+            </div>
+          )}
         </section>
         <aside>
           <h2>Question palette</h2>
@@ -224,7 +244,11 @@ export function Sitting({ initial, uid }: { initial: View; uid: string }) {
                     (i.locked ? ", locked" : "")
                   }
                   disabled={
-                    blocked || i.locked || k === j || (r.forward && j !== k + 1)
+                    channel?.hostPaced ||
+                    blocked ||
+                    i.locked ||
+                    k === j ||
+                    (r.forward && j !== k + 1)
                   }
                   onClick={() => act({ next: j })}
                 >
@@ -241,14 +265,16 @@ export function Sitting({ initial, uid }: { initial: View; uid: string }) {
             <span>* Marked for review</span>
           </div>
           {r.forward && <p>Forward only. Previous questions lock.</p>}
-          {!last && next >= 0 && (
+          {(channel?.hostPaced || (!last && next >= 0)) && (
             <Button variant="solid" disabled={blocked} onClick={submit}>
               Submit Test
             </Button>
           )}
           <p>
             {stopped || (!blocked && status === "Saved") ? (
-              <Link to="/history">Exit to history</Link>
+              <Link to={channel ? "/rooms" : "/history"}>
+                {channel ? "Exit to live rooms" : "Exit to history"}
+              </Link>
             ) : (
               "Save before leaving"
             )}
