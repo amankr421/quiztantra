@@ -1,3 +1,4 @@
+import { exams } from "./exams.mjs";
 import { setup, origin } from "./harness.mjs";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
@@ -9,7 +10,9 @@ function client() {
     const answer = await mf.dispatchFetch(
       origin +
         "/api/v1/" +
-        (path.startsWith("auth/") || path === "me" ? path : "studio/" + path),
+        (path.startsWith("exams/") || path.startsWith("auth/") || path === "me"
+          ? path
+          : "studio/" + path),
       {
         headers: {
           cookie,
@@ -171,10 +174,19 @@ try {
   });
   await a("save", { target: item, doc: q }, 409);
   assert.equal((await a("works/" + item.id + "/1")).title, q.title);
-  assert.equal((await b("open", open())).questions[0].title, q.title);
+  assert.deepEqual((await b("open", open())).questions, [{ marks: 2 }]);
+  const pinned = await b("exams/start", { ...open(), ordinal: 1 });
+  assert.equal(pinned.prompt.title, q.title);
+  await b("exams/save", {
+    attempt: pinned.state.id,
+    change: { rev: 0, marked: false, value: [], submit: true },
+  });
   await change({ access: "unlisted" });
   released = await publish();
   await guest("open", { release: released.release }, 404);
+  await b("exams/start", { release: released.release, ordinal: 1 }, 404);
+  const unlisted = await b("exams/start", { ...open(), ordinal: 1 });
+  assert.equal(unlisted.prompt.title, q.title);
   await guest("open", open());
   await m("review/" + released.release, undefined, 404);
   await sql(
@@ -200,11 +212,14 @@ try {
   await a("review", review("approve"), 403);
   await m("review", review("approve"));
   await guest("open", open(), 404);
+  await b("exams/start", { ...open(), ordinal: 1 }, 404);
   await change({ opens: 0 });
   released = await publish();
   assert.equal((await guest("catalog")).rows.length, 0);
   await guest("open", open(), 404);
   await m("review", { ...review("approve"), official: true });
+  const published = await b("exams/start", { ...open(), ordinal: 1 });
+  assert.equal(published.prompt.title, q.title);
   await guest("open", open());
   await b("bookmark", { release: released.release, saved: true });
   assert.equal((await b("catalog?collection=Saved")).rows.length, 1);
@@ -220,6 +235,7 @@ try {
   assert.equal((await m("catalog?review=1&state=reported")).rows.length, 1);
   assert.equal((await m("review/" + released.release)).reports.length, 1);
   await m("review", review("return"));
+  await b("exams/attempt/" + published.state.id, undefined, 404);
   await guest("open", open(), 404);
   assert.equal((await b("catalog?collection=Saved")).rows.length, 0);
   const standalone = await a("action", { ...next, action: "publish" });
@@ -241,6 +257,7 @@ try {
   await guest("open", { release: standalone.release }, 404);
   await a("works/" + item.id, undefined, 404);
   assert.equal((await a("works/" + draft.id)).questions.length, 1);
+  await exams({ a, b, guest, id, q, quiz, item, sql });
   // Isolated fixture: fill the preview counter, not the publication budget.
   await sql("DELETE FROM limits").run();
   await guest("open", open(), 404);

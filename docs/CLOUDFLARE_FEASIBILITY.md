@@ -1,5 +1,9 @@
 # Free-plan feasibility
 
+## Phase 4 local scope
+
+The SOLO binding uses SQLite Durable Objects with one object per reservation. Progress writes update the attempt and alarm together. API traffic follows edits, navigation, deadline transitions and deliberate reads. The browser countdown does not poll each second. D1 stores admission, rate counters and sealed receipts. Test hosted CPU, alarm retry, storage growth, request costs and the largest media-rich review before expanding beyond the local pilot. No external resource was provisioned.
+
 ## Phase 3 local capacity
 
 No external media or storage binding was added. Existing Workers and D1 handle content alongside identity. Quiz drafts debounce saves for 1.5 seconds. Each successful revision writes the document twice across current and history tables, plus indexes and throttle counters. An image at the 90,000-character data URL limit repeated through 100 quiz revisions contributes roughly 9 MB of historical text before other content and indexes. Small images are a local pilot constraint. Measure hosted CPU, response sizes, catalog scans, storage growth and concurrent edits before scaling. Evaluate approved object storage and deduplication before raising limits. No remote performance claim.

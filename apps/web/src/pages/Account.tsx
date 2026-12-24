@@ -251,13 +251,15 @@ export default function AccountPage() {
           <h1>Welcome, {user.name}</h1>
           <p>{user.email} · Email verified</p>
           <section>
-            <h2>Practice</h2>
+            <h2>Examinations</h2>
             <p>
-              Try the public questions while the test library is being built.
-              Sample answers are not recorded.
+              Resume an attempt or check your results in examination history.
             </p>
             <Button asChild>
-              <Link to="/#sample">Practice now</Link>
+              <Link to="/history">Examination history</Link>
+            </Button>{" "}
+            <Button asChild variant="outline">
+              <Link to="/library">Published library</Link>
             </Button>
           </section>
         </>

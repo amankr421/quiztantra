@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { Failure, limit, local, lookup, ok, refuse, type App } from "./core";
+import exams from "./exams";
+export { Solo } from "./solo";
 import studio from "./studio";
 import auth from "./auth";
 import account from "./account";
@@ -70,7 +72,10 @@ app.use("*", async (c, next) => {
     if (c.req.header("Content-Type")?.split(";")[0] !== "application/json")
       refuse(415, "JSON required.");
     const net = c.req.header("cf-connecting-ip") ?? "local";
-    if (!c.req.path.startsWith("/api/v1/studio/"))
+    if (
+      !c.req.path.startsWith("/api/v1/studio/") &&
+      !c.req.path.startsWith("/api/v1/exams/")
+    )
       await limit(c, "network", net, 100);
     if (c.req.path === "/api/v1/auth/register")
       await limit(c, "signup", net, 12, 3600);
@@ -81,6 +86,7 @@ app.use("*", async (c, next) => {
     refuse(403, "Refresh the page and try again.");
   await next();
 });
+app.route("/api/v1/exams", exams);
 app.route("/api/v1/studio", studio);
 app.route("/api/v1/auth", auth);
 app.route("/api/v1/me", account);

@@ -15,7 +15,10 @@ export async function runtime(entry, options = {}) {
       script: result.outputFiles[0].text,
       compatibilityDate: "2026-10-01",
       compatibilityFlags: ["nodejs_compat"],
-      durableObjects: { HASHER: { className: "Hasher", useSQLite: true } },
+      durableObjects: {
+        SOLO: { className: "Solo", useSQLite: true },
+        HASHER: { className: "Hasher", useSQLite: true },
+      },
       ...options,
     }),
   );

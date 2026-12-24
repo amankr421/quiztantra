@@ -45,12 +45,22 @@ export type Account = {
 export const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: 30000 } },
 });
+client.setQueryDefaults(["exam"], { gcTime: 0 });
+export class RequestFailure extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 const key = ["session"];
 export async function api<T = unknown>(
   path: string,
   body?: unknown,
 ): Promise<T> {
   const response = await fetch("/api/v1/" + path, {
+    keepalive: path === "exams/save",
     method: body === undefined ? "GET" : "POST",
     credentials: "same-origin",
     cache: "no-store",
@@ -80,7 +90,10 @@ export async function api<T = unknown>(
       client.getQueryData(key)
     )
       await refresh();
-    throw Error(json.error || "Unable to complete this request.");
+    throw new RequestFailure(
+      response.status,
+      json.error || "Unable to complete this request.",
+    );
   }
   return json.data;
 }

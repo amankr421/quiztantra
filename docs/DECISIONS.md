@@ -1,5 +1,12 @@
 # Architecture decision log
 
+## Phase 4 solo examinations
+
+- Keep admission, participant history and creator reporting in D1. Use a SQLite Durable Object per attempt for ordering, time, progress and submission. A release replacement gets a separate attempt allowance. Reuse an ordinal on a repeated start.
+- Deliver one interactive question at a time. Shared quiz pages expose the instructions and marking policy before admission. Standalone questions retain preview. Check answer is an explicit, irreversible lock in instant mode. Use creator release for delayed feedback.
+- Count time during disconnections. Apply unused question budgets across revisits. Use a 450 ms debounce, a revision check and a tab-scoped buffer for unsent responses. Avoid timer polling. The server ignores changes at or after expiry.
+- Sum decimal marks using integer units. Allow negative totals. Percentage uses maximum marks and accuracy uses attempted items. See [scoring and recovery](EXAMINATIONS.md).
+
 ## Phase 3 publication reliability
 
 Separate Studio routes by operation and apply network and account limits independently of login. A private preview may legitimately deny a guest. Refresh the session on a 401 only if the client had a signed-in account. Keep release replacement explicit and conditional on both draft version and latest release. Show links according to the live audience. Never store unlisted secrets for later retrieval.

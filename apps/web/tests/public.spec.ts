@@ -117,6 +117,8 @@ test("keyboard, theme persistence, FAQ and menu", async ({ page }) => {
   await expect(page).toHaveURL(/#faq$/);
   const q = page.getByText("What is QuizTantra?");
   await page.getByRole("menu").waitFor({ state: "hidden" });
+  // Wait for the router's focus handoff before focusing the first summary.
+  await expect(page.locator("#faq")).toBeFocused();
   await q.focus();
   await expect(q).toBeFocused();
   await page.keyboard.press("Space");

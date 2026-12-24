@@ -393,8 +393,10 @@ function Compose({
             </label>
           ))}
           <p>
-            Attempt and scoring rules are saved for the examination engine. This
-            workspace supports preview only.
+            Instant feedback locks each checked answer. Submission shows results
+            immediately after the test. Manual holds results until you release
+            them in Participant results. Publish to apply changes. Replacing a
+            release ends access to its active tests.
           </p>
         </>
       )}

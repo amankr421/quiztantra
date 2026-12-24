@@ -263,7 +263,7 @@ export function Shell({ app = false }: { app?: boolean }) {
       >
         Skip to content
       </button>
-      <Header app={app} />
+      {!pathname.startsWith("/exam/") && <Header app={app} />}
       <main tabIndex={-1} id="content">
         <Suspense fallback={<Loading />}>
           <Outlet />

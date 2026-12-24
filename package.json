@@ -12,7 +12,8 @@
     "db:migrate": "node scripts/local.mjs migrate",
     "admin:bootstrap": "node scripts/local.mjs bootstrap",
     "integration": "node apps/api/tests/integration.mjs && node apps/api/tests/studio.mjs",
-    "test:accounts": "node apps/api/tests/browser.mjs",
+    "test:accounts": "node apps/api/tests/browser.mjs && npm run test:exams",
+    "test:exams": "node apps/api/tests/exam-site.mjs",
     "format:check": "prettier --check packages/validation apps/web/src apps/web/tests apps/api/src apps/api/tests scripts/local.mjs",
     "benchmark": "node apps/api/tests/bench.mjs"
   },

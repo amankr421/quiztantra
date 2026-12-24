@@ -1,6 +1,8 @@
 import { linkSecret, forgetSecret } from "@/lib/session";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { api, client } from "@/lib/session";
+import type { View } from "../../../../packages/validation/exam";
+import { Link, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useSession, useRetry, RateLimited } from "@/lib/session";
 import { Loading, Notice } from "@/components/ui/common";
@@ -11,12 +13,28 @@ import { Field, Pages, Select, Run, Taxon, termName } from "./Controls";
 type PublicQuiz = Partial<
   Pick<
     Quiz,
-    "description" | "instructions" | "duration" | "attempts" | "image" | "alt"
+    | "description"
+    | "instructions"
+    | "duration"
+    | "attempts"
+    | "timer"
+    | "penalty"
+    | "pass"
+    | "forward"
+    | "feedback"
+    | "closes"
+    | "image"
+    | "alt"
   >
-> & { title: string; questions: Parameters<typeof Preview>[0]["q"][] };
+> & {
+  latest?: { id: string; ordinal: number; finished: number | null };
+  title: string;
+  questions: Parameters<typeof Preview>[0]["q"][];
+};
 export function Shared() {
   const { id } = useParams(),
     user = useSession();
+  const navigate = useNavigate();
   const [token] = useState(linkSecret);
   useEffect(() => {
     forgetSecret();
@@ -34,7 +52,7 @@ export function Shared() {
     queryFn: () => call<PublicQuiz>("open", { release: id, token }),
     enabled: !user.isPending,
     gcTime: 0,
-    staleTime: 30000,
+    staleTime: 0,
     refetchOnWindowFocus: (query) => query.state.status === "success",
   });
   const { seconds, message } = useRetry(result.error);
@@ -68,29 +86,107 @@ export function Shared() {
           {d.image && <img alt={d.alt} src={d.image} />}
           <p>{d.description}</p>
           {d.duration && (
-            <p>
-              {d.duration} minutes · {d.attempts} attempts · Preview only
-            </p>
+            <section className="prompt">
+              <h2>Test instructions</h2>
+              <p style={{ whiteSpace: "pre-wrap" }}>{d.instructions}</p>
+              <p>
+                {d.questions.length} questions · {d.duration} minutes ·{" "}
+                {d.attempts} {d.attempts === 1 ? "attempt" : "attempts"} allowed
+              </p>
+              <p>
+                {Number(
+                  d.questions.reduce((n, q) => n + q.marks, 0).toFixed(8),
+                )}{" "}
+                marks · Pass at {d.pass} · {d.penalty ? "−" + d.penalty : "0"}{" "}
+                per incorrect answer · 0 for blanks
+              </p>
+              <p>
+                {d.forward
+                  ? "Forward only. You cannot return after leaving a question."
+                  : "Revisit unlocked questions before submitting."}{" "}
+                {d.timer
+                  ? d.timer + " seconds per question. Expired questions lock."
+                  : ""}
+              </p>
+              <p>
+                Time continues if you disconnect. Saved answers submit
+                automatically when time runs out.{" "}
+                {d.closes
+                  ? "Closes " + new Date(d.closes * 1000).toLocaleString() + "."
+                  : ""}
+              </p>
+              <p>
+                {d.feedback === "manual"
+                  ? "Results require creator release."
+                  : d.feedback === "instant"
+                    ? "Check an answer to lock it and see feedback."
+                    : "Results appear after submission."}
+              </p>
+              <div className="tools">
+                {!user.data ? (
+                  <Link to="/login">Sign in and reopen this link to start</Link>
+                ) : d.latest && !d.latest.finished ? (
+                  <Link className="btn primary" to={"/exam/" + d.latest.id}>
+                    Resume test
+                  </Link>
+                ) : (d.latest?.ordinal ?? 0) >= d.attempts! ? (
+                  <strong>Attempt limit reached</strong>
+                ) : (
+                  <Run
+                    primary
+                    run={async () => {
+                      const v = await api<View>("exams/start", {
+                        release: id,
+                        token,
+                        ordinal: (d.latest?.ordinal ?? 0) + 1,
+                      });
+                      client.setQueryData(
+                        ["exam", user.data!.id, v.state.id],
+                        v,
+                      );
+                      navigate("/exam/" + v.state.id);
+                    }}
+                  >
+                    Start Test
+                  </Run>
+                )}
+                {d.latest?.finished ? (
+                  <Link to={"/exam/" + d.latest.id}>View last attempt</Link>
+                ) : null}
+                {user.data && <Link to="/history">Examination history</Link>}
+              </div>
+            </section>
           )}
-          <p>{d.instructions}</p>
-          {d.questions.map((q, i) => (
+          {d.questions.slice(0, 1).map((q, i) => (
             <div key={i}>
-              <Preview q={q} />
+              {!d.duration && <Preview q={q} />}
               {user.data ? (
                 <details>
-                  <summary>Report question {i + 1}</summary>
+                  <summary>Report a question</summary>
                   <Action
                     label="Send report"
                     run={async (f) => {
                       await call("report", {
                         release: id,
                         token,
-                        item: i,
+                        item: Number(f.get("item") ?? 0),
                         reason: f.get("reason"),
                       });
                       return "Report submitted.";
                     }}
                   >
+                    {d.duration && (
+                      <label>
+                        Published question number
+                        <select name="item" className="field">
+                          {d.questions.map((_, j) => (
+                            <option key={j} value={j}>
+                              {j + 1}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     <label>
                       What needs correcting?
                       <textarea
@@ -104,7 +200,9 @@ export function Shared() {
                   </Action>
                 </details>
               ) : (
-                <Link to="/login">Sign in to report a question</Link>
+                !d.duration && (
+                  <Link to="/login">Sign in to report a question</Link>
+                )
               )}
             </div>
           ))}
@@ -359,7 +457,9 @@ export function Catalog({ review = false }: { review?: boolean }) {
                 </>
               ) : (
                 <div className="tools">
-                  <Link to={"/share/" + r.id}>Open preview</Link>
+                  <Link to={"/share/" + r.id}>
+                    {r.kind === "quiz" ? "Open test" : "Open preview"}
+                  </Link>
                   {user && (
                     <Run
                       run={async () => {

@@ -6,7 +6,7 @@ Intelligent Assessment, Adaptive Learning & Real-Time Examination Platform
 
 Owner and developer • Aman Kumar · [GitHub](https://github.com/amankr421/quiztantra)
 
-Phase 3 adds the [question bank](http://localhost:8787/bank), [Quiz Studio](http://localhost:8787/create), [published library](http://localhost:8787/library) and [moderation](http://localhost:8787/moderation) to verified accounts. Read the [author and reviewer guide](docs/STUDIO.md). The app supports publication and shared previews. Examination execution, live rooms, ML and public deployment remain later phases.
+Phase 4 adds [timed examinations](docs/EXAMINATIONS.md) to published quizzes. Sign in to [open a quiz](http://localhost:8787/library), [resume or review an attempt](http://localhost:8787/history), or check participant results in [Quiz Studio](http://localhost:8787/create). See the [author and reviewer guide](docs/STUDIO.md) for the [question bank](http://localhost:8787/bank) and [moderation](http://localhost:8787/moderation). Live rooms and deployment remain gated.
 
 ## Run locally
 
@@ -36,6 +36,8 @@ npm run e2e
 Playwright starts a temporary server on port 8793 for the production build and uses installed Chrome locally. For Firefox and WebKit, install them with `npx playwright install firefox webkit` and set CROSS_BROWSER=1 in the shell before running E2E. Keep PLAYWRIGHT_BROWSERS_PATH consistent if using a custom cache. Screenshots go to .cache/phase1 and .cache/phase3 locally. CI uses Playwright Chromium. Run `npm run format` for Prettier.
 
 ## Browser routes
+
+- /share/:id shows quiz instructions or a standalone question. /exam/:id is the participant workspace and receipt. /history lists attempts. /results/:work shows creator results.
 
 - / includes the assessment preview, planned features, subject links, sample lobby, privacy information and FAQ.
 - /tests supports a category query and local search. /join validates code format only. /privacy and /terms describe the preview.

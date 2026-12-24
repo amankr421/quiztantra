@@ -1,10 +1,14 @@
 # Proposed architecture
 
+## Phase 4 implementation
+
+The Worker admits a verified account through the existing release policy. D1 reserves an ordinal on that release. The SQLite-backed Solo Durable Object named by reservation ID serializes revisions, fixes shuffled order and schedules deadlines. An alarm and the manual path share the same seal. Sealed progress is a durable outbox until D1 accepts the result. The authenticated Worker reads pinned revisions to deliver the current prompt or authorized review. See [examinations](EXAMINATIONS.md). No live-room protocol or remote binding is active.
+
 ## Phase 3 implementation
 
 The lazy-loaded Studio at apps/web/src/studio uses React Query for owner and review lists. It serializes debounced draft saves against the last acknowledged version. The Worker enforces ownership, publication, release access and answer filtering in apps/api/src/studio.ts. Browser and Worker validate the same document contracts from packages/validation/studio.ts. CSV, JSON, text and Excel parsing happen locally. The Worker receives bounded JSON and independently checks it. Render LaTeX as restricted KaTeX MathML and code as text. Keep the share fragment out of HTTP URLs.
 
-See [Studio operations](STUDIO.md) and [storage boundaries](DATABASE_DESIGN.md). These modules stop at publication and preview. No attempt state, answer release or exam timing is implemented.
+See [Studio operations](STUDIO.md) and [storage boundaries](DATABASE_DESIGN.md). Authoring remains separate from timed execution.
 
 ## Implemented in Phase 2
 

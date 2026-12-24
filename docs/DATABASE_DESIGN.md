@@ -1,5 +1,11 @@
 # D1 logical design
 
+## Phase 4 attempt records
+
+[Migration 0005](../database/migrations/0005_exams.sql) adds attempts and three indexes without modifying existing records. Each row references a release and a student. An INSERT with a conditional count enforces the next ordinal, a unique triple prevents duplicate reservations and a partial unique index allows one unfinished row per student and release. Timestamps are UTC milliseconds. Release schedules remain UTC seconds. The immutable quiz revision supplies the policy and ordered question references.
+
+Wrangler migration v2 adds the SQLite Solo namespace. Its per-attempt storage transaction writes progress and alarm together. The object seals the revision before projecting summary and responses into D1 with a conditional update. Replays must match the stored receipt. Failed projections schedule another alarm. Manual release sets a timestamp once. Keep both local stores intact when restarting.
+
 ## Phase 3 content schema
 
 Apply [0003_studio.sql](../database/migrations/0003_studio.sql) and [0004_library.sql](../database/migrations/0004_library.sql) in order with npm run db:migrate. Both extend the identity schema. Do not reset D1. Migration 3 grants content.review to admin and super_admin, seeds 22 categories and 6 descendants and installs the history and moderation triggers. Migration 4 adds official designations, their audit trigger, a release index and personal bookmarks. Neither seeds questions or changes user credentials.

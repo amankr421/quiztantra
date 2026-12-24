@@ -15,9 +15,12 @@ export default function Information() {
         <p>
           Studio stores drafts, revisions, uploaded images, access lists,
           reports and review history. Public submissions are reviewed by staff.
-          Anyone with an unlisted link can open its preview. Deleted items may
-          remain in version history and earlier quiz snapshots. Account exports
-          currently cover identity data only.
+          Anyone with an unlisted link can read its instructions. Starting an
+          exam requires sign-in. Exams store responses, progress, timing and
+          scores. Creators see participant names and performance. Pending edits
+          may remain in this tab’s session storage. Deleted items may remain in
+          version history and earlier quiz snapshots. Account exports currently
+          cover identity data only.
         </p>
         <p>
           Use test information only. Local development mail is visible to anyone

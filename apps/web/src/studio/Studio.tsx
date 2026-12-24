@@ -22,7 +22,7 @@ export default function Studio() {
     return (
       <section className="wrap page studio">
         <h1>Published library</h1>
-        <p>Reviewed quizzes and questions · preview only</p>
+        <p>Open a quiz for instructions or select a question to practise.</p>
         <Catalog />
       </section>
     );

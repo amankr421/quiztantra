@@ -232,9 +232,9 @@ export async function moderate({ page, click, heading, fill, check, go }) {
   await page.getByRole("button", { name: "Remove from saved" }).waitFor();
   await page.getByLabel("Collection").selectOption("Saved");
   await page.getByText("Number sense").waitFor();
-  await page.getByRole("link", { name: "Open preview" }).click();
+  await page.getByRole("link", { name: "Open test" }).click();
   await heading("Number sense");
-  await page.getByText("Report question 1").click();
+  await page.getByText("Report a question").click();
   await page
     .getByRole("textbox", { name: "What needs correcting?" })
     .fill("Please clarify this question.");

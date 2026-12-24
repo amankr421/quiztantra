@@ -26,7 +26,7 @@ import {
 const app = new Hono<App>();
 const id = z.uuid(),
   base = { id, version: z.int().positive() };
-function owner(c: C) {
+export function owner(c: C) {
   const u = requireUser(c);
   if (
     !u.permissions.split(",").includes("quiz.private") ||
@@ -68,7 +68,7 @@ async function validTerms(c: C, docs: Doc[]) {
   if (docs.some((d) => !allowed.has(d.category)))
     refuse(400, "Choose an active category or subject.");
 }
-async function questions(c: C, q: Quiz, who: string, active = false) {
+export async function questions(c: C, q: Quiz, who: string, active = false) {
   if (!q.items.length) return [];
   const rows = await sql(
     c,
@@ -405,8 +405,9 @@ app.post("/action", async (c) => {
   }
   return ok(c);
 });
-const releaseQuery = `SELECT r.id,r.work,r.version,r.state,r.access,r.digest,r.reason,w.owner,w.kind,v.doc FROM releases r JOIN works w ON w.id=r.work JOIN revisions v ON v.work=r.work AND v.version=r.version JOIN users u ON u.id=w.owner`;
+const releaseQuery = `SELECT r.id,r.work,r.version,r.state,r.access,r.digest,r.reason,r.created,w.owner,w.kind,v.doc FROM releases r JOIN works w ON w.id=r.work JOIN revisions v ON v.work=r.work AND v.version=r.version JOIN users u ON u.id=w.owner`;
 type Release = {
+  created: number;
   id: string;
   work: string;
   version: number;
@@ -422,8 +423,11 @@ const live =
   "r.state='live' AND w.archived=0 AND w.deleted=0 AND u.status='active'";
 const windowSQL =
   " AND coalesce(json_extract(v.doc,'$.opens'),0)<=unixepoch() AND (coalesce(json_extract(v.doc,'$.closes'),0)=0 OR json_extract(v.doc,'$.closes')>unixepoch()) AND (r.access!='unlisted' OR unixepoch()<max(r.created,coalesce(json_extract(v.doc,'$.opens'),0))+2592000)";
-const credentials = { release: id, token: z.string().max(64).default("") };
-async function permitted(c: C, key: string, token: string) {
+export const credentials = {
+  release: id,
+  token: z.string().max(64).default(""),
+};
+export async function permitted(c: C, key: string, token: string) {
   const r = await sql(
     c,
     releaseQuery + " WHERE r.id=? AND " + live + windowSQL,
@@ -440,29 +444,53 @@ async function permitted(c: C, key: string, token: string) {
     (!token || !r.digest || (await digest(token)) !== r.digest)
   )
     return missing();
-  return { r, d };
+  const expires =
+    r.access === "unlisted" && "items" in d
+      ? Math.max(r.created, d.opens) + 2592000
+      : 0;
+  const closes =
+    "items" in d
+      ? d.closes && expires
+        ? Math.min(d.closes, expires)
+        : d.closes || expires
+      : 0;
+  return { r, d, closes };
 }
-function safe(q: Question) {
+export function safe(q: Question) {
   const { title, type, options, image, alt, math, code, difficulty, marks } = q;
   return { title, type, options, image, alt, math, code, difficulty, marks };
 }
 app.post("/open", async (c) => {
   const p = await body(c, z.strictObject(credentials));
-  const { r, d } = await permitted(c, p.release, p.token);
+  const { r, d, closes } = await permitted(c, p.release, p.token);
   if (!("items" in d))
     return ok(c, { title: "Published question", questions: [safe(d)] });
   const { title, description, instructions, duration, attempts, image, alt } =
     d;
-  const list = await questions(c, d, r.owner);
+  const latest = c.get("user")
+    ? await sql(
+        c,
+        "SELECT id,ordinal,finished FROM attempts WHERE release=? AND student=? ORDER BY ordinal DESC LIMIT 1",
+        r.id,
+        c.get("user")!.id,
+      ).first()
+    : null;
   return ok(c, {
+    latest,
     title,
     description,
     instructions,
     duration,
     attempts,
+    timer: d.timer,
+    penalty: d.penalty,
+    pass: d.pass,
+    forward: d.forward,
+    feedback: d.feedback,
+    closes,
     image,
     alt,
-    questions: list.map((q, i) => ({ ...safe(q), marks: d.items[i]!.marks })),
+    questions: d.items.map(({ marks }) => ({ marks })),
   });
 });
 app.post("/report", async (c) => {

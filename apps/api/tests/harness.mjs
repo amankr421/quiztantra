@@ -27,6 +27,7 @@ export async function setup(mode = "local") {
     "0002_admin_grants.sql",
     "0003_studio.sql",
     "0004_library.sql",
+    "0005_exams.sql",
   ]) {
     const migration = readFileSync("database/migrations/" + file, "utf8");
     const statements = migration

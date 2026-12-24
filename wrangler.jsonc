@@ -8,7 +8,7 @@
   "preview_urls":false,
   "assets":{"directory":"apps/web/dist","binding":"ASSETS","not_found_handling":"single-page-application","run_worker_first":["/api/*"]},
   "d1_databases":[{"binding":"DB","database_name":"quiztantra-db","database_id":"00000000-0000-4000-8000-000000000002","migrations_dir":"database/migrations"}],
-  "durable_objects":{"bindings":[{"name":"HASHER","class_name":"Hasher"}]},
-  "migrations":[{"tag":"v1","new_sqlite_classes":["Hasher"]}],
+  "durable_objects":{"bindings":[{"name":"HASHER","class_name":"Hasher"},{"name":"SOLO","class_name":"Solo"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["Hasher"]},{"tag":"v2","new_sqlite_classes":["Solo"]}],
   "vars":{"MODE":"local","ORIGIN":"http://localhost:8787"}
 }

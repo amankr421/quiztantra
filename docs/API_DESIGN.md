@@ -1,5 +1,17 @@
 # Proposed HTTP and socket contracts
 
+## Phase 4 solo API
+
+All routes under /api/v1/exams use the existing same-origin verified session and staff MFA rules. Mutations require JSON and CSRF. Save permits 180 requests per minute per account. Start and release allow 30 each. These counters are independent of login. See [exam semantics](EXAMINATIONS.md).
+
+|Route|Contract|
+|---|---|
+|POST /start|Release ID, optional unlisted token and next ordinal. Repeated ordinal returns its own attempt. Admission checks schedule, visibility, permissions and allowance.|
+|GET /attempt/:id|Participant-only progress, server clock and current prompt or authorized result. Refresh applies overdue deadlines.|
+|POST /save|Attempt ID and change containing rev, marked, value and optional next, check or submit. Choices use zero-based displayed index strings. Text uses a single value. A conflict returns authoritative state. Timed-out and sealed attempts ignore late changes.|
+|GET /history|Participant history, or creator results for an owned work query parameter. Page starts at zero. Each page holds up to 20 attempts.|
+|POST /release|Creator-only release of a finished attempt by ID. Idempotent.|
+
 ## Phase 3 HTTP API
 
 Prefix /api/v1/studio. Same-origin session, JSON, CSRF and request-ID conventions from Phase 2 apply. Author requests require quiz.private. Staff need verified MFA. Review operations require content.review. The Worker applies a 256 KiB request cap to save and import only. Other requests retain the 16 KiB cap.

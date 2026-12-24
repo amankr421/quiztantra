@@ -1,5 +1,13 @@
 # Phase record
 
+## Phase 4 · Solo examination engine
+
+Phase 3 approved by the owner. Implemented signed-in admission, timed answers, per-question budgets, shuffle persistence, forward-only rules, flags, autosave, recovery, scoring, release controls and student and creator history. See [instructions and scoring](EXAMINATIONS.md). Local migration 0005 adds D1 reservations and results. Wrangler migration v2 adds Solo objects. No remote deployment. Stop before Phase 5.
+
+Chrome on localhost:8787 used synthetic verified accounts for an owner, invited participant and outsider. Five formats, image, math, code, clear, review, navigation, reload, offline reconnect, tab closure, history, creator access denial, manual release, question expiry and a real 60-second test passed. The one-minute test sealed a previously saved correct answer at 60 seconds. Five one-mark questions with a 0.25 deduction scored 5, −1.25 and 0.75 in the all-correct, all-wrong and partial runs. The integrated screenshots are local only. Fixture cleanup restored the original account, work, revision and release counts. No existing quiz attempt was consumed.
+
+Local checks passed for formatting, strict types, lint, 32 unit tests, Worker integration, build and dependency audit. Isolated workerd covered concurrent start and submit, stale commands, early solution denial, scheduled close, background alarms, numeric precision and ownership. Chrome account and publication regressions passed, including staff MFA. The mobile exam axe scan passed. All 60 public Chrome, Firefox and WebKit tests passed after synchronizing the FAQ test with router focus. No hosted load, remote alarm or production retention validation was performed.
+
 ## Phase 3 publication follow-up
 
 The local shared POST counter reached 100/100 in a 15-minute window. The draft counter was at 22/500. Historical logs lacked request-level detail. Reproducing a signed-out private preview in Chrome produced 79 opens and 79 session reads in two seconds. After the fix the same check produced one of each. The Worker now returns remaining seconds on 429 and logs the limit scope locally.

@@ -78,6 +78,7 @@ export function Publish({
       : "";
   return (
     <>
+      {quiz && <Link to={"/results/" + w.id}>Participant results</Link>}
       {live && (
         <small>
           {w.state} · v{w.published} · {w.publishedAccess}

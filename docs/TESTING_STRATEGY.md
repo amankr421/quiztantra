@@ -1,5 +1,9 @@
 # Verification strategy
 
+## Phase 4 verification
+
+Run the [manual drill](EXAMINATIONS.md) against a synthetic local quiz. The integration suite tests concurrent reservations, stale versions, duplicate submissions, precise scoring, result authorization, unlisted and public admission, scheduled close and alarms. After building, npm run test:exams uses isolated Chrome contexts for the owner, participant and outsider. It covers all five types, rendered math, code and image, saved order, offline recovery, tab closure, review flags, limits, creator reports and held results. It runs inside test:accounts. The full one-minute deadline check is specific to the integrated localhost:8787 run.
+
 ## Phase 3 verification
 
 Run npm test for the schema and import fixtures and npm run integration for the identity and Studio workerd suites. Build before npm run test:accounts. This Chrome run now includes an ordinary author's question bank and editor, a separate guest preview and a passkey-authenticated moderator. It uses disposable D1, fixture emails and a virtual authenticator. Local screenshots are in ignored .cache/phase3. Run npm run e2e separately on the same test port. Keep share secrets and captured answers out of logs, traces and commits.
