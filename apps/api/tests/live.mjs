@@ -280,6 +280,75 @@ try {
   room = await create("participant");
   await state(host, ctrl("cancel", 0));
   assert.equal((await state(host)).phase, "cancelled");
+  await delay(600);
+  const integrity = {
+    enabled: true,
+    fullscreen: false,
+    tab: true,
+    focus: true,
+    exit: true,
+    clipboard: "monitor",
+    max: 1,
+    auto: true,
+  };
+  const protectedQuiz = await host.call("studio/save", {
+    doc: { ...settings, items, integrity },
+    target: timed,
+  });
+  release = (
+    await host.call("studio/action", { ...protectedQuiz, action: "publish" })
+  ).release;
+  room = await create("participant");
+  h = await state(host);
+  assert.equal((await join(p, 1)).challenge, room);
+  assert.equal((await state(host)).members.length, 0);
+  await p.call("rooms/join", {
+    code: h.code,
+    device: p.device,
+    password: "",
+    name: "Student",
+    accepted: room,
+  });
+  await state(host, ctrl("start", 0));
+  await host.call("studio/save", {
+    target: protectedQuiz,
+    doc: { ...settings, items },
+  });
+  const saved = await state(p, {
+    commandId: randomUUID(),
+    change: { rev: 0, value: ["1"], marked: false },
+  });
+  const signal = { kind: "tab", id: randomUUID(), sequence: 0, position: 0 };
+  await state(p, { signal: { ...signal, count: 20 } }, 400);
+  await state(host, { signal }, 403);
+  await state(group[1], { signal }, 404);
+  const [one, two] = await Promise.all([
+    state(p, { signal }),
+    state(p, { signal }),
+  ]);
+  assert.equal(one.integrity.count, 1);
+  assert.deepEqual(one.integrity, two.integrity);
+  assert.equal((await state(host)).members[0].integrity.count, 1);
+  await delay(11000);
+  const held = (await state(p)).view;
+  assert.ok(held.automatic && !held.summary && !held.state.integrity);
+  await state(host, ctrl("end", 1));
+  await delay(650);
+  const path = "rooms/" + room + "/review";
+  await p.call(path, { id: saved.seat, reason: "Interruption" }, 404);
+  const closed = await state(host);
+  assert.equal(closed.phase, "closed");
+  await state(host, ctrl("release", closed.rev));
+  await delay(650);
+  const released = (await state(p)).view;
+  assert.equal(released.summary.score, 1);
+  assert.equal(released.state.integrity.events.length, 1);
+  await p.call(path, { id: saved.seat, reason: "Interruption" });
+  await p.call(path, { id: saved.seat, decision: "Dismissed" }, 403);
+  await host.call(path, { id: saved.seat, decision: "Dismissed" });
+  console.log(
+    "Pinned integrity, guest acknowledgement, concurrent replay, automatic sealing, delayed release and appeal passed",
+  );
   await sql("UPDATE users SET status='suspended' WHERE id=?", who.id).run();
   await state(host, {}, 404);
   console.log(

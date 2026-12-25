@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./core";
 import { digest } from "./security";
 import { apply } from "./solo";
+import { observe } from "./integrity";
 import { grade } from "./grading";
 import type { Quiz } from "../../../packages/validation/studio";
 import type {
@@ -117,6 +118,7 @@ export class ExamRoom extends DurableObject<Env> {
           else {
             me = {
               id: actor.id,
+              accepted: now,
               name: actor.name,
               guest: actor.guest,
               device: input.device,
@@ -142,7 +144,10 @@ export class ExamRoom extends DurableObject<Env> {
             err = actor.host
               ? control(r, seats, input.control, now)
               : "Host only.";
-          else if (input.change) {
+          else if (input.signal) {
+            if (me?.state && !me.removed && r.phase === "running")
+              observe(me.state, r.seed.integrity, input.signal, now);
+          } else if (input.change) {
             const c = input.change;
             if (
               !me?.state ||
@@ -192,7 +197,7 @@ export class ExamRoom extends DurableObject<Env> {
       }
       await this.schedule(r, seats);
       if (publicChange) this.notify();
-      else if (input.change) this.notify(true);
+      else if (input.change || input.signal) this.notify(true);
       const online = new Set(
         this.ctx
           .getWebSockets()
@@ -202,6 +207,7 @@ export class ExamRoom extends DurableObject<Env> {
       const members: Member[] | undefined = actor.host
         ? seats.map((m) => ({
             id: m.id,
+            integrity: m.state?.integrity,
             name: m.name,
             guest: m.guest,
             removed: m.removed,

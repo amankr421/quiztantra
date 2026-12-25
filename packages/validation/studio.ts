@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { policy } from "./integrity";
 export const kinds = [
   "single",
   "multiple",
@@ -110,6 +111,7 @@ export const quiz = z
     penalty: z.number().min(0).max(1000),
     pass: z.number().min(0).max(100000),
     attempts: z.int().min(1).max(100),
+    integrity: policy.optional(),
     shuffle: z.boolean(),
     mix: z.boolean(),
     forward: z.boolean(),

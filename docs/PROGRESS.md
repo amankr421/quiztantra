@@ -1,5 +1,13 @@
 # Phase record
 
+## Phase 6 · Examination integrity
+
+Verification passed for 35 unit tests, the identity, Studio, solo and live integration suites, 13-account shared network run, 60 Chromium, Firefox and WebKit public browser checks, lint, formatting and build. The final visible Chrome run at localhost:8787 used a test-only launch adjustment to disable Playwright's forced focus in memory. Switching between two open tabs produced native blur, hidden, visible and focus transitions and one counted page-hidden warning. The regular headless suite can simulate visibility when the runner forces focus.
+
+Phase 5 approved by the owner. Added opt-in pinned policies, accessible acknowledgement, scoped browser observations, correlated-event suppression, warning thresholds, ten-second grace and server-side submission to solo and live attempts. Hosts can inspect the timeline and export summary fields. Released results allow participants to request creator review. [Manual drill and retention proposal](INTEGRITY.md). Additive migration 0007 introduces review rows. No automatic erasure, remote deployment or Phase 7 work.
+
+Local workerd tests exercised guest admission, authorization, replay, pinned rules after draft edits, unattended submission, delayed release and appeal. Chrome at localhost:8787 used synthetic profiles and disposable Wrangler storage for strict fullscreen exit, reload, offline recovery, clipboard actions, automatic scoring, two concurrent live participants, host updates, CSV and review. Clipboard events used synthetic DOM events without reading real clipboard data. Real devices and assistive technology still need acceptance testing. Stop for owner review.
+
 ## Phase 5 follow-up · Shared networks
 
 Reproduced the saturated registration budget in isolated Chrome. Replaced shared account traffic limits with [per-operation budgets](AUTH_LIMITS.md), progressive failed-login protection, scoped cooldown feedback and duplicate submission guards. No database migration or deployment. Phase 6 awaits approval.

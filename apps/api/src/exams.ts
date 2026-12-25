@@ -9,6 +9,8 @@ import type {
   Command,
 } from "../../../packages/validation/exam";
 import { points } from "./grading";
+import { review } from "./review";
+import { signal } from "../../../packages/validation/integrity";
 const app = new Hono<App>();
 const missing = () => refuse(404, "Attempt unavailable.");
 const id = z.uuid();
@@ -52,7 +54,15 @@ async function view(c: C, key: string, cmd?: Command, init = false) {
   let row = await read(c, key);
   const d = JSON.parse(row.doc) as Quiz;
   const { title, timer, forward, feedback, pass, penalty } = d;
-  const rules = { title, timer, forward, feedback, pass, penalty };
+  const rules = {
+    title,
+    timer,
+    forward,
+    feedback,
+    pass,
+    penalty,
+    integrity: d.integrity,
+  };
   let state: Progress,
     conflict = false;
   const list =
@@ -63,6 +73,7 @@ async function view(c: C, key: string, cmd?: Command, init = false) {
     const seed = list
       ? {
           id: key,
+          integrity: d.integrity,
           started: row.started,
           deadline: row.deadline,
           timer,
@@ -85,7 +96,11 @@ async function view(c: C, key: string, cmd?: Command, init = false) {
     if (state.finished) row = await read(c, key);
   } else state = JSON.parse(row.responses!) as Progress;
   const out: View = { state, rules, conflict, now: Date.now() };
-  if (state.finished && !row.released) return ok(c, out);
+  if (state.finished && !row.released) {
+    out.automatic = state.integrity?.automatic;
+    delete state.integrity;
+    return ok(c, out);
+  }
   if (!row.live && !state.finished) return missing();
   // Autosave acknowledges progress without retransmitting question media.
   if (
@@ -142,10 +157,16 @@ async function view(c: C, key: string, cmd?: Command, init = false) {
 app.post("/start", async (c) => {
   const p = await body(
     c,
-    z.strictObject({ ...credentials, ordinal: z.int().min(1).max(100) }),
+    z.strictObject({
+      ...credentials,
+      ordinal: z.int().min(1).max(100),
+      accepted: id.optional(),
+    }),
   );
   const { r, d, closes } = await permitted(c, p.release, p.token);
   if (!("items" in d)) return missing();
+  if (d.integrity?.enabled && p.accepted !== r.id)
+    refuse(403, "Acknowledge the examination rules first.");
   const uid = owner(c),
     now = Date.now(),
     key = crypto.randomUUID();
@@ -182,6 +203,20 @@ app.post("/start", async (c) => {
   return view(c, active, undefined, true);
 });
 app.get("/attempt/:id", (c) => view(c, c.req.param("id"), undefined, true));
+app.post("/observe", async (c) => {
+  const p = await body(c, z.strictObject({ attempt: id, signal }));
+  await limit(c, "exam-observe", owner(c), 60, 60);
+  const row = await read(c, p.attempt);
+  if (!row.live || row.finished || !JSON.parse(row.doc).integrity?.enabled)
+    return missing();
+  const result = await c.env.SOLO.getByName(p.attempt).turn(
+    undefined,
+    undefined,
+    p.signal,
+  );
+  if (result.pending || result.state.finished) return ok(c, { finished: true });
+  return ok(c, { integrity: result.state.integrity, now: result.now });
+});
 app.post("/save", async (c) => {
   const { attempt, change } = await body(
     c,
@@ -189,6 +224,7 @@ app.post("/save", async (c) => {
   );
   return view(c, attempt, change);
 });
+app.post("/review", (c) => review(c, owner(c)));
 app.post("/release", async (c) => {
   const p = await body(c, z.strictObject({ attempt: id }));
   const r = await sql(
@@ -224,12 +260,16 @@ app.get("/history", async (c) => {
   const params = work ? [uid, work] : [uid];
   const { results } = await sql(
     c,
-    `SELECT a.id,a.release,a.ordinal,a.started,a.finished,a.released,a.summary,p.name,r.version,json_extract(v.doc,'$.title') title` +
+    `SELECT a.id,a.release,a.ordinal,a.started,a.finished,a.released,a.summary,p.name,r.version,json_extract(a.responses,'$.integrity') integrity,json_extract(v.doc,'$.title') title` +
       from +
       " ORDER BY a.started DESC,a.id LIMIT 21 OFFSET ?",
     ...params,
     page * 20,
-  ).all<{ summary: string | null; released: number | null }>();
+  ).all<{
+    summary: string | null;
+    released: number | null;
+    integrity: string | null;
+  }>();
   const stats = work
     ? await sql(
         c,
@@ -244,6 +284,10 @@ app.get("/history", async (c) => {
     more: results.length > 20,
     rows: results.slice(0, 20).map((r) => ({
       ...r,
+      integrity:
+        r.integrity && (work || r.released)
+          ? JSON.parse(r.integrity)
+          : undefined,
       summary: r.summary && (work || r.released) ? JSON.parse(r.summary) : null,
     })),
   });

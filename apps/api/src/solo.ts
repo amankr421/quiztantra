@@ -3,8 +3,11 @@ import type { Env } from "./core";
 import type { Quiz, Question } from "../../../packages/validation/studio";
 import type { Command, Progress } from "../../../packages/validation/exam";
 import { valid, grade } from "./grading";
+import { observe, trail, enforce } from "./integrity";
+import type { Signal } from "../../../packages/validation/integrity";
 
 export type Seed = {
+  integrity?: Quiz["integrity"];
   id: string;
   started: number;
   deadline: number;
@@ -29,6 +32,7 @@ function order(n: number, mix: boolean) {
 }
 export function begin(p: Seed): Progress {
   return {
+    ...(p.integrity?.enabled ? { integrity: trail(p.started) } : {}),
     id: p.id,
     rev: 0,
     started: p.started,
@@ -64,18 +68,20 @@ function move(s: Progress, n: number, at: number) {
 // Apply elapsed time even after sleep or delayed alarms. A revisit gets only
 // the unused budget. An expired item can never accept another response.
 export function advance(s: Progress, p: Seed, now: number) {
+  const until = Math.min(now, s.integrity?.due || Infinity);
   while (!s.finished) {
     const item = s.items[s.current]!;
     const due = p.timer
       ? Math.min(s.deadline, s.since + item.left)
       : s.deadline;
-    if (now < due) break;
+    if (until < due) break;
     item.locked = true;
     s.rev++;
     const next = nextOpen(s, p.forward);
     if (due === s.deadline || next < 0) s.finished = due;
     else move(s, next, due);
   }
+  enforce(s, now);
 }
 export function apply(s: Progress, p: Seed, c: Command, now: number) {
   const item = s.items[s.current]!;
@@ -116,7 +122,7 @@ export class Solo extends DurableObject<Env> {
   async alarm() {
     await this.turn();
   }
-  async turn(seed?: Seed, cmd?: Command) {
+  async turn(seed?: Seed, cmd?: Command, signal?: Signal) {
     return this.ctx.blockConcurrencyWhile(async () => {
       const store = this.ctx.storage;
       let data = await store.get<Stored>("attempt");
@@ -129,6 +135,7 @@ export class Solo extends DurableObject<Env> {
       const before = s.rev,
         now = Date.now();
       advance(s, p, now);
+      const observed = signal && observe(s, p.integrity, signal, now);
       let conflict = false;
       if (cmd && !s.finished) {
         const item = s.items[s.current]!;
@@ -154,13 +161,17 @@ export class Solo extends DurableObject<Env> {
           } else conflict = true;
         } else conflict = !apply(s, p, cmd, now);
       }
-      if (fresh || s.rev !== before) {
+      if (fresh || s.rev !== before || observed) {
         const due = p.timer
           ? Math.min(s.deadline, s.since + s.items[s.current]!.left)
           : s.deadline;
         await store.transaction(async (tx) => {
           await tx.put("attempt", data!);
-          await tx.setAlarm(s.finished ? now + 5000 : due);
+          await tx.setAlarm(
+            s.finished
+              ? now + 5000
+              : Math.min(due, s.integrity?.due || Infinity),
+          );
         });
       }
       if (s.finished && !data.synced) {

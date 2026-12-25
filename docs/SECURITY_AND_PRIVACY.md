@@ -56,6 +56,8 @@ Use per-environment secret bindings, scoped deploy credentials and short-lived C
 
 ## Integrity and consent
 
+The [Phase 6 local policy](INTEGRITY.md) defines the implemented subset and incident drill. The broader design below remains a proposal. Resize, session-epoch analysis and device monitoring are excluded from the observation log. No automatic deletion policy is enabled.
+
 Before joining, disclose each enabled rule, purpose, retention, possible consequence, access and appeal path. Record policy revision. Observe page visibility, possible tab changes, focus loss, fullscreen transitions, resize, restricted copy/paste actions, concurrent session epochs and network gaps. Collect event kind and times only. Deduplicate correlated signals and track server receipt separately. Never capture clipboard contents, camera, microphone, background screens or application names. Browsers cannot prove tab destination, prevent screenshots, detect second devices or guarantee honest behavior.
 
 Propose warnings first, then host alert at a disclosed threshold. Automatic submission disabled by default. Only a separately disclosed deterministic eligible rule may seal work after warning and grace, with accessible exemption, reason, review and appeal. Exclude network loss, unsupported fullscreen, focus/resize alone and ML scores. Test mobile calls, virtual keyboards, screen readers and OS suspension. Reports show observations and uncertainty. No automatic guilt or grade penalty.

@@ -1,5 +1,9 @@
 # D1 logical design
 
+## Phase 6 observations
+
+Migration 0007 adds integrity_reviews with one attempt or live seat reference, a fixed category, request time and optional decision and resolution time. Review changes leave scoring receipts intact. Optional integrity in revision JSON binds the examination policy. Acknowledgement and ordered observations sit in each monitored attempt's state in Solo or ExamRoom, projected at submission in attempts.responses or live_seats.responses. The parent record supplies the student or guest seat and room reference. Question position indexes the immutable attempt order. Older records need no backfill. See [retention proposal](INTEGRITY.md).
+
 ## Phase 5 local schema
 
 Additive migration 0006 creates live_rooms and live_seats. A partial unique index admits one open sitting across the pilot. Each room references a host and pinned release. Each seat identifies exactly one account or scoped guest with uniqueness per room. The SQLite ExamRoom binding (Wrangler v3) owns mutable progress. D1 stores admission status, saved responses, summaries and fingerprints for reconciliation. Failed projection holds release and retries. Existing solo records remain independent. See [recovery](LIVE_ROOMS.md).

@@ -15,6 +15,8 @@ import {
 import { digest, random } from "./security";
 import { owner, questions, safe } from "./studio";
 import { command } from "./exams";
+import { review } from "./review";
+import { signal } from "../../../packages/validation/integrity";
 import { points } from "./grading";
 import { grants, type Quiz } from "../../../packages/validation/studio";
 import type { Snapshot } from "../../../packages/validation/live";
@@ -169,6 +171,7 @@ app.post("/create", async (c) => {
       cutoff: end,
       lobbyEnd,
       seed: {
+        integrity: q.integrity,
         id,
         started: 0,
         deadline: 0,
@@ -192,6 +195,7 @@ app.post("/join", async (c) => {
     c,
     z.strictObject({
       code,
+      accepted: uuid.optional(),
       device,
       password: z.string().max(128),
       name: z
@@ -215,6 +219,8 @@ app.post("/join", async (c) => {
   if (u?.id === r.host) return ok(c, { id: r.id });
   if (r.password && !(await hashes(c).matches(p.password, r.password)))
     return unavailable();
+  if (q.integrity?.enabled && p.accepted !== r.id)
+    return ok(c, { rules: q.integrity, challenge: r.id });
   const guest = getCookie(c, "qt-seat") || random(),
     guestHash = await digest(guest);
   const key = u ? u.id : guestHash;
@@ -283,10 +289,13 @@ app.post("/:id/state", async (c) => {
       control: control.optional(),
       commandId: uuid.optional(),
       change: command.optional(),
+      signal: signal.optional(),
       takeover: z.boolean().optional(),
     }),
   );
   if (
+    (p.signal &&
+      (actor.host || p.change || p.control || p.takeover || p.commandId)) ||
     (p.control && (!actor.host || p.change || p.commandId || p.takeover)) ||
     (p.change && (actor.host || !p.commandId || p.takeover)) ||
     (p.commandId && !p.change)
@@ -299,14 +308,21 @@ app.post("/:id/state", async (c) => {
     !(actor.host && (!p.control || ["end", "cancel"].includes(p.control.type)))
   )
     return unavailable();
-  await limit(c, "room-action", actor.id, 200, 60);
+  if (p.signal) await limit(c, "room-observe", actor.id, 60, 60);
+  else await limit(c, "room-action", actor.id, 200, 60);
   const q = JSON.parse(r.doc) as Quiz;
   const { state, currentIndex, ...raw } = await room(c, r.id).turn({
     actor,
     input: { ...p, device: await digest(actor.session + p.device) },
   });
   const { title, forward, timer, penalty, pass, instructions, duration } = q;
+  if (p.signal) {
+    if (!state || raw.phase !== "running" || state.finished)
+      return ok(c, { finished: true });
+    return ok(c, { integrity: state.integrity, now: raw.now });
+  }
   const out: Snapshot = {
+    integrity: q.integrity,
     ...raw,
     title,
     forward,
@@ -337,6 +353,7 @@ app.post("/:id/state", async (c) => {
   }
   if (state && !out.removed && !out.other) {
     const rules = {
+      integrity: q.integrity,
       title,
       forward: forward || out.pace === "host",
       timer,
@@ -344,7 +361,20 @@ app.post("/:id/state", async (c) => {
       pass,
       feedback: "manual" as const,
     };
-    out.view = { state, now: out.now, rules, conflict: !!out.error };
+    out.view = {
+      state,
+      now: out.now,
+      rules,
+      room: r.id,
+      conflict: !!out.error,
+    };
+    if (
+      state.finished &&
+      !(out.phase === "closed" && out.published && r.published)
+    ) {
+      out.view.automatic = state.integrity?.automatic;
+      delete state.integrity;
+    }
     if (out.phase === "running" && !state.finished) {
       const item = state.items[state.current]!;
       const [prompt] = await questions(
@@ -386,6 +416,11 @@ app.post("/:id/state", async (c) => {
     }
   }
   return ok(c, out);
+});
+app.post("/:id/review", async (c) => {
+  const r = await load(c, "id", c.req.param("id")),
+    actor = await identity(c, r);
+  return review(c, actor.id, r.id, actor.host);
 });
 app.post("/:id/ticket", async (c) => {
   const r = await load(c, "id", c.req.param("id")),

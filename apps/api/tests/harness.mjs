@@ -32,6 +32,7 @@ export async function setup(mode = "local", httpsFixture = false) {
     "0004_library.sql",
     "0005_exams.sql",
     "0006_live.sql",
+    "0007_integrity.sql",
   ]) {
     const migration = readFileSync("database/migrations/" + file, "utf8");
     const statements = migration

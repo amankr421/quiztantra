@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { IntegritySettings } from "./IntegritySettings";
 import { useRetry, RateLimited } from "@/lib/session";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -392,6 +393,10 @@ function Compose({
               {label}
             </label>
           ))}
+          <IntegritySettings
+            p={doc.integrity}
+            set={(integrity) => update({ integrity })}
+          />
           <p>
             Instant feedback locks each checked answer. Submission shows results
             immediately after the test. Manual holds results until you release

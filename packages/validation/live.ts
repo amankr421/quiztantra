@@ -27,6 +27,7 @@ export type Action = {
   text?: string;
 };
 export type Request = {
+  signal?: import("./integrity").Signal;
   device: string;
   change?: Command;
   commandId?: string;
@@ -34,6 +35,7 @@ export type Request = {
   takeover?: boolean;
 };
 export type Member = {
+  integrity?: import("./integrity").Trail;
   id: string;
   name: string;
   guest: boolean;
@@ -46,6 +48,7 @@ export type Member = {
   summary?: Summary;
 };
 export type Snapshot = Settings & {
+  integrity?: import("./integrity").Policy;
   id: string;
   title: string;
   instructions: string;

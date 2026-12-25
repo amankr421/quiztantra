@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 6 · Disclosed integrity
+
+The versioned quiz policy travels with the pinned release. Older snapshots omit the optional field and remain unrestricted. Keep ordered observations with each attempt inside its existing single writer. Use a separate event sequence so receipt of a warning cannot invalidate an answer save. Reuse the existing alarm, projection and grade calculation. Only counted observations can start the strict grace period. D1 migration 0007 stores categorized review requests separately to preserve sealed answers. See [incident drill and proposed retention](INTEGRITY.md). Production retention and monitoring require approval.
+
 ## Phase 5 follow-up · Authentication budgets
 
 Retire shared signup and account POST buckets. Retain independent operation bursts and email, account or token protections. Reserve short and sustained failure budgets before password comparison and refund successful checks. This adds D1 writes and bounds concurrent guesses. The [incident report](AUTH_LIMITS.md) records the policy, evidence and remaining shared-network limits.

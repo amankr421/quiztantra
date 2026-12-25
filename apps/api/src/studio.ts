@@ -487,6 +487,7 @@ app.post("/open", async (c) => {
     pass: d.pass,
     forward: d.forward,
     feedback: d.feedback,
+    integrity: d.integrity,
     closes,
     image,
     alt,

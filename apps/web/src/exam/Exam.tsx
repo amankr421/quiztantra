@@ -7,6 +7,7 @@ import { Preview } from "../studio/Question";
 import { Run } from "../studio/Controls";
 import type { View, RecordsPage } from "../../../../packages/validation/exam";
 import { Sitting, clock } from "./Sitting";
+import { Report } from "./Report";
 import "../studio/studio.css";
 import "./exam.css";
 
@@ -65,6 +66,12 @@ function Records({ work, uid }: { work?: string; uid: string }) {
               ) : (
                 <p>{r.finished ? "Awaiting release" : "In progress"}</p>
               )}
+              {r.integrity && (
+                <details>
+                  <summary>Integrity · {r.integrity.count} violations</summary>
+                  <Report log={r.integrity} id={r.id} owner={!!work} />
+                </details>
+              )}
               {!work ? (
                 <Link to={"/exam/" + r.id}>
                   {r.finished ? "View result" : "Resume test"}
@@ -113,6 +120,10 @@ export function Receipt({ view: v }: { view: View }) {
       </nav>
       <small>Submitted · {new Date(v.state.finished).toLocaleString()}</small>
       <h1>{v.rules.title}</h1>
+      {v.automatic && <p>Automatically submitted at the integrity limit.</p>}
+      {v.state.integrity && (
+        <Report log={v.state.integrity} id={v.state.id} room={v.room} />
+      )}
       {!s ? (
         <>
           <h2>Submission received</h2>

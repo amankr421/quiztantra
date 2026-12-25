@@ -4,6 +4,7 @@ import { site } from "./site.mjs";
 import { origin } from "./harness.mjs";
 import { examBrowser } from "./exam-browser.mjs";
 import { liveBrowser } from "./live-browser.mjs";
+import { integrityBrowser } from "./integrity-browser.mjs";
 const { close, mail } = await site();
 const browser = await chromium.launch({
   channel: process.env.CI ? undefined : "chrome",
@@ -34,7 +35,14 @@ async function session(name) {
   return p;
 }
 try {
-  if (process.argv.includes("--live"))
+  if (process.argv.includes("--integrity"))
+    await integrityBrowser(
+      await session("Author"),
+      await session("Participant"),
+      await session("Other"),
+      origin,
+    );
+  else if (process.argv.includes("--live"))
     await liveBrowser(
       await session("Author"),
       await session("Participant"),

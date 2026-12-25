@@ -1,4 +1,5 @@
 import { linkSecret, forgetSecret } from "@/lib/session";
+import { Disclosure, useConsent } from "@/components/Integrity";
 import { useEffect, useState } from "react";
 import { api, client } from "@/lib/session";
 import type { View } from "../../../../packages/validation/exam";
@@ -17,6 +18,7 @@ type PublicQuiz = Partial<
     | "instructions"
     | "duration"
     | "attempts"
+    | "integrity"
     | "timer"
     | "penalty"
     | "pass"
@@ -32,6 +34,7 @@ type PublicQuiz = Partial<
   questions: Parameters<typeof Preview>[0]["q"][];
 };
 export function Shared() {
+  const consent = useConsent();
   const { id } = useParams(),
     user = useSession();
   const navigate = useNavigate();
@@ -122,6 +125,13 @@ export function Shared() {
                     ? "Check an answer to lock it and see feedback."
                     : "Results appear after submission."}
               </p>
+              {d.integrity?.enabled && (
+                <Disclosure
+                  p={d.integrity}
+                  checked={consent.checked}
+                  onChange={consent.set}
+                />
+              )}
               <div className="tools">
                 {!user.data ? (
                   <Link to="/login">Sign in and reopen this link to start</Link>
@@ -134,8 +144,11 @@ export function Shared() {
                 ) : (
                   <Run
                     primary
+                    disabled={d.integrity?.enabled && !consent.checked}
                     run={async () => {
+                      await consent.accept(d.integrity);
                       const v = await api<View>("exams/start", {
+                        accepted: d.integrity?.enabled ? id : undefined,
                         release: id,
                         token,
                         ordinal: (d.latest?.ordinal ?? 0) + 1,

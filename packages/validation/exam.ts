@@ -1,4 +1,5 @@
 import type { Question, Quiz } from "./studio";
+import type { Trail } from "./integrity";
 export type Prompt = Pick<
   Question,
   | "type"
@@ -21,6 +22,7 @@ export type Item = {
   locked: boolean;
 };
 export type Progress = {
+  integrity?: Trail;
   id: string;
   rev: number;
   current: number;
@@ -56,9 +58,11 @@ export type Solution = {
 };
 export type Rules = Pick<
   Quiz,
-  "title" | "forward" | "timer" | "feedback" | "pass" | "penalty"
+  "title" | "forward" | "timer" | "feedback" | "pass" | "penalty" | "integrity"
 >;
 export type View = {
+  room?: string;
+  automatic?: boolean;
   state: Progress;
   now: number;
   rules: Rules;
@@ -69,6 +73,7 @@ export type View = {
   conflict?: boolean;
 };
 export type Entry = {
+  integrity?: Trail;
   id: string;
   title: string;
   ordinal: number;

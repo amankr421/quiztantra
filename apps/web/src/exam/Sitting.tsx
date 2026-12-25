@@ -5,6 +5,7 @@ import { Preview } from "../studio/Question";
 import type { View } from "../../../../packages/validation/exam";
 import { useAttempt, type Channel } from "./useAttempt";
 import { Receipt } from "./Exam";
+import { Monitor } from "./Monitor";
 export function clock(seconds: number) {
   const n = Math.max(0, Math.ceil(seconds));
   return [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60]
@@ -22,6 +23,7 @@ export function Sitting({
 }) {
   const {
     view,
+    onDue,
     draft,
     update,
     act,
@@ -83,6 +85,7 @@ export function Sitting({
           {status}
         </span>
       </div>
+      {s.integrity && <Monitor view={view} now={now} onDue={onDue} />}
       <div className="exam-layout">
         <section aria-label="Current question">
           <div className="exam-meta">

@@ -1,5 +1,9 @@
 # Verification strategy
 
+## Phase 6 verification
+
+Follow the [incident drill](INTEGRITY.md). Exercise the warning-only and automatic paths alongside practice regressions. Run `npm run test:integrity` sequentially with other browser suites sharing port 8793. The live integration suite also checks simultaneous duplicate delivery, forged counts, an unacknowledged guest, held release and the server alarm without an active page.
+
 ## Phase 5 verification
 
 Follow the [room drill](LIVE_ROOMS.md) and [load procedure](LIVE_CAPACITY.md). Run `npm run integration` for concurrency, ticket and failure paths and `npm run test:live` for the Chrome workflow after building. Use disposable local storage for repeated registrations. Keep invitations masked and test traces outside Git.

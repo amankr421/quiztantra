@@ -2,7 +2,7 @@
 
 ## Current gate
 
-Phases 1–4 approved. Phase 5 adds [live rooms](LIVE_ROOMS.md) to [Studio releases](STUDIO.md). Review [test evidence](PROGRESS.md) and wait for explicit approval before Phase 6. Hosted validation and data-retention gates remain open.
+Phases 1–5 approved. Phase 6 adds [examination integrity](INTEGRITY.md) to solo attempts and live rooms. Review [test evidence](PROGRESS.md) and the incident drill. Wait for explicit approval before Phase 7. Hosted validation, monitoring and data-retention gates remain open.
 
 Paper Lab is approved. Each increment prioritizes reliable working journeys, accurate content and secure data handling. Keep components separate from assessment, identity and ML rules. Test mobile, accessibility and performance continuously. Schedule dedicated cross-product UI/UX refinement in Phase 14 after major functionality, before final regression and release checks. Sprint styling is reserved for optional game modes.
 

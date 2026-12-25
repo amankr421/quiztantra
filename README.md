@@ -1,5 +1,7 @@
 # QuizTantra
 
+[Examination integrity](docs/INTEGRITY.md) is optional for solo and live exams. Existing quizzes stay unrestricted. Review the local setup, monitoring limitations and release gates before testing.
+
 **Learn. Compete. Achieve.**
 
 Intelligent Assessment, Adaptive Learning & Real-Time Examination Platform

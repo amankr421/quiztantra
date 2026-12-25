@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Disclosure, useConsent } from "./Integrity";
+import type { Policy } from "../../../../packages/validation/integrity";
 import { Link, useNavigate } from "react-router";
 import { api, linkSecret, useSession, useRetry } from "@/lib/session";
 import { device } from "../live/device";
@@ -7,6 +9,11 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input, Notice } from "./ui/common";
 export function JoinForm() {
+  const [challenge, setChallenge] = useState<{
+    rules: Policy;
+    challenge: string;
+  }>();
+  const consent = useConsent();
   const [notice, setNotice] = useState<unknown>();
   const session = useSession(),
     nav = useNavigate(),
@@ -34,12 +41,22 @@ export function JoinForm() {
           return;
         }
         try {
-          const r = await api<{ id: string }>("rooms/join", {
+          await consent.accept(challenge?.rules);
+          const r = await api<
+            { id: string } | { rules: Policy; challenge: string }
+          >("rooms/join", {
+            accepted: challenge?.challenge,
             code: code.trim(),
             name: session.data ? "" : name,
             password,
             device,
           });
+          if ("rules" in r) {
+            setChallenge(r);
+            consent.set(false);
+            setNotice(undefined);
+            return;
+          }
           nav("/room/" + r.id);
         } catch (e) {
           setNotice(e);
@@ -57,6 +74,8 @@ export function JoinForm() {
           aria-describedby="code-help code-error"
           {...register("code", {
             onChange: () => {
+              setChallenge(undefined);
+              consent.set(false);
               if (!retry.seconds) setNotice(false);
             },
             validate: async (value) => {
@@ -72,7 +91,12 @@ export function JoinForm() {
         />
         <Button
           type="submit"
-          disabled={session.isPending || isSubmitting || !!retry.seconds}
+          disabled={
+            session.isPending ||
+            isSubmitting ||
+            !!retry.seconds ||
+            (!!challenge && !consent.checked)
+          }
         >
           Join Test <ArrowRight />
         </Button>
@@ -102,6 +126,13 @@ export function JoinForm() {
           <Input type="password" autoComplete="off" {...register("password")} />
         </label>
       </details>
+      {challenge && (
+        <Disclosure
+          p={challenge.rules}
+          checked={consent.checked}
+          onChange={consent.set}
+        />
+      )}
       <Notice id="code-error" urgent>
         {errors.code?.message}
       </Notice>

@@ -10,6 +10,8 @@ import { Run } from "../studio/Controls";
 import { Receipt } from "../exam/Exam";
 import { Preview } from "../studio/Question";
 import { Sitting, clock } from "../exam/Sitting";
+import { Report, columns } from "../exam/Report";
+import { labels, totals } from "../../../../packages/validation/integrity";
 import { device } from "./device";
 import { useRoom } from "./useRoom";
 import type {
@@ -185,6 +187,8 @@ function download(r: Snapshot) {
     "Seconds",
     "Passed",
     "Removal reason",
+    "Monitoring",
+    ...columns,
   ];
   const rows = r.members!.map((m) => {
     const s = m.summary;
@@ -202,6 +206,8 @@ function download(r: Snapshot) {
       s?.elapsed ?? "",
       s ? String(s.passed) : "",
       m.removed,
+      m.integrity ? "On" : "Off",
+      ...totals(m.integrity),
     ];
   });
   const csv = [fields, ...rows]
@@ -459,6 +465,15 @@ function Host({
                         <p>Time taken · {clock(m.summary.elapsed)}</p>
                       </>
                     )}
+                    {m.integrity && (
+                      <Report
+                        log={m.integrity}
+                        id={m.id}
+                        room={r.id}
+                        owner
+                        active={!m.summary}
+                      />
+                    )}
                     <Dialog.Close className="btn outline-btn">
                       Close details
                     </Dialog.Close>
@@ -483,6 +498,23 @@ function Host({
                     " answered · " +
                     m.marked +
                     " marked"}
+            {r.integrity?.enabled ? (
+              <p>
+                Monitoring {m.submitted ? "ended" : lobby ? "ready" : "on"} ·{" "}
+                {m.integrity?.count ?? 0} violations ·{" "}
+                {m.integrity?.count ? "Warned" : "No warnings"}
+                {m.integrity?.events.length
+                  ? " · " + labels[m.integrity.events.at(-1)!.kind]
+                  : ""}
+                {m.integrity?.automatic
+                  ? " · Auto-submitted"
+                  : m.integrity?.due && !m.submitted
+                    ? " · Submission pending"
+                    : ""}
+              </p>
+            ) : (
+              <small>Monitoring off</small>
+            )}
             {m.summary ? (
               <p>
                 <b>
@@ -641,6 +673,9 @@ function Room({ id }: { id: string }) {
         ) : r.view?.state.finished && !r.view.summary ? (
           <>
             <h2>Submission received</h2>
+            {r.view.automatic && (
+              <p>Automatically submitted at the integrity limit.</p>
+            )}
             <p>
               {r.phase === "closed"
                 ? "Waiting for the host to release results."

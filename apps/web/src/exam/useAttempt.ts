@@ -32,15 +32,17 @@ export function useAttempt(initial: View, uid: string, channel?: Channel) {
   const [tick, tock] = useState(Date.now),
     offset = useRef(initial.now - Date.now());
   const [retry, wait] = useState(0);
+  const [seal, onDue] = useState(initial.state.integrity?.due ?? 0);
   const [stopped, stop] = useState(false);
   const current = useRef(draft),
     running = useRef(false),
     queue = useRef<Action | undefined>(undefined);
   const s = view.state,
     i = s.items[s.current]!;
-  const due = view.rules.timer
-    ? Math.min(s.deadline, s.since + i.left)
-    : s.deadline;
+  const due = Math.min(
+    seal || Infinity,
+    view.rules.timer ? Math.min(s.deadline, s.since + i.left) : s.deadline,
+  );
   const now = tick + offset.current;
   const dirty =
     draft.marked !== i.marked ||
@@ -182,6 +184,7 @@ export function useAttempt(initial: View, uid: string, channel?: Channel) {
   }, [dirty, s]);
   return {
     view,
+    onDue,
     draft,
     update,
     act,

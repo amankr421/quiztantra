@@ -5,6 +5,7 @@ import type {
   Action,
 } from "../../../packages/validation/live";
 import { begin, advance, type Seed } from "./solo";
+import { enforce } from "./integrity";
 export type Config = Settings & {
   id: string;
   code: string;
@@ -32,6 +33,7 @@ export type Room = Config & {
   order: number[];
 };
 export type Seat = {
+  accepted?: number;
   id: string;
   device: string;
   name: string;
@@ -80,6 +82,7 @@ export function enter(r: Room, m: Seat, at: number) {
     if (r.itemDue) s.items[s.current]!.left = r.itemDue - at;
   }
   m.state = s;
+  if (s.integrity) s.integrity.accepted = m.accepted ?? at;
 }
 function finish(m: Seat, at: number) {
   if (m.state && !m.state.finished) {
@@ -122,14 +125,20 @@ export function expire(r: Room, seats: Seat[], now: number) {
   if (r.pace === "participant") {
     for (const m of seats)
       if (m.state && !m.state.finished) advance(m.state, r.seed, now);
-  } else
+  } else {
+    for (const { state: s } of seats)
+      if (s) enforce(s, Math.min(now, r.itemDue || now));
     while (
       r.phase === "running" &&
       r.itemDue &&
       r.itemDue < r.deadline &&
       now >= r.itemDue
-    )
+    ) {
       step(r, seats, r.itemDue);
+      for (const { state: s } of seats)
+        if (s) enforce(s, Math.min(now, r.itemDue || now));
+    }
+  }
   if (r.phase === "running" && now >= r.deadline) end(r, seats, r.deadline);
 }
 export function wake(r: Room, seats: Seat[]) {
@@ -137,6 +146,9 @@ export function wake(r: Room, seats: Seat[]) {
   if (r.phase === "lobby") due = Math.min(due, r.lobbyEnd);
   if (r.phase === "paused") due = Math.min(due, r.cutoff, r.paused + 300000);
   if (r.phase === "running") {
+    for (const { state: s } of seats)
+      if (s && !s.finished && s.integrity?.due)
+        due = Math.min(due, s.integrity.due);
     due = Math.min(due, r.deadline, r.itemDue || Infinity);
     if (r.seed.timer && r.pace === "participant")
       for (const { state: s } of seats)
@@ -183,6 +195,7 @@ export function control(r: Room, seats: Seat[], a: Action, at: number) {
       for (const m of seats)
         if (m.state && !m.state.finished) {
           m.state.since += delta;
+          if (m.state.integrity?.due) m.state.integrity.due += delta;
           m.state.deadline = r.deadline;
           m.pauseTime += delta;
         }
