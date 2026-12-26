@@ -1,5 +1,7 @@
 # AI Studio · local pilot
 
+[Practice Studio](PRACTICE.md) accepts complete or partial drafts with up to 100 questions, independently of the hosted quiz limit of 50. Generation checkpoints each item in groups of five. Continue retries the missing portion. Account generation limits are 240 requests per minute and 200 per day by default, independent from editing and practice saves. The daily and global limits still apply to failed outputs.
+
 ## Run locally
 
 Use the root workspace, Node 24 and the [development runbook](LOCAL_DEVELOPMENT.md). Install locked dependencies with npm ci. Run `npm run ai:setup` once with network access to obtain the [Qwen3 4B Q4_K_M GGUF](https://huggingface.co/unsloth/Qwen3-4B-GGUF). The script checks SHA-256 before installing the 2.5 GB file in ignored .cache/local-ai. Repeating the command verifies the existing file. Leave several GB of RAM available. Use `npm run dev` and open [AI Studio](http://localhost:8787/ai-studio). The model loads on the first request. Other features work without it.

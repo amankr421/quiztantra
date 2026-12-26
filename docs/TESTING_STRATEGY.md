@@ -1,5 +1,7 @@
 # Verification strategy
 
+Run `npm run test:practice` after building. [Practice test notes](PRACTICE.md) cover isolated synthetic generation, real-clock expiry, private score export and sharing.
+
 After building, run `npm run integration` and `npm run test:ai` for the [AI Studio lifecycle](AI_STUDIO.md). Use isolated bindings, mock responses and synthetic documents. A separate local model check is required to assess real output quality.
 
 ## Phase 6 verification

@@ -161,6 +161,11 @@ function Header({ app }: { app: boolean }) {
             </Dropdown.Root>
           </nav>
         )}
+        {app && (
+          <Link className="wide" to="/practice">
+            Practice
+          </Link>
+        )}
         <div className="flex gap-1 items-center">
           <Switch />
           <Button variant="ghost" size="compact" className="wide" asChild>
@@ -263,9 +268,9 @@ export function Shell({ app = false }: { app?: boolean }) {
       >
         Skip to content
       </button>
-      {!pathname.startsWith("/exam/") && !pathname.startsWith("/room/") && (
-        <Header app={app} />
-      )}
+      {!pathname.startsWith("/exam/") &&
+        !pathname.startsWith("/practice/session/") &&
+        !pathname.startsWith("/room/") && <Header app={app} />}
       <main tabIndex={-1} id="content">
         <Suspense fallback={<Loading />}>
           <Outlet />

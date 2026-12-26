@@ -224,6 +224,7 @@ export default function AccountPage() {
     <div className="wrap page workspace">
       <nav>
         <Link to="/dashboard">Dashboard</Link>
+        <Link to="/practice">Practice Studio</Link>
         <Link to="/create">Quiz Studio</Link>
         <Link to="/ai-studio">AI Studio</Link>
         <Link to="/bank">Question bank</Link>

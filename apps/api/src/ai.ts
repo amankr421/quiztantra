@@ -26,7 +26,7 @@ import {
 import { model, prepare, provider, InvalidOutput } from "./generation";
 const app = new Hono<App>();
 const base = { id: z.uuid(), version: z.int().positive() };
-const index = z.int().min(0).max(49);
+const index = z.int().min(0).max(99);
 const conflict = () =>
   refuse(409, "The draft changed or is generating. Reopen it from history.");
 type Stored = Omit<Draft, "settings" | "items"> & {
@@ -69,7 +69,7 @@ app.use("*", async (c, next) => {
       c,
       c.req.path.endsWith("/generate") ? "ai-generation" : "ai-edit",
       uid,
-      90,
+      c.req.path.endsWith("/generate") ? 240 : 90,
       60,
     );
   await next();
@@ -152,7 +152,7 @@ app.post("/generate", async (c) => {
     return refuse(400, "Choose one question.");
   if (
     p.replace === undefined &&
-    (d.items.length >= 50 || (!p.add && d.items.length >= d.goal))
+    (d.items.length >= 100 || (!p.add && d.items.length >= d.goal))
   )
     return refuse(400, "Question target reached.");
   const engine = provider(c),
@@ -212,7 +212,15 @@ app.post("/generate", async (c) => {
   }
   let error = "",
     outcome = "accepted";
+  let fingerprint = "";
   try {
+    const previous = await sql(
+      c,
+      "SELECT json_extract(j.value,'$.doc.title') title FROM ai_drafts a,json_each(a.items) j WHERE a.owner=? AND a.id<>? AND json_extract(a.settings,'$.subject')=? ORDER BY a.updated DESC LIMIT 5",
+      uid,
+      d.id,
+      s.subject,
+    ).all<{ title: string }>();
     const prepared = prepare(
       s,
       slot,
@@ -220,16 +228,44 @@ app.post("/generate", async (c) => {
       p.instructions,
       prior,
       d.version,
+      previous.results.map((r) => r.title),
     );
     const doc = prepared.parse(await engine.generate(prepared.request));
-    if ((await duplicates(c, [await fp(doc)]))[0]) throw new InvalidOutput();
+    const hash = await fp(doc);
+    if (
+      (await duplicates(c, [hash]))[0] ||
+      (await sql(
+        c,
+        "SELECT 1 FROM ai_seen WHERE owner=? AND fingerprint=?",
+        uid,
+        hash,
+      ).first()) ||
+      (await sql(
+        c,
+        "SELECT 1 FROM ai_drafts a,json_each(a.items) j WHERE a.owner=? AND a.id<>? AND lower(trim(json_extract(j.value,'$.doc.title')))=lower(?) LIMIT 1",
+        uid,
+        d.id,
+        doc.title,
+      ).first()) ||
+      (await sql(
+        c,
+        "SELECT 1 FROM practice p,json_each(p.questions) j WHERE p.owner=? AND lower(trim(json_extract(j.value,'$.title')))=lower(?) LIMIT 1",
+        uid,
+        doc.title,
+      ).first())
+    )
+      throw new InvalidOutput(
+        "This prompt already exists in your history or bank. Try another subtopic.",
+      );
+    fingerprint = hash;
     d.items[slot] = { doc };
     d.goal = Math.max(d.goal, d.items.length);
   } catch (e) {
     outcome = e instanceof InvalidOutput ? "invalid" : "failed";
     error =
-      outcome === "invalid"
-        ? "The model returned a duplicate or invalid item. Review the saved draft and retry."
+      e instanceof InvalidOutput
+        ? (e.message || "The model returned invalid output.") +
+          " Saved questions are intact. Continue to retry."
         : "Local model unavailable, busy or timed out. Check the model installation and retry.";
   }
   const status = error
@@ -249,6 +285,16 @@ app.post("/generate", async (c) => {
       d.id,
       uid,
       token,
+    ),
+    sql(
+      c,
+      "INSERT OR IGNORE INTO ai_seen(owner,fingerprint,draft) SELECT ?,?,? WHERE ?<>'' AND EXISTS (SELECT 1 FROM ai_drafts WHERE id=? AND version=? AND lease=0)",
+      uid,
+      fingerprint,
+      d.id,
+      fingerprint,
+      d.id,
+      d.version + 1,
     ),
     sql(c, "UPDATE ai_usage SET outcome=? WHERE id=?", outcome, token),
   ]);
@@ -278,7 +324,7 @@ app.post("/edit", async (c) => {
     d.items.splice(p.index, 1);
     d.goal = Math.max(1, d.goal - 1);
   }
-  if (JSON.stringify(d.items).length > 260000)
+  if (new TextEncoder().encode(JSON.stringify(d.items)).length > 1400000)
     return refuse(400, "Shorten this draft before saving.");
   const change = await sql(
     c,
@@ -297,7 +343,7 @@ app.post("/save", async (c) => {
     c,
     z.strictObject({
       ...base,
-      selected: z.array(index).min(1).max(50),
+      selected: z.array(index).min(1).max(100),
       quiz: z.boolean(),
       reviewed: z.literal(true),
     }),
@@ -309,6 +355,11 @@ app.post("/save", async (c) => {
     p.selected.some((i) => !d.items[i])
   )
     return refuse(400, "Check the selection.");
+  if (p.quiz && p.selected.length > 50)
+    return refuse(
+      400,
+      "Hosted quizzes support 50 questions. Practice up to 100 or select a smaller quiz.",
+    );
   const chosen = p.selected.map((i) => d.items[i]!);
   const quiz = {
     ...blankQuiz(d.settings.category),

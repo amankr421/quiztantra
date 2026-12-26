@@ -51,6 +51,7 @@ export async function setup(
     "0006_live.sql",
     "0007_integrity.sql",
     "0008_ai.sql",
+    "0009_practice.sql",
   ]) {
     const migration = readFileSync("database/migrations/" + file, "utf8");
     const statements = migration

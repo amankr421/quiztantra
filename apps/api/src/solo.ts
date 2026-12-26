@@ -3,6 +3,7 @@ import type { Env } from "./core";
 import type { Quiz, Question } from "../../../packages/validation/studio";
 import type { Command, Progress } from "../../../packages/validation/exam";
 import { valid, grade } from "./grading";
+import { expire } from "./practice-data";
 import { observe, trail, enforce } from "./integrity";
 import type { Signal } from "../../../packages/validation/integrity";
 
@@ -119,7 +120,22 @@ export function apply(s: Progress, p: Seed, c: Command, now: number) {
 }
 type Stored = { seed: Seed; state: Progress; synced: boolean };
 export class Solo extends DurableObject<Env> {
+  async practiceTimer(id: string, deadline: number) {
+    if (
+      this.ctx.id.toString() !==
+      this.env.SOLO.idFromName("practice:" + id).toString()
+    )
+      throw Error("Invalid timer");
+    await this.ctx.storage.put("practice", id);
+    await this.ctx.storage.setAlarm(deadline);
+  }
   async alarm() {
+    const id = await this.ctx.storage.get<string>("practice");
+    if (id) {
+      const due = await expire(this.env.DB, id);
+      if (due) await this.ctx.storage.setAlarm(due);
+      return;
+    }
     await this.turn();
   }
   async turn(seed?: Seed, cmd?: Command, signal?: Signal) {

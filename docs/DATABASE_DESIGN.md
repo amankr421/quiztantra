@@ -1,5 +1,7 @@
 # D1 logical design
 
+Migration 0009 adds practice for owner snapshots, progress, timestamps, summaries and unique share digests, plus ai_seen for per-owner generated prompt fingerprints with cascading draft deletion. Existing hosted releases, attempts, live seats, drafts and accounts are untouched.
+
 Migration 0008 adds ai_drafts (owner, JSON settings and items, version, goal, status, lease, operation token and last quiz) and ai_usage (request UUID, UTC day, owner and outcome). A partial unique index serializes active reservations by account. Conditional D1 batches guard quota reservation and Studio transfers. Existing works and revision triggers store private content. [History policy](AI_STUDIO.md).
 
 ## Phase 6 observations

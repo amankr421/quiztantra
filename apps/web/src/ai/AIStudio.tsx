@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { api, isAdmin, useSession, useRetry } from "@/lib/session";
 import { Loading, Notice } from "@/components/ui/common";
@@ -49,7 +49,10 @@ const names: Record<string, string> = {
   mixed: "Mixed",
 };
 function Workspace({ uid }: { uid: string }) {
-  const [config, set] = useState(initial),
+  const navigate = useNavigate();
+  const preset = useLocation().state?.preset;
+  const [blind, hide] = useState(!!preset);
+  const [config, set] = useState<Settings>({ ...initial, ...preset }),
     [draft, show] = useState<Draft>(),
     [history, viewHistory] = useState(false),
     [page, go] = useState(0);
@@ -166,13 +169,17 @@ function Workspace({ uid }: { uid: string }) {
     show(d);
     check(false);
     let failures = 0;
+    let remainingInBatch = 5 - (d.items.length % 5);
     do {
       status(
         "Generating question " +
           ((index ?? d.items.length) + 1) +
           " · " +
           d.items.length +
-          " saved" +
+          " saved · Batch " +
+          (Math.floor((index ?? d.items.length) / 5) + 1) +
+          " of " +
+          Math.ceil(Math.max(d.goal, d.items.length + 1) / 5) +
           (failures ? " · Retrying invalid output once" : ""),
       );
       const result: { draft: Draft; error: string; outcome: string } =
@@ -194,6 +201,11 @@ function Workspace({ uid }: { uid: string }) {
       failures = 0;
       if (index !== undefined) select((old) => old.filter((i) => i !== index));
       if (mode !== "fill" || d.items.length >= d.goal) break;
+      if (!--remainingInBatch && !stop.current) {
+        status("Generating next batch · " + d.items.length + " saved");
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
+        remainingInBatch = 5;
+      }
     } while (!stop.current);
   }
   const choose = (i: number) => {
@@ -214,7 +226,7 @@ function Workspace({ uid }: { uid: string }) {
         {label}
         <select
           className="field"
-          value={config[field]}
+          value={config[field] ?? "Same as question"}
           onChange={(e) => {
             const value = e.target.value;
             if (field === "method") {
@@ -407,6 +419,29 @@ function Workspace({ uid }: { uid: string }) {
                 {option("Questions", "count", counts)}
                 {option("Difficulty", "difficulty", [...levels, "Mixed"])}
                 {option("Language", "language", languages)}
+                {option("Explanation language", "explanationLanguage", [
+                  "Same as question",
+                  ...languages,
+                ])}
+                <Field
+                  label="Topic"
+                  limit={100}
+                  value={config.topic ?? ""}
+                  set={(topic) => patch({ topic })}
+                />
+                <Field
+                  label="Unit"
+                  limit={100}
+                  value={config.unit ?? ""}
+                  set={(unit) => patch({ unit })}
+                />
+                <Field
+                  label="Subtopics"
+                  placeholder="Separate with commas to rotate between subtopics"
+                  limit={300}
+                  value={config.subtopics ?? ""}
+                  set={(subtopics) => patch({ subtopics })}
+                />
                 {option("Question format", "format", formats)}
                 {option("Question style", "style", styles)}
               </div>
@@ -505,7 +540,7 @@ function Workspace({ uid }: { uid: string }) {
                 {draft ? "Continue generation" : "Generate questions"}
               </Button>
             )}
-            {draft && draft.items.length < 50 && (
+            {draft && draft.items.length < 100 && (
               <Button
                 variant="outline"
                 disabled={!canGenerate}
@@ -544,80 +579,129 @@ function Workspace({ uid }: { uid: string }) {
       {retry.message && <Notice urgent>{retry.message}</Notice>}
       {!history && draft && draft.items.length > 0 && (
         <section>
-          <h2>Review questions</h2>
+          <div className="tools">
+            <h2>{blind ? "Ready for practice" : "Review questions"}</h2>
+            <button disabled={locked} onClick={() => hide(!blind)}>
+              {blind
+                ? "Show questions and answers"
+                : "Hide questions and answers"}
+            </button>
+          </div>
           <p>
             AI can make mistakes. Verify the facts, answer choices and
             explanations before saving.
           </p>
-          {draft.items.map(({ doc, bank }, i) => (
-            <article key={i} className="ai-item">
-              {editing === i ? (
-                <QuestionForm
-                  initial={doc}
-                  terms={terms.data!}
-                  cancel={() => {
-                    if (confirm("Discard this unsaved edit?")) edit(undefined);
-                  }}
-                  draft={async (doc) => {
-                    const d = await api<Draft>("ai/edit", {
-                      ...key(draft),
-                      index: i,
-                      doc,
-                    });
-                    show(d);
-                    edit(undefined);
-                    select((old) => old.filter((n) => n !== i));
-                    check(false);
-                  }}
-                />
-              ) : (
-                <>
-                  <label className="tick">
-                    <input
-                      type="checkbox"
-                      disabled={locked}
-                      checked={selected.includes(i)}
-                      onChange={() => choose(i)}
-                    />
-                    Select question {i + 1} ·{" "}
-                    {names[doc.difficulty] ?? doc.difficulty}
-                    {bank ? " · In bank" : ""}
-                  </label>
-                  <Preview q={doc} solution={doc} />
-                  <div className="tools">
-                    <button disabled={locked} onClick={() => edit(i)}>
-                      Edit
-                    </button>
-                    <button
-                      disabled={!canGenerate}
-                      onClick={() =>
-                        run("Replacing question", () => generate("replace", i))
-                      }
-                    >
-                      Regenerate
-                    </button>
-                    <button
-                      disabled={locked}
-                      onClick={() =>
-                        run("Removing question", async () => {
-                          if (confirm("Remove this draft question?")) {
-                            show(
-                              await api("ai/edit", { ...key(draft), index: i }),
-                            );
-                            select([]);
-                            check(false);
-                          }
-                        })
-                      }
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </>
-              )}
-            </article>
-          ))}
+          {!blind &&
+            draft.items.map(({ doc, bank }, i) => (
+              <article key={i} className="ai-item">
+                {editing === i ? (
+                  <QuestionForm
+                    initial={doc}
+                    terms={terms.data!}
+                    cancel={() => {
+                      if (confirm("Discard this unsaved edit?"))
+                        edit(undefined);
+                    }}
+                    draft={async (doc) => {
+                      const d = await api<Draft>("ai/edit", {
+                        ...key(draft),
+                        index: i,
+                        doc,
+                      });
+                      show(d);
+                      edit(undefined);
+                      select((old) => old.filter((n) => n !== i));
+                      check(false);
+                    }}
+                  />
+                ) : (
+                  <>
+                    <label className="tick">
+                      <input
+                        type="checkbox"
+                        disabled={locked}
+                        checked={selected.includes(i)}
+                        onChange={() => choose(i)}
+                      />
+                      Select question {i + 1} ·{" "}
+                      {names[doc.difficulty] ?? doc.difficulty}
+                      {bank ? " · In bank" : ""}
+                    </label>
+                    <Preview q={doc} solution={doc} />
+                    <div className="tools">
+                      <button disabled={locked} onClick={() => edit(i)}>
+                        Edit
+                      </button>
+                      <button
+                        disabled={!canGenerate}
+                        onClick={() =>
+                          run("Replacing question", () =>
+                            generate("replace", i),
+                          )
+                        }
+                      >
+                        Regenerate
+                      </button>
+                      <button
+                        disabled={locked}
+                        onClick={() =>
+                          run("Removing question", async () => {
+                            if (confirm("Remove this draft question?")) {
+                              show(
+                                await api("ai/edit", {
+                                  ...key(draft),
+                                  index: i,
+                                }),
+                              );
+                              select([]);
+                              check(false);
+                            }
+                          })
+                        }
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </>
+                )}
+              </article>
+            ))}
           <div className="ai-save">
+            <div className="tools">
+              <Button
+                disabled={locked}
+                onClick={() =>
+                  navigate("/practice/new", {
+                    state: {
+                      config: {
+                        title: config.title,
+                        subject: config.subject,
+                        topic: config.topic ?? "",
+                        unit: config.unit ?? "",
+                        subtopics: config.subtopics ?? "",
+                      },
+                      source: {
+                        kind: "AI",
+                        ...key(draft),
+                        selected: selected.length
+                          ? selected
+                          : draft.items.map((_, i) => i),
+                      },
+                    },
+                  })
+                }
+              >
+                Start Practice
+              </Button>
+              <span>
+                {selected.length || draft.items.length} questions · Private
+                session
+              </span>
+            </div>
+            <small>
+              Practice uses selected items or the entire draft. No publication
+              required. Hosted quizzes support up to 50 questions.
+            </small>
             <label className="tick">
               <input
                 type="checkbox"
@@ -635,7 +719,10 @@ function Workspace({ uid }: { uid: string }) {
               >
                 Save to Question Bank
               </Button>
-              <Button disabled={!reviewed || locked} onClick={() => save(true)}>
+              <Button
+                disabled={!reviewed || locked || selected.length > 50}
+                onClick={() => save(true)}
+              >
                 Create private quiz
               </Button>
             </div>

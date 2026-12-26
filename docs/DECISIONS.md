@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 7.1 · Private self-practice
+
+Use [practice sessions](PRACTICE.md) with private snapshots independent of hosted quiz releases. Only active owned works and the author's AI drafts are eligible. The Worker reuses solo initialization and commands, option mapping, validation and decimal grading. A D1 revision guard serializes saves against the timer and competing tabs. A separate name on the existing Solo binding schedules each timed session without adding hosted attempts. Released learning responses remain locked even when revisited. Aggregate-only sharing uses a revocable digest. No hosted model, monitoring or new paid service.
+
 ## Phase 7 · Local inference and human review
 
 The existing app had no active model binding. [Workers AI JSON mode](https://developers.cloudflare.com/workers-ai/features/json-mode/) and [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output) are hosted options requiring separate approval of data handling and costs. The [pilot](AI_STUDIO.md) uses a local Qwen3 4B GGUF via node-llama-cpp. The Worker owns the provider interface, validation, quotas and writes. Only the loopback development process imports native code. A service binding supplies synthetic test responses. The existing Studio owns publication and all downstream exam behavior. Reassess runtime isolation, throughput, retention, factual quality and costs before any hosted activation.

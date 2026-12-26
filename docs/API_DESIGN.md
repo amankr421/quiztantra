@@ -1,5 +1,9 @@
 # Proposed HTTP and socket contracts
 
+## Phase 7.1 · Practice
+
+Under /api/v1/practice, GET /?page=0 lists owner history, GET /:id returns a private session and POST /start accepts a client UUID, settings and an owned material selection or validated manual items. POST /save accepts id and a revisioned change including current answers, review and bookmark flags and at most one action. Re-read on 409. Only the current prompt, checked feedback or finished review is projected. POST /share accepts id and enable. POST /public resolves a capability from the JSON body into aggregate numbers only. See [practice rules](PRACTICE.md).
+
 ## Phase 7 · Local authenticated AI routes
 
 Under /api/v1/ai, GET /?page=0 returns owner history and usage, GET /:id returns an owner draft. POST /new accepts a client UUID and settings. POST /generate, /edit, /save and /delete require id and current version. Generation accepts consent, source, instructions and optional add or replace. Responses include the persisted draft and accepted, invalid or failed outcome. Edit uses an index and optional question document, with omission meaning removal. Save requires selected indices, reviewed and a quiz flag. Reopen on 409 and respect Retry-After on 429. See [the local contract](AI_STUDIO.md).

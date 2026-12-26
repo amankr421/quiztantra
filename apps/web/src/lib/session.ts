@@ -149,6 +149,7 @@ export function applyTheme(theme: Account["theme"]) {
 let initialSecret = "";
 if (
   (location.pathname.startsWith("/share/") ||
+    location.pathname === "/practice/shared" ||
     location.pathname === "/join" ||
     ["/verify-email", "/reset-password"].includes(
       location.pathname.replace(/\/+$/, ""),

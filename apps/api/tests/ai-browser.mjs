@@ -14,15 +14,19 @@ const { close, mail } = await site(async ({ input, schema, system }) => {
   const hindi = system.includes("Hindi in Devanagari"),
     roman = system.includes("Roman Hindi");
   return JSON.stringify({
-    title: hindi
-      ? `${n} में एक जोड़ने पर क्या मिलता है?`
-      : roman
-        ? `${n} aur ek ka yog kya hai?`
-        : tf
-          ? `${n} plus one equals ${n + 1}.`
-          : two
-            ? `Which two values are greater than ${n}?`
-            : `What is ${n} plus one?`,
+    title:
+      system.includes("specific situation") ||
+      system.includes("concrete situation")
+        ? `You are counting a shelf of books containing ${n} volumes. Adding one gives ${n + 1}.`
+        : hindi
+          ? `${n} में एक जोड़ने पर क्या मिलता है?`
+          : roman
+            ? `${n} aur ek ka yog kya hai?`
+            : tf
+              ? `${n} plus one equals ${n + 1}.`
+              : two
+                ? `Which two values are greater than ${n}?`
+                : `What is ${n} plus one?`,
     options: tf ? ["True", "False"] : [n + 1, n + 2, n, n - 1].map(String),
     correct: two ? [0, 1] : [0],
     explanation: hindi
@@ -71,7 +75,12 @@ try {
     await p.getByLabel("Quiz title").fill("Synthetic arithmetic " + method);
     await p.getByLabel("Subject or topic").fill("Arithmetic");
     await p.getByLabel("Generate from").selectOption(method);
-    await p.getByLabel("Language").selectOption(language);
+    await p
+      .getByLabel("Language", { exact: false })
+      .first()
+      .selectOption(language);
+    if (method !== "Topic")
+      await p.getByLabel("Question style").selectOption("Conceptual");
     await p.getByLabel(/Use the local model/).check();
   };
   const generate = async () => {
@@ -121,6 +130,18 @@ try {
   await button("Create private quiz").click();
   await p.getByText("Open saved quiz").click();
   await p.waitForURL("**/create/*");
+  for (const source of ["Bank", "Quiz"]) {
+    await p.goto(origin + "/practice/new");
+    await p.getByLabel("Question source").selectOption(source);
+    if (source === "Bank") await button("Select page").click();
+    else await p.getByRole("radio").first().check();
+    await button("Start Practice").click();
+    await p.getByText(edited).waitFor();
+    await expect(p.getByText(/Two and one make three/)).toHaveCount(0);
+  }
+  console.log(
+    "Private practice from AI-created bank and unpublished Studio quiz passed",
+  );
   await p.goto(origin + "/ai-studio");
   await button("History").click();
   await button("Delete").click();

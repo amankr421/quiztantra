@@ -1,5 +1,6 @@
 // Synthetic service binding and isolated D1 only.
 import { setup, origin } from "./harness.mjs";
+import { practice } from "./practice.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 const good = {
@@ -168,6 +169,7 @@ try {
   const w = await api("studio/works/" + d.quiz);
   assert.equal(w.doc.access, "private");
   assert.equal(w.release, null);
+  await practice(api, student.api, w.id, d, sql);
   const target = await api("studio/save", {
     target: { id: w.id, version: w.version },
     doc: { ...w.doc, penalty: 0.25, participants: student.id },
@@ -215,6 +217,101 @@ try {
   await api("ai/" + id, undefined, 404);
   assert.equal((await api("ai")).used, 15);
   assert.equal((await api("studio/works/" + w.id)).version, 2);
+  // Separate synthetic owner and quota for style and language checks.
+  const writer = (await account()).api;
+  let rotation = await writer("ai/new", {
+    id: randomUUID(),
+    settings: { ...settings, subtopics: "Addition, Multiplication" },
+  });
+  for (const [name, title] of [
+    ["Addition", "How much is 3 + 1?"],
+    ["Multiplication", "How much is 2 × 2?"],
+    ["Addition", "How much is 2 + 2?"],
+  ]) {
+    answer = { ...good, title };
+    const step = await writer("ai/generate", {
+      ...gen(),
+      id: rotation.id,
+      version: rotation.version,
+    });
+    assert.equal(step.outcome, "accepted");
+    rotation = step.draft;
+    assert.equal(rotation.items.at(-1).doc.tags, name);
+  }
+  async function sample(style, response, expected, extra = {}) {
+    const next = await writer("ai/new", {
+      id: randomUUID(),
+      settings: { ...settings, style, ...extra },
+    });
+    answer = response;
+    const r = await writer("ai/generate", {
+      ...gen(),
+      id: next.id,
+      version: next.version,
+    });
+    assert.equal(r.outcome, expected);
+  }
+  await sample("Code Output", good, "invalid");
+  await sample(
+    "Conceptual",
+    {
+      title: "What happens when a domain name is resolved to an IP address?",
+      options: [
+        "The server retrieves a cached IP address",
+        "The server contacts another DNS server to resolve the domain name",
+        "No DNS request is needed",
+        "The browser restarts",
+      ],
+      correct: [0],
+      explanation:
+        "The server checks its cache. If it is not found, it contacts another DNS server to resolve the domain name.",
+    },
+    "invalid",
+  );
+  await sample(
+    "Code Output",
+    { ...good, title: "What will print(2 + 2) output?" },
+    "accepted",
+  );
+  await sample("Scenario-based", good, "invalid");
+  await sample(
+    "Scenario-based",
+    {
+      ...good,
+      title:
+        "You buy two pairs of shoes from a shop. How many shoes do you have?",
+    },
+    "accepted",
+  );
+  await sample(
+    "Numerical",
+    {
+      ...good,
+      title: "Which is the product?",
+      options: ["4", "4.0", "2", "3"],
+    },
+    "invalid",
+  );
+  await sample(
+    "Conceptual",
+    { ...good, title: "Which numbers are even?", correct: [0, 1] },
+    "invalid",
+  );
+  await sample(
+    "Numerical",
+    { ...good, explanation: "दो और दो मिलाकर चार होते हैं।" },
+    "accepted",
+    { explanationLanguage: "Hindi" },
+  );
+  await sample(
+    "Numerical",
+    { ...good, title: "What does two and two make?" },
+    "invalid",
+    { explanationLanguage: "Hindi" },
+  );
+  console.log(
+    "Separate explanation language, style, numeric equivalence and ambiguous answer rejection passed",
+  );
   console.log(
     "AI isolation, malformed output, recovery, request replay, quota, private transfer, publication, +1/-0.25 scoring, live admission and deletion passed",
   );

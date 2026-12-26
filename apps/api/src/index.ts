@@ -7,6 +7,7 @@ export { ExamRoom } from "./room";
 export { Solo } from "./solo";
 import studio from "./studio";
 import ai from "./ai";
+import practice from "./practice";
 import auth from "./auth";
 import account from "./account";
 import admin from "./admin";
@@ -53,7 +54,9 @@ app.use("*", (c, next) =>
     "/api/v1/ai/edit",
   ].includes(c.req.path)
     ? content(c, next)
-    : standard(c, next),
+    : c.req.path === "/api/v1/practice/start"
+      ? cap(1600000)(c, next)
+      : standard(c, next),
 );
 app.use("*", async (c, next) => {
   const origin = c.env.ORIGIN;
@@ -92,6 +95,7 @@ app.route("/api/v1/exams", exams);
 app.route("/api/v1/rooms", live);
 app.route("/api/v1/studio", studio);
 app.route("/api/v1/ai", ai);
+app.route("/api/v1/practice", practice);
 app.route("/api/v1/auth", auth);
 app.route("/api/v1/me", account);
 app.route("/api/v1/admin", admin);

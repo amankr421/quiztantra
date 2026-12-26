@@ -36,9 +36,10 @@ export const mainLinks = [
   ["Explore Tests", "/tests"],
   ["Create Quiz", "/create"],
   ["AI Studio", "/ai-studio"],
-  ["Gaming Arena", "/arena"],
+  ["Practice", "/practice"],
 ] as const;
 export const moreLinks = [
+  ["Gaming Arena", "/arena"],
   ["Classrooms", "/classrooms"],
   ["Student dashboard", "/dashboard"],
   ["Privacy", "/privacy"],

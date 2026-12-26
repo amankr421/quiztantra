@@ -1,0 +1,107 @@
+.practice .metrics,
+.practice .trend {
+  display: flex;
+  align-items: end;
+  gap: 24px;
+  margin: 26px 0;
+  padding: 20px 0;
+  border-block: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.practice .metrics strong {
+  display: block;
+  font-size: 2rem;
+  letter-spacing: -0.04em;
+}
+.practice .trend {
+  gap: 12px;
+}
+.practice .trend a {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.practice .trend i {
+  background: var(--focus);
+  min-width: 35px;
+}
+.practice .barrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0;
+}
+.practice progress {
+  accent-color: var(--focus);
+  width: 100%;
+}
+.practice .right,
+.practice .wrong {
+  padding: 14px;
+  border-left: 5px solid currentColor;
+}
+.practice .right,
+.practice .right:has(input:checked) {
+  background: #e5f5d7;
+  color: #17501d;
+  box-shadow: inset 4px 0 #31702e;
+}
+.practice .wrong,
+.practice .wrong:has(input:checked) {
+  background: #ffe7df;
+  color: #8b210e;
+  box-shadow: inset 4px 0 #b5351c;
+}
+.practice .right p,
+.practice .wrong p {
+  color: inherit;
+}
+[data-theme="dark"] .practice .right,
+[data-theme="dark"] .practice .right:has(input:checked) {
+  background: #19351f;
+  color: #cbf4cb;
+}
+[data-theme="dark"] .practice .wrong,
+[data-theme="dark"] .practice .wrong:has(input:checked) {
+  background: #411e17;
+  color: #ffcec3;
+}
+.practice .response input {
+  flex: none;
+}
+.practice button[aria-pressed="true"] {
+  background: var(--lime);
+  color: #191918;
+  padding-inline: 10px;
+}
+.practice .field {
+  min-width: 0;
+}
+.practice .tools h1 {
+  margin-right: auto;
+}
+.practice .tick input {
+  flex: none;
+}
+.practice .numbers button {
+  font-size: 0.83rem;
+}
+@media (max-width: 680px) {
+  .practice .fields {
+    grid-template-columns: 1fr;
+  }
+  .practice .metrics {
+    gap: 16px;
+  }
+  .practice .metrics strong {
+    font-size: 1.55rem;
+  }
+  .practice .tools {
+    gap: 12px;
+  }
+  .practice .barrow {
+    grid-template-columns: 1fr 1fr auto;
+  }
+}

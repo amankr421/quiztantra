@@ -1,5 +1,7 @@
 # Security and privacy decisions
 
+[Practice](PRACTICE.md) is owner-only. Server-side scoring locks revealed answers. No monitoring or publication is involved. A separate, explicit opt-in creates a bearer link exposing only aggregate numbers. The fragment is removed on entry. Avoid logging or sharing it inadvertently. Revocation blocks future reads. Practice material is copied into personal history independently of the original draft.
+
 [AI Studio](AI_STUDIO.md) is local-only. No production provider, document storage or inference telemetry is enabled. Treat generated answers, titles and subjects as private. Usage metadata survives draft deletion. Prompt separation, document bounds, schema validation and human review reduce risk. They cannot certify factual correctness.
 
 ## Phase 5 room boundaries

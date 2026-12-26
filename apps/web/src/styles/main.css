@@ -180,6 +180,10 @@ p a,
   color: var(--page);
   z-index: 20;
 }
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
 .skip:focus {
   top: 8px;
 }

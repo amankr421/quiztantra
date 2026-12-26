@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { levels, type Question } from "./studio";
-export const counts = [5, 10, 15, 20, 30, 50] as const;
+export const counts = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100] as const;
 export const methods = [
   "Topic",
   "Custom prompt",
@@ -14,11 +14,17 @@ export const styles = [
   "Conceptual",
   "Numerical",
   "Application",
+  "Code Output",
+  "Scenario-based",
   "Mixed",
 ] as const;
 export const settings = z.strictObject({
   title: z.string().trim().min(1).max(160),
   subject: z.string().trim().min(1).max(100),
+  topic: z.string().trim().max(100).optional(),
+  unit: z.string().trim().max(100).optional(),
+  subtopics: z.string().trim().max(300).optional(),
+  explanationLanguage: z.enum(["Same as question", ...languages]).optional(),
   category: z.int().positive(),
   method: z.enum(methods),
   language: z.enum(languages),

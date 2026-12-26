@@ -16,6 +16,7 @@ const Exam = lazy(() => import("./exam/Exam"));
 const Live = lazy(() => import("./live/Live"));
 const Studio = lazy(() => import("./studio/Studio"));
 const AIStudio = lazy(() => import("./ai/AIStudio"));
+const Practice = lazy(() => import("./practice/Practice"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Account = lazy(() => import("./pages/Account"));
 createRoot(document.getElementById("root")!).render(
@@ -71,6 +72,14 @@ createRoot(document.getElementById("root")!).render(
                 <Route path={path} key={path} element={<Studio />} />
               ))}
               <Route path="ai-studio" element={<AIStudio />} />
+              {[
+                "practice",
+                "practice/new",
+                "practice/session/:id",
+                "practice/shared",
+              ].map((path) => (
+                <Route key={path} path={path} element={<Practice />} />
+              ))}
               {["classrooms", "arena"].map((path) => (
                 <Route path={path} key={path} element={<Information />} />
               ))}

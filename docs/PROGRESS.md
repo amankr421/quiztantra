@@ -1,5 +1,17 @@
 # Phase record
 
+## Phase 7.1 · Self-practice and mock tests
+
+Measured in Chrome with the synthetic provider, 50 questions took 5.084 s and 100 took 10.551 s including recovery. A separate real CPU model trial with five comma-separated subtopics took 147.456 s including one rejected explanation. It yielded 0.75/5 with one correct, one incorrect and three skipped answers. Review identified a conditional DNS distractor in that run. A subsequent Worker check rejects this example and similar long phrase overlaps in conditional explanations. These checks do not certify factual accuracy or detect all ambiguities. Full 50- and 100-item Qwen timings were not measured.
+
+The restored development database had matching counts before and after migration for users (2), works (33), revisions (72), releases (6), hosted attempts (4), live rooms (1), seats (0), AI drafts (1) and AI usage rows (6). No synthetic sessions were added to it.
+
+[Practice Studio](PRACTICE.md) supports private AI, bank, manual and owner-quiz sessions, learning feedback, timed mock tests, answer review, focused retries, exports, private history and opt-in aggregate sharing. Migration 0009 adds practice and ai_seen. No changes to hosted attempt or publication rules. Wait for approval before GitHub push or Phase 8.
+
+Build and dry run, lint, formatting, 35 unit tests, identity/content/exam/live/AI/practice integration, account, shared-network, integrity and AI Chrome workflows passed. Public browser suite passed 60 checks across Chromium, Firefox and WebKit after fixing the unfocused skip control. The headless integrity suite simulated a visibility event. The main web bundle still triggers the 500 kB warning. The PDF writer loads on demand.
+
+The synthetic Chrome drill injected a duplicate and a provider failure after 15 saved questions, reopened history, completed 100 questions and verified a separate 50-question mock sealed at 60 seconds in the background. Chrome on localhost:8787 used isolated D1 storage and the real local model. A manual mock with one correct, one wrong and one skipped earned 0.75 of 3, 25% score and 50% accuracy. Both signed-in and signed-out link revocation were exercised. Initial real-model runs stopped on rejected items and retained partial drafts. Subtopics now rotate explicitly and generation errors distinguish rejected explanations and duplicates. Model speed and factual quality remain limitations. No external inference, dataset work or production deployment.
+
 ## Phase 7 · Generative AI Studio
 
 Phase 6 approved by the owner. [AI Studio](AI_STUDIO.md) adds owner-only generation history, local CPU inference, reviewed transfers into the existing bank and private Quiz Studio drafts. Migration 0008 adds two tables and indexes. No production configuration, external document processing or training. Wait for manual review and approval before Phase 8.

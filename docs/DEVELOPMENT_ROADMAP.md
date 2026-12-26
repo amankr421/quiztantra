@@ -2,7 +2,7 @@
 
 ## Current gate
 
-Phases 1–6 approved. Phase 7 adds [AI Studio](AI_STUDIO.md) with local inference. Hosted processing requires separate approval. Review [test evidence](PROGRESS.md) and wait for explicit approval before Phase 8.
+Phase 7.1 adds [private practice and mock tests](PRACTICE.md) to [AI Studio](AI_STUDIO.md) and the existing authoring tools. Review [test evidence](PROGRESS.md) and wait for explicit approval before pushing or starting Phase 8. Hosted processing requires separate approval.
 
 Paper Lab is approved. Each increment prioritizes reliable working journeys, accurate content and secure data handling. Keep components separate from assessment, identity and ML rules. Test mobile, accessibility and performance continuously. Schedule dedicated cross-product UI/UX refinement in Phase 14 after major functionality, before final regression and release checks. Sprint styling is reserved for optional game modes.
 
