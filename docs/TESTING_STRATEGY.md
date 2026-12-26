@@ -1,5 +1,7 @@
 # Verification strategy
 
+After building, run `npm run integration` and `npm run test:ai` for the [AI Studio lifecycle](AI_STUDIO.md). Use isolated bindings, mock responses and synthetic documents. A separate local model check is required to assess real output quality.
+
 ## Phase 6 verification
 
 Follow the [incident drill](INTEGRITY.md). Exercise the warning-only and automatic paths alongside practice regressions. Run `npm run test:integrity` sequentially with other browser suites sharing port 8793. The live integration suite also checks simultaneous duplicate delivery, forged counts, an unacknowledged guest, held release and the server alarm without an active page.

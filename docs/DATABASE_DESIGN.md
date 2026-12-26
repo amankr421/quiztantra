@@ -1,5 +1,7 @@
 # D1 logical design
 
+Migration 0008 adds ai_drafts (owner, JSON settings and items, version, goal, status, lease, operation token and last quiz) and ai_usage (request UUID, UTC day, owner and outcome). A partial unique index serializes active reservations by account. Conditional D1 batches guard quota reservation and Studio transfers. Existing works and revision triggers store private content. [History policy](AI_STUDIO.md).
+
 ## Phase 6 observations
 
 Migration 0007 adds integrity_reviews with one attempt or live seat reference, a fixed category, request time and optional decision and resolution time. Review changes leave scoring receipts intact. Optional integrity in revision JSON binds the examination policy. Acknowledgement and ordered observations sit in each monitored attempt's state in Solo or ExamRoom, projected at submission in attempts.responses or live_seats.responses. The parent record supplies the student or guest seat and room reference. Question position indexes the immutable attempt order. Older records need no backfill. See [retention proposal](INTEGRITY.md).

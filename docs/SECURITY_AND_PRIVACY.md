@@ -1,5 +1,7 @@
 # Security and privacy decisions
 
+[AI Studio](AI_STUDIO.md) is local-only. No production provider, document storage or inference telemetry is enabled. Treat generated answers, titles and subjects as private. Usage metadata survives draft deletion. Prompt separation, document bounds, schema validation and human review reduce risk. They cannot certify factual correctness.
+
 ## Phase 5 room boundaries
 
 Treat codes, invitation fragments, guest cookies, socket tickets and exports as sensitive. The Worker checks publication access and seat or owner identity. Guest aliases are self-reported and confined to enabled unlisted practice. The host sees progress counts and final scores. Live answer choices stay private. No answer key is released while the room is open or score projection is pending. Keep test screenshots masked. See [admission](LIVE_ROOMS.md) and [socket authorization](REALTIME_ARCHITECTURE.md).

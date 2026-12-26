@@ -6,6 +6,7 @@ import live from "./live";
 export { ExamRoom } from "./room";
 export { Solo } from "./solo";
 import studio from "./studio";
+import ai from "./ai";
 import auth from "./auth";
 import account from "./account";
 import admin from "./admin";
@@ -45,7 +46,12 @@ const cap = (maxSize: number) =>
 const standard = cap(16384),
   content = cap(256 * 1024);
 app.use("*", (c, next) =>
-  ["/api/v1/studio/save", "/api/v1/studio/import"].includes(c.req.path)
+  [
+    "/api/v1/studio/save",
+    "/api/v1/studio/import",
+    "/api/v1/ai/generate",
+    "/api/v1/ai/edit",
+  ].includes(c.req.path)
     ? content(c, next)
     : standard(c, next),
 );
@@ -85,6 +91,7 @@ app.use("*", async (c, next) => {
 app.route("/api/v1/exams", exams);
 app.route("/api/v1/rooms", live);
 app.route("/api/v1/studio", studio);
+app.route("/api/v1/ai", ai);
 app.route("/api/v1/auth", auth);
 app.route("/api/v1/me", account);
 app.route("/api/v1/admin", admin);

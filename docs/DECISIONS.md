@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 7 · Local inference and human review
+
+The existing app had no active model binding. [Workers AI JSON mode](https://developers.cloudflare.com/workers-ai/features/json-mode/) and [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output) are hosted options requiring separate approval of data handling and costs. The [pilot](AI_STUDIO.md) uses a local Qwen3 4B GGUF via node-llama-cpp. The Worker owns the provider interface, validation, quotas and writes. Only the loopback development process imports native code. A service binding supplies synthetic test responses. The existing Studio owns publication and all downstream exam behavior. Reassess runtime isolation, throughput, retention, factual quality and costs before any hosted activation.
+
 ## Phase 6 · Disclosed integrity
 
 The versioned quiz policy travels with the pinned release. Older snapshots omit the optional field and remain unrestricted. Keep ordered observations with each attempt inside its existing single writer. Use a separate event sequence so receipt of a warning cannot invalidate an answer save. Reuse the existing alarm, projection and grade calculation. Only counted observations can start the strict grace period. D1 migration 0007 stores categorized review requests separately to preserve sealed answers. See [incident drill and proposed retention](INTEGRITY.md). Production retention and monitoring require approval.

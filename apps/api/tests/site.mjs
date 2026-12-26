@@ -3,8 +3,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve, extname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { setup, origin } from "./harness.mjs";
-export async function site() {
-  const state = await setup();
+export async function site(ai) {
+  const state = await setup("local", false, ai);
   const dir = resolve("apps/web/dist");
   const paths = new Set(
     readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -30,6 +30,7 @@ export async function site() {
         const file = paths.has(path) ? path : resolve(dir, "index.html");
         const type = {
           ".js": "text/javascript",
+          ".mjs": "text/javascript",
           ".css": "text/css",
           ".woff2": "font/woff2",
           ".svg": "image/svg+xml",

@@ -2,7 +2,7 @@
 
 ## Current gate
 
-Phases 1–5 approved. Phase 6 adds [examination integrity](INTEGRITY.md) to solo attempts and live rooms. Review [test evidence](PROGRESS.md) and the incident drill. Wait for explicit approval before Phase 7. Hosted validation, monitoring and data-retention gates remain open.
+Phases 1–6 approved. Phase 7 adds [AI Studio](AI_STUDIO.md) with local inference. Hosted processing requires separate approval. Review [test evidence](PROGRESS.md) and wait for explicit approval before Phase 8.
 
 Paper Lab is approved. Each increment prioritizes reliable working journeys, accurate content and secure data handling. Keep components separate from assessment, identity and ML rules. Test mobile, accessibility and performance continuously. Schedule dedicated cross-product UI/UX refinement in Phase 14 after major functionality, before final regression and release checks. Sprint styling is reserved for optional game modes.
 
@@ -17,7 +17,7 @@ Numbers are delivery phases. M covers the controlled MVP through 6. E expands th
 |4 M · 3|Solo timed engine, policies, autosave, scoring, review and history|One receipt under manual and deadline race, exact penalties and release|Boundary clock, shuffle replay, reload and grading fixtures|Tampered score and early review denied|Scoring specification and recovery drill pass|
 |5 M · 4|ExamRoom, lobby, host controls, reconnect, progress and reports|Pilot room converges after sleep and connection loss|Burst join, stale host, duplicate commands, alarms and projection failure|Ticket replay, revoked user and role-filtered events|Protocol and measured capacity report. Enforce tested cap|
 |6 M · 5|Disclosed integrity events, warnings, review and hardening|Participant can understand and appeal observations|Mobile interruptions, assistive input, false alerts and disconnects|Consent, retention and no hidden capture|Policy and incident drill approved for controlled pilot|
-|7 E · 3,6|Workers AI drafts, supported documents, language controls and usage admin|Creator can reject, edit or regenerate safely|Malformed output, bilingual review, quota and timeout|Injection, file isolation and redaction|Provider assessment and cost ceiling approved|
+|7 E · 3,6|Worker-managed local AI drafts, supported documents, language controls and usage admin|Creator can reject, edit or regenerate safely|Malformed output, bilingual review, quota and timeout|Injection, file isolation and redaction|Local pilot only. Hosted provider and cost ceiling require approval|
 |8 E · 4,6 and data approval|Research, acquisition, EDA and reproducible features|Authorized sources regenerate documented splits|Schema, duplicate, time-order and leakage checks|Rights, consent and deletion review|Data cards and split manifest signed off|
 |9 E · 8|Train eligible custom models, compare baselines and register runs|Reproduce actual results and document deferred targets|Seed replay, grouped validation, subgroup error|Artifact and notebook privacy checks|Model cards reviewed. No promotion without evidence|
 |10 E · 9|Portable inference, monitoring, activation and rollback|Parity and budget gates met or explicit baseline retained|Python/TS fixtures, CPU, drift and rollback drill|Digest verification and approval grants|Serving runbook and recorded go/no-go per model|

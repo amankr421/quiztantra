@@ -1,0 +1,61 @@
+.ai .tools h1 {
+  margin-right: auto;
+}
+.ai legend {
+  font-size: 1.55rem;
+  font-weight: 700;
+  margin-top: 24px;
+}
+.ai .field,
+.ai input[type="file"] {
+  min-width: 0;
+  width: 100%;
+}
+.ai .tick input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.ai .tick {
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ai p {
+  line-height: 1.55;
+  max-width: 78ch;
+}
+.ai progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  accent-color: var(--focus);
+}
+.ai-item {
+  border-top: 1px solid var(--ink);
+  padding-block: 8px;
+}
+.ai-save {
+  border-top: 3px solid var(--ink);
+  padding-top: 8px;
+}
+.ai [role="status"]:not(:empty) {
+  padding: 14px 0;
+  font-weight: 650;
+}
+@media (max-width: 680px) {
+  .ai .fields {
+    grid-template-columns: 1fr;
+  }
+  .ai .tools h1 {
+    flex-basis: 100%;
+    margin-bottom: 6px;
+  }
+  .ai .btn {
+    white-space: normal;
+    max-width: 100%;
+  }
+  .ai .tick {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+}

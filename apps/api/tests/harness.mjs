@@ -3,7 +3,12 @@ import { runtime } from "./runtime.mjs";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 export const origin = "http://localhost:8793";
-export async function setup(mode = "local", httpsFixture = false) {
+export async function setup(
+  mode = "local",
+  httpsFixture = false,
+  ai,
+  daily = "200",
+) {
   const inbox = [];
   const mf = await runtime("apps/api/src/index.ts", {
     d1Databases: ["DB"],
@@ -14,9 +19,21 @@ export async function setup(mode = "local", httpsFixture = false) {
         ? { BREVO_KEY: randomUUID(), FROM_EMAIL: "test@example.test" }
         : {}),
       RATE_SECRET: randomUUID(),
+      AI_DAILY: daily,
       MAIL_KEY: randomUUID(),
     },
     serviceBindings: {
+      ...(ai
+        ? {
+            LOCAL_AI: async (r) => {
+              const result = await ai(await r.json());
+              return new Response(typeof result === "string" ? result : null, {
+                status: result.status ?? 200,
+                headers: { "Content-Type": "application/json" },
+              });
+            },
+          }
+        : {}),
       LOCAL_MAIL: async (r) => {
         inbox.push(JSON.parse(await r.text()));
         return new Response("ok");
@@ -33,6 +50,7 @@ export async function setup(mode = "local", httpsFixture = false) {
     "0005_exams.sql",
     "0006_live.sql",
     "0007_integrity.sql",
+    "0008_ai.sql",
   ]) {
     const migration = readFileSync("database/migrations/" + file, "utf8");
     const statements = migration

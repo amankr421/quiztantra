@@ -129,7 +129,7 @@ export function Home() {
 
       <div className="wash">
         <section className="wrap block-section">
-          <Badge>Learning tools · Planned</Badge>
+          <Badge>Learning tools</Badge>
           <h2>What comes after a test?</h2>
           <div className="lesson">
             <FileText />
@@ -157,7 +157,7 @@ export function Home() {
           </div>
           <Button variant="outline" asChild>
             <Link to="/ai-studio">
-              About AI Studio <ArrowRight />
+              Open AI Studio <ArrowRight />
             </Link>
           </Button>
         </section>

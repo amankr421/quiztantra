@@ -1,5 +1,13 @@
 # Phase record
 
+## Phase 7 · Generative AI Studio
+
+Phase 6 approved by the owner. [AI Studio](AI_STUDIO.md) adds owner-only generation history, local CPU inference, reviewed transfers into the existing bank and private Quiz Studio drafts. Migration 0008 adds two tables and indexes. No production configuration, external document processing or training. Wait for manual review and approval before Phase 8.
+
+Verified formatting, lint, build and Worker dry run, 35 unit tests, integration suites, Chrome account/Studio/solo/live/integrity workflows, the 13-account shared-network run and 60 public browser checks in Chromium, Firefox and WebKit. The public navigation test now awaits the first session request before leaving home. The integrity suite simulated a visibility change when headless Chrome retained focus. The new isolated AI tests cover malformed and duplicate output, provider failure, ownership, quota, races, synthetic documents, editing, history, private transfer, publication, a +1/−0.25 result of 0.75 and live admission.
+
+Chrome on localhost:8787 with disposable storage and a real local model generated a five-question networking draft and read a synthetic PDF on a dark mobile viewport. Earlier runs exposed partial generation, a positional reference in an explanation, weak translation and incorrect units. The Worker rejects common position-based references and prompts for unit preservation. Human review remains necessary, especially for Hindi and Roman Hindi. Vite reports a main chunk above 500 kB. The PDF parser and worker load separately.
+
 ## Phase 6 · Examination integrity
 
 Verification passed for 35 unit tests, the identity, Studio, solo and live integration suites, 13-account shared network run, 60 Chromium, Firefox and WebKit public browser checks, lint, formatting and build. The final visible Chrome run at localhost:8787 used a test-only launch adjustment to disable Playwright's forced focus in memory. Switching between two open tabs produced native blur, hidden, visible and focus transitions and one counted page-hidden warning. The regular headless suite can simulate visibility when the runner forces focus.

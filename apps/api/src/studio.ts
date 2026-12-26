@@ -60,7 +60,7 @@ async function mine(c: C, key: string) {
   if (!r) return missing();
   return { ...r, doc: JSON.parse(r.doc) as Doc };
 }
-async function validTerms(c: C, docs: Doc[]) {
+export async function validTerms(c: C, docs: Doc[]) {
   const list = await sql(c, "SELECT id FROM taxonomy WHERE retired=0").all<{
     id: number;
   }>();
@@ -85,11 +85,11 @@ export async function questions(c: C, q: Quiz, who: string, active = false) {
     refuse(400, "Remove unavailable questions before publishing.");
   return rows.results.map((t) => JSON.parse(t.doc) as Question);
 }
-const fp = (q: Question) =>
+export const fp = (q: Question) =>
   digest(
     normal(q.title) + "\n" + normal(q.math) + "\n" + q.code + "\n" + q.image,
   );
-async function duplicates(c: C, keys: string[], skip = "") {
+export async function duplicates(c: C, keys: string[], skip = "") {
   const rows = await sql(
     c,
     "SELECT fingerprint FROM works WHERE owner=? AND deleted=0 AND id<>? AND fingerprint IN (SELECT value FROM json_each(?))",

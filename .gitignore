@@ -37,6 +37,7 @@ machine-learning/models/*
 *.pkl
 *.joblib
 *.onnx
+*.gguf
 *.parquet
 *.zip
 backups/

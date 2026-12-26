@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
+import { generate } from "./inference.mjs";
 
 const run = (...args) =>
   new Promise((done, fail) => {
@@ -62,6 +63,7 @@ if (task === "bootstrap") {
       res.writeHead(403).end();
       return;
     }
+    if (req.url === "/generate") return generate(req, res, env);
     if (
       req.method === "POST" &&
       req.url === "/send" &&

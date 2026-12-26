@@ -1,5 +1,9 @@
 # Proposed HTTP and socket contracts
 
+## Phase 7 · Local authenticated AI routes
+
+Under /api/v1/ai, GET /?page=0 returns owner history and usage, GET /:id returns an owner draft. POST /new accepts a client UUID and settings. POST /generate, /edit, /save and /delete require id and current version. Generation accepts consent, source, instructions and optional add or replace. Responses include the persisted draft and accepted, invalid or failed outcome. Edit uses an index and optional question document, with omission meaning removal. Save requires selected indices, reviewed and a quiz flag. Reopen on 409 and respect Retry-After on 429. See [the local contract](AI_STUDIO.md).
+
 ## Phase 5 live HTTP contract
 
 Under `/api/v1/rooms`, GET the collection for the latest 100 rooms associated with the signed-in account. POST `/create` as release owner, then POST `/join` as a participant with the invitation code and any required password or guest name. POST `/:id/state` with a device identity for an authorized snapshot, explicit takeover, host control or participant change. Use the same command ID and payload on retries. Refresh on revision conflicts. Host reports are restricted to the owner. Held participant snapshots omit solutions.

@@ -59,6 +59,7 @@ export function Preview({ q, solution }: { q: Prompt; solution?: Question }) {
 }
 export type Saved = Target & { doc: Question };
 export function QuestionForm({
+  draft,
   initial,
   target,
   terms,
@@ -68,9 +69,11 @@ export function QuestionForm({
   initial: Question;
   target?: Target;
   terms: Term[];
-  done: (q: Saved) => void;
   cancel: () => void;
-}) {
+} & (
+  | { draft: (q: Question) => Promise<void>; done?: never }
+  | { draft?: never; done: (q: Saved) => void }
+)) {
   const [q, change] = useState(initial);
   const patch = (part: Partial<Question>) =>
     change((old) => ({ ...old, ...part }));
@@ -79,14 +82,20 @@ export function QuestionForm({
   return (
     <section className="sheet-edit">
       <div className="tools">
-        <h2>{target ? "Edit question" : "New question"}</h2>
+        <h2>
+          {draft
+            ? "Edit draft question"
+            : target
+              ? "Edit question"
+              : "New question"}
+        </h2>
         <button onClick={cancel}>Cancel</button>
       </div>
       <div className="fields">
         <Select
           label="Question type"
           value={q.type}
-          options={kinds}
+          options={draft ? kinds.slice(0, 3) : kinds}
           set={(t) =>
             patch({
               type: t as Question["type"],
@@ -239,11 +248,13 @@ export function QuestionForm({
           value={q.code}
           set={(code) => patch({ code })}
         />
-        <Picture
-          image={q.image}
-          alt={q.alt}
-          set={(image, alt) => patch({ image, alt })}
-        />
+        {!draft && (
+          <Picture
+            image={q.image}
+            alt={q.alt}
+            set={(image, alt) => patch({ image, alt })}
+          />
+        )}
       </details>
       <details>
         <summary>Preview question</summary>
@@ -264,10 +275,11 @@ export function QuestionForm({
                 maxSize: 10,
                 strict: "error",
               });
+            if (draft) return draft(parsed.data);
             done({ ...(await save(parsed.data, target)), doc: parsed.data });
           }}
         >
-          Save question
+          {draft ? "Save edit" : "Save question"}
         </Run>
         <Button size="compact" variant="outline" onClick={cancel}>
           Cancel

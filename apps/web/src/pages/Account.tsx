@@ -225,6 +225,7 @@ export default function AccountPage() {
       <nav>
         <Link to="/dashboard">Dashboard</Link>
         <Link to="/create">Quiz Studio</Link>
+        <Link to="/ai-studio">AI Studio</Link>
         <Link to="/bank">Question bank</Link>
         <Link to="/settings">Settings</Link>
         {isAdmin(user) && <Link to="/admin">Admin</Link>}

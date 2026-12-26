@@ -38,6 +38,7 @@ export default function Studio() {
     <section className="wrap page studio" key={u.data.id}>
       <nav className="tools">
         <Link to="/dashboard">Dashboard</Link>
+        <Link to="/ai-studio">AI Studio</Link>
         <Link aria-current={bank ? "page" : undefined} to="/bank">
           Question bank
         </Link>

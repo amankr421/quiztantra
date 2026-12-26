@@ -1,5 +1,7 @@
 # QuizTantra
 
+[AI Studio](http://localhost:8787/ai-studio) creates reviewable private drafts. See [local model setup and limitations](docs/AI_STUDIO.md).
+
 [Examination integrity](docs/INTEGRITY.md) is optional for solo and live exams. Existing quizzes stay unrestricted. Review the local setup, monitoring limitations and release gates before testing.
 
 **Learn. Compete. Achieve.**

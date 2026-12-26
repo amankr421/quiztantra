@@ -1,5 +1,7 @@
 # Running QuizTantra locally
 
+For local [AI Studio](AI_STUDIO.md), run `npm run ai:setup` once, then use the normal `npm run dev`. The loopback mail process also serves authenticated model calls. Keep port 8788 private.
+
 ## One local application
 
 Run `npm run dev` once from the repository root after installing dependencies. Keep that terminal open. If the app is already running, open [localhost:8787](http://localhost:8787/) directly. The same dev script from apps/web now delegates to the root. The integrated server owns the browser pages and /api/v1 under the same origin. Do not start standalone Vite. An old Vite server using the updated config redirects browser navigations from 5173 to 8787. A normal start does not require a listener on 5173.

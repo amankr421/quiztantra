@@ -16,6 +16,10 @@ export type Env = {
   FROM_EMAIL?: string;
   RATE_SECRET: string;
   LOCAL_MAIL?: Fetcher;
+  LOCAL_AI?: Fetcher;
+  AI_MODEL?: string;
+  AI_DAILY?: string;
+  AI_GLOBAL?: string;
 };
 export type User = {
   id: string;

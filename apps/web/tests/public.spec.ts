@@ -169,7 +169,11 @@ test("category search, empty state, preview feedback and restart", async ({
   await expect(sample.getByRole("heading")).toContainText("cubes");
 });
 test("linked routes, direct entry and 404 recovery", async ({ page }) => {
+  const initialSession = page.waitForResponse((r) =>
+    r.url().endsWith("/api/v1/me"),
+  );
   await page.goto("/");
+  await (await initialSession).finished();
   const urls = await page
     .locator('a[href^="/"]')
     .evaluateAll((links) =>
