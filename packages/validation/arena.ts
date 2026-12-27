@@ -150,7 +150,21 @@ export type Game = {
     why: string;
   }[];
 };
+export const achievements = [
+  "First practice",
+  "First battle",
+  "First win",
+  "10 wins",
+  "100 questions",
+  "500 questions",
+  "Perfect score",
+  "3 day streak",
+  "7 day streak",
+  "30 day streak",
+  ...modes.map((m) => m + " · First point"),
+];
 export type Profile = {
+  daily: Rules;
   alias: string;
   avatar: string;
   previousBest?: number | null;

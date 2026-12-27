@@ -1,0 +1,263 @@
+// Synthetic identities, disposable workerd database only.
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+export async function operations({
+  a,
+  b,
+  m,
+  guest,
+  id,
+  q,
+  quiz,
+  sql,
+  account,
+}) {
+  const {
+    c: root,
+    id: superId,
+    password: current,
+  } = await account("operator@example.test", "super_admin");
+  const { c: mod } = await account("helper@example.test", "moderator");
+  const reason = "Synthetic policy review";
+  await guest("admin/overview", undefined, 401);
+  await a("admin/overview", undefined, 403);
+  await b("admin/action", { action: "role", role: "super_admin" }, 403);
+  await mod("admin/overview", undefined, 403);
+  await mod("admin/settings", {}, 403);
+  await mod("admin/users", undefined, 403);
+  await mod("admin/table?section=moderation");
+  await mod("term", {}, 403);
+  await m("admin/settings", undefined, 403);
+  await root(
+    "admin/action",
+    { id: superId, current, confirm: true, action: "suspend", reason },
+    403,
+  );
+  await assert.rejects(
+    sql("UPDATE user_roles SET role='teacher' WHERE user_id=?", superId).run(),
+    /last super/,
+  );
+  await assert.rejects(
+    sql("UPDATE users SET status='suspended' WHERE id=?", superId).run(),
+    /last super/,
+  );
+  for (const section of "quizzes categories exams live seats games designs rewards moderation reports announcements ai practice audit".split(
+    " ",
+  )) {
+    const rows = (await root("admin/table?section=" + section)).rows;
+    assert(!JSON.stringify(rows).includes(q.explanation));
+  }
+  assert((await root("admin/overview?days=7")).counts.users >= 5);
+  await root("admin/provider");
+  const term = {
+    name: "Synthetic operations",
+    description: "Taxonomy check",
+    position: 21,
+    parent: null,
+    retired: false,
+    confirm: true,
+  };
+  await m("term", term);
+  const entry = (await a("terms")).find((t) => t.name === term.name);
+  assert.equal(entry.position, 21);
+  for (const retired of [true, false]) {
+    await m("term", {
+      ...term,
+      id: entry.id,
+      name: "Synthetic entry",
+      retired,
+    });
+    assert.equal(
+      (await a("terms")).find((t) => t.id === entry.id).retired,
+      +retired,
+    );
+  }
+  const privateQuestion = await b("save", {
+    doc: { ...q, title: "Private operations sample", category: entry.id },
+  });
+  await m("term", { ...term, id: entry.id, retired: true }, 409);
+  const personal = await b("save", {
+    doc: {
+      ...quiz,
+      title: "Private title hidden",
+      items: [{ ...privateQuestion, marks: 1 }],
+    },
+  });
+  const personalRows = (
+    await root("admin/table?section=quizzes&q=" + personal.id)
+  ).rows;
+  assert.equal(personalRows[0].title, null);
+  await root(
+    "admin/content",
+    { ...personal, action: "archive", kind: "quiz", reason },
+    409,
+  );
+  await m("works/" + personal.id, undefined, 404);
+  await root("admin/table?section=credentials", undefined, 400);
+  await a("works?bank=official", undefined, 403);
+  await mod("save?bank=official", { doc: q }, 403);
+  const doc = { ...q, tags: "arena" };
+  const first = await m("save?bank=official", { doc });
+  const check = await root("import?bank=official", {
+    rows: [doc, {}],
+    confirm: false,
+  });
+  assert(check.issues.every(Boolean));
+  await root("import?bank=official", { rows: [doc], confirm: true }, 400);
+  await root("import?bank=official", {
+    rows: [{ ...q, title: "Synthetic second" }],
+    confirm: true,
+  });
+  assert.equal((await root("works?bank=official")).rows.length, 2);
+  assert.equal((await root("works")).rows.length, 0);
+  const approve = { ...first, reason, kind: "official", action: "approve" };
+  await m("admin/content", approve, 409);
+  await root("admin/content", approve);
+  assert(
+    (await a("arena/catalog")).topics.some((t) => t.category === "Reviewed"),
+  );
+  for (const action of ["archive", "restore"])
+    await root("admin/content", { ...approve, action });
+  await root("save?bank=official", {
+    target: first,
+    doc: { ...doc, title: "Edited official item" },
+  });
+  const item = await a("save", { doc: { ...q, title: "Operations sample" } });
+  const draft = await a("save", {
+    doc: { ...quiz, access: "public", items: [{ ...item, marks: 1 }] },
+  });
+  const { release } = await a("action", { ...draft, action: "publish" });
+  await mod("review", { release, reason, decision: "approve", confirm: true });
+  await b("report", { release, item: 0, reason });
+  const report = (
+    await mod("admin/table?section=reports&filter=Open")
+  ).rows.find((r) => r.resource === release);
+  const decision = {
+    id: report.id,
+    version: 0,
+    reason,
+    notes: "Checked question",
+    status: "Under review",
+  };
+  await mod("admin/triage", decision);
+  await mod("admin/triage", decision, 409);
+  await root("admin/triage", { ...decision, version: 1, status: "Resolved" });
+  assert.equal(
+    (await root("admin/table?section=reports&q=" + report.id)).rows[0].status,
+    "Resolved",
+  );
+  const room = await a("rooms/create", {
+    release,
+    device: randomUUID(),
+    pace: "participant",
+    guests: false,
+    late: false,
+    limit: 25,
+    password: "",
+  });
+  await m("admin/close", { kind: "live", id: room.id, reason });
+  assert.equal(
+    await sql("SELECT phase FROM live_rooms WHERE id=?", room.id).first(
+      "phase",
+    ),
+    "cancelled",
+  );
+  for (const action of ["archive", "restore"])
+    await root("admin/content", { ...draft, kind: "quiz", action, reason });
+  await guest("open", { release }, 404);
+  await b("arena/daily", {});
+  const game = (await root("admin/table?section=games")).rows[0];
+  await m("admin/close", { kind: "game", id: game.id, reason });
+  const alias = await sql("SELECT alias FROM players WHERE owner=?", id).first(
+    "alias",
+  );
+  await a("community/report", { alias, reason });
+  await a("community/report", { alias, reason }, 409);
+  const playerCase = (
+    await mod("admin/table?section=reports&filter=Open")
+  ).rows.find((r) => r.kind === "Player");
+  await mod("admin/triage", {
+    ...decision,
+    id: playerCase.id,
+    status: "Rejected",
+  });
+  assert.equal(
+    (await mod("admin/table?section=reports&q=" + playerCase.id)).rows[0]
+      .status,
+    "Rejected",
+  );
+  const event = randomUUID();
+  await sql(
+    "INSERT INTO activity VALUES(?,?,'Battle','Math','2026-01-01',1,1,1,1,'Win',10,1)",
+    id,
+    event,
+  ).run();
+  await root("admin/exclude", { owner: id, event, reason });
+  assert.equal(
+    await sql(
+      "SELECT xp FROM activity WHERE owner=? AND event=?",
+      id,
+      event,
+    ).first("xp"),
+    10,
+  );
+  assert(
+    !(await b("arena/board?type=All%20time")).rows.some(
+      (r) => r.alias === alias,
+    ),
+  );
+  const notice = {
+    version: 0,
+    title: "Testing",
+    message: "Scheduled update",
+    starts: 1,
+    expires: null,
+    kind: "Information",
+    audience: "Members",
+    dismissible: true,
+    published: true,
+  };
+  await m("admin/notice", notice);
+  assert.equal((await guest("community/announcements")).length, 0);
+  const [active] = await b("community/announcements");
+  assert.equal(active.title, notice.title);
+  await m("admin/notice", {
+    ...notice,
+    id: active.id,
+    version: 1,
+    published: false,
+  });
+  assert.equal((await b("community/announcements")).length, 0);
+  const cfg = await root("admin/settings");
+  await root("admin/settings", {
+    ...cfg,
+    doc: {
+      ...cfg.doc,
+      registration: false,
+      live: false,
+      gaming: false,
+      ai: false,
+      publication: false,
+      quota: 3,
+      hiddenBadges: ["First win"],
+      daily: { ...cfg.doc.daily, seconds: 30 },
+    },
+    current,
+    reason,
+  });
+  for (const path of ["auth/register", "rooms/create", "arena/daily", "ai/new"])
+    await guest(path, {}, 403);
+  await a("action", { ...item, action: "publish" }, 403);
+  const profile = await b("arena/profile");
+  assert.equal(profile.daily.seconds, 30);
+  assert(!profile.badges.includes("First win"));
+  await root("admin/settings", { ...cfg, current, reason }, 409);
+  await root("admin/settings", { ...cfg, version: 1, current, reason });
+  assert.equal(
+    (await root("admin/table?section=audit&filter=settings")).rows.length,
+    2,
+  );
+  console.log(
+    "Operations permissions, final super, directories, official import, quality review, moderation, closure, rankings, notices, settings and audit passed",
+  );
+}

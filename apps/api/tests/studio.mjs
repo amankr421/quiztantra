@@ -1,3 +1,4 @@
+import { operations } from "./operations.mjs";
 import { exams } from "./exams.mjs";
 import { setup, origin } from "./harness.mjs";
 import { randomUUID } from "node:crypto";
@@ -10,7 +11,10 @@ function client() {
     const answer = await mf.dispatchFetch(
       origin +
         "/api/v1/" +
-        (path.startsWith("exams/") || path.startsWith("auth/") || path === "me"
+        (/^(admin|rooms|arena|community|ai)\//.test(path) ||
+        path.startsWith("exams/") ||
+        path.startsWith("auth/") ||
+        path === "me"
           ? path
           : "studio/" + path),
       {
@@ -64,7 +68,11 @@ async function account(email, admin = false) {
       randomUUID(),
       "00",
     ).run();
-    await sql("UPDATE user_roles SET role='admin' WHERE user_id=?", id).run();
+    await sql(
+      "UPDATE user_roles SET role=? WHERE user_id=?",
+      admin === true ? "admin" : admin,
+      id,
+    ).run();
   }
   await c("auth/login", { email, password });
   if (admin) {
@@ -72,7 +80,7 @@ async function account(email, admin = false) {
     await sql("UPDATE sessions SET mfa=1 WHERE user_id=?", id).run();
   }
   await c("me");
-  return { c, id };
+  return { c, id, password };
 }
 const q = {
   category: 5,
@@ -258,6 +266,7 @@ try {
   await a("works/" + item.id, undefined, 404);
   assert.equal((await a("works/" + draft.id)).questions.length, 1);
   await exams({ a, b, guest, id, q, quiz, item, sql });
+  await operations({ a, b, m, guest, id, q, quiz, sql, account });
   // Isolated fixture: fill the preview counter, not the publication budget.
   await sql("DELETE FROM limits").run();
   await guest("open", open(), 404);

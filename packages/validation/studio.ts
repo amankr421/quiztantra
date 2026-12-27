@@ -175,9 +175,13 @@ export type Term = {
   parent: number | null;
   name: string;
   depth: number;
+  description?: string;
+  position?: number;
   retired: number;
 };
 export type Work<T = Doc> = {
+  editor?: string;
+  reviewer?: string;
   id: string;
   version: number;
   doc: T;

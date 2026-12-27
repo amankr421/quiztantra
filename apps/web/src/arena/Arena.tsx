@@ -1,3 +1,4 @@
+import { PlayerReport } from "@/components/Community";
 import { useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useParams, useNavigate, useLocation } from "react-router";
@@ -20,7 +21,6 @@ import {
   boards,
   subjects,
   rewards,
-  daily,
   type Rules,
   type Game,
   type Board,
@@ -388,8 +388,8 @@ function Hub({ invite }: { invite: string }) {
             <span className="ar-kicker">{p.today} / UTC</span>
             <h2>Daily Challenge</h2>
             <p>
-              {daily.topic} · {daily.difficulty} · {daily.count} ×{" "}
-              {daily.seconds}s
+              {p.daily.topic} · {p.daily.difficulty} · {p.daily.count} ×{" "}
+              {p.daily.seconds}s
             </p>
             <p>
               One ranked run each day. Resets at midnight UTC. Answer every
@@ -542,7 +542,7 @@ function Pager({
     </div>
   );
 }
-function Ranks() {
+export function Ranks() {
   const [type, change] = useState("Daily"),
     [offset, page] = useState(0);
   const board = useQuery({
@@ -590,6 +590,7 @@ function Ranks() {
             <div className="ar-row" key={r.alias}>
               <span>
                 #{r.position}　{r.alias}
+                <PlayerReport alias={r.alias} />
               </span>
               <b>
                 {r.points} {unit}

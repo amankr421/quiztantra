@@ -33,7 +33,7 @@ The opaque cookie is random 256-bit material. D1 stores its SHA-256 digest and a
 |audit.read|No|No|Configurable|Yes|
 |roles.grant, privileged promotions and admin permissions|No|No|No|Yes|
 
-Admin actions require a second factor, current password and confirmation. No self-management via admin actions. Enroll a passkey as a verified non-staff user before promotion. SimpleWebAuthn verifies RP ID, exact origin, one-use session challenge, signature and user verification. Challenges expire after 180 seconds. A successful assertion rotates the session. A password-only staff session can access basic own identity, logout and MFA, never admin data. One passkey per account currently. The classroom grant reserves future scope. Quiz authorship is active. A permission change invalidates affected admin sessions. D1 guards the last active Super Administrator against status change and demotion.
+Staff operations require verified passkey MFA. Account administration and platform settings also require the current password. See [Phase 9 controls](ADMIN.md). No self-management via admin actions. Enroll a passkey as a verified non-staff user before promotion. SimpleWebAuthn verifies RP ID, exact origin, one-use session challenge, signature and user verification. Challenges expire after 180 seconds. A successful assertion rotates the session. A password-only staff session can access basic own identity, logout and MFA, never admin data. One passkey per account currently. The classroom grant reserves future scope. Quiz authorship is active. A permission change invalidates affected admin sessions. D1 guards the last active Super Administrator against status change and demotion.
 
 ## Mail and provider readiness
 

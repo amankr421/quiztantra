@@ -35,10 +35,7 @@ type Stored = Omit<Draft, "settings" | "items"> & {
   lease: number;
 };
 const day = () => Math.floor(Date.now() / 86400000);
-const cap = (v: string | undefined, fallback: number) =>
-  v && /^\d{1,6}$/.test(v) ? Number(v) : fallback;
-const quota = (c: C) => cap(c.env.AI_DAILY, 200),
-  globalLimit = (c: C) => cap(c.env.AI_GLOBAL, 1000);
+import { policy } from "./policy";
 async function read(c: C, id: string, version?: number): Promise<Draft> {
   const row = await sql(
     c,
@@ -97,11 +94,11 @@ app.get("/", async (c) => {
     more: rows.results.length > 15,
     page,
     model: model(c),
-    quota: quota(c),
+    quota: (await policy(c)).quota,
     used: usage!.used,
     global:
       staff(u.role) && u.mfa
-        ? { limit: globalLimit(c), used: usage!.total }
+        ? { limit: (await policy(c)).globalLimit, used: usage!.total }
         : undefined,
   });
 });
@@ -177,9 +174,9 @@ app.post("/generate", async (c) => {
       uid,
       today,
       uid,
-      quota(c),
+      (await policy(c)).quota,
       today,
-      globalLimit(c),
+      (await policy(c)).globalLimit,
     ),
     sql(
       c,
@@ -198,7 +195,10 @@ app.post("/generate", async (c) => {
       uid,
       today,
     ).first<{ total: number; used: number }>();
-    if (totals!.total >= globalLimit(c) || totals!.used >= quota(c)) {
+    if (
+      totals!.total >= (await policy(c)).globalLimit ||
+      totals!.used >= (await policy(c)).quota
+    ) {
       c.header(
         "Retry-After",
         String((today + 1) * 86400 - Math.floor(Date.now() / 1000)),

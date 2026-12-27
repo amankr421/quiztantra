@@ -1,5 +1,15 @@
 # Proposed HTTP and socket contracts
 
+## Phase 9
+
+All paths use `/api/v1/`. Existing session, origin, JSON, CSRF, body limits, no-store and response envelopes apply. See the [permission matrix](ADMIN.md).
+
+- GET `admin/overview?days=7|30|90`, `admin/provider`, `admin/users?page=1&q=&role=&status=`, `admin/table?section=quizzes&q=&filter=&page=1`. Tables return ten rows and a more flag. Allowed sections are quizzes, categories, exams, seats, live, games, designs, rewards, ai, practice, moderation, reports, announcements and audit.
+- GET and POST `admin/settings` use version and doc. Writes require reason and current password. POST `admin/notice` accepts title, message, kind, audience, starts and nullable expires in Unix seconds, published and dismissible flags, version and existing ID on update.
+- POST `admin/action` requires reason on suspension. POST `admin/content` accepts kind, id, version, action and reason. POST `admin/close` accepts kind live or game, id and reason. POST `admin/exclude` takes owner, event and reason. POST `admin/triage` takes id, version, status, notes and reason. Existing `arena/decision` requires a reason.
+- Studio works, save and import support `?bank=official` for authorized staff. Studio term accepts description and position. Existing release and report protections remain in effect.
+- GET `community/announcements` filters by time and audience. POST `community/report` takes alias and reason from a signed-in player. Quiz reports still use `studio/report` with the original release credentials.
+
 ## Phase 8.1 · Educational games
 
 Under the authenticated Arena prefix, GET catalog lists subjects and owner sources. POST import resolves an existing source or validated bank settings. POST design creates a UUID at version zero or conditionally updates the expected version. GET design/:id and POST archive require ownership. GET queue, GET queue/:id and POST decision require the existing verified moderator grant. Public versions require an independent decision. POST identity reserves a display name and avatar.

@@ -129,7 +129,7 @@ async function refreshSession() {
   });
 }
 export const isAdmin = (u: Account) =>
-  ["admin", "super_admin"].includes(u.role);
+  ["moderator", "admin", "super_admin"].includes(u.role);
 export function applyTheme(theme: Account["theme"]) {
   try {
     if (theme === "system") localStorage.removeItem("qt-theme");

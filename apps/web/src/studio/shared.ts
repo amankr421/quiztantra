@@ -3,8 +3,8 @@ export * from "../../../../packages/validation/studio";
 export const call = <T = unknown>(path: string, data?: unknown) =>
   api<T>("studio/" + path, data);
 export type Target = { id: string; version: number };
-export const save = (doc: unknown, target?: Target) =>
-  call<Target>("save", { doc, target });
+export const save = (doc: unknown, target?: Target, official = false) =>
+  call<Target>(official ? "save?bank=official" : "save", { doc, target });
 export const link = (release: string, token = "") =>
   location.origin + "/share/" + release + (token ? "#" + token : "");
 export const action = (

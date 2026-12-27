@@ -297,7 +297,12 @@ try {
     password: "",
   };
   await test("launch", request, 403);
-  const decision = { id: pub.id, version: 1, status: "Approved" };
+  const decision = {
+    reason: "Checked synthetic game",
+    id: pub.id,
+    version: 1,
+    status: "Approved",
+  };
   await test("decision", decision, 403);
   // Temporary moderator permission and MFA fixture in this disposable harness only.
   await sql(
@@ -314,6 +319,24 @@ try {
   assert.equal(hosted.config.public, true);
   await people[10].api("move", { id: hosted.invite, input: join });
   await test("design", { ...pub, version: 1 });
+  await test(
+    "launch",
+    { ...request, source: { ...request.source, version: 2 } },
+    403,
+  );
+  await people[9].api("decision", {
+    ...decision,
+    version: 2,
+    status: "Rejected",
+  });
+  assert.equal((await test("design/" + pub.id)).status, "Rejected");
+  assert.equal(
+    await sql(
+      "SELECT count(*) n FROM audit WHERE action='game_Rejected' AND reason=?",
+      decision.reason,
+    ).first("n"),
+    1,
+  );
   await test(
     "launch",
     { ...request, source: { ...request.source, version: 2 } },

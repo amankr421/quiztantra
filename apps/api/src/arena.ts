@@ -10,7 +10,6 @@ import {
   subjects,
   code,
   config,
-  daily,
   move,
   pass,
   type Listing,
@@ -18,6 +17,7 @@ import {
 } from "../../../packages/validation/arena";
 import { readGame, present, utc } from "./game";
 
+import { policy } from "./policy";
 const app = new Hono<App>();
 app.route("/", creator);
 app.post("/launch", async (c) => {
@@ -73,6 +73,8 @@ app.post("/create", async (c) => {
     c,
     z.strictObject({ rules: config, password: pass, match: z.boolean() }),
   );
+  if ((await policy(c)).disabled.includes("Quiz Battle"))
+    refuse(403, "New battles are paused.");
   const { invite, id } = await identityCode();
   if (match) {
     if (password || !rules.public)
@@ -95,6 +97,8 @@ app.post("/create", async (c) => {
 });
 app.post("/daily", async (c) => {
   const { uid, alias } = await player(c, "daily", 15);
+  const { challenge, daily } = await policy(c);
+  if (!challenge) refuse(403, "Daily Challenge is paused.");
   const day = utc(),
     key = (await digest("daily:" + uid + day)).slice(0, 32).toUpperCase();
   const ranked = !(await sql(
@@ -176,7 +180,8 @@ app.get("/stream/:id", async (c) => {
 });
 const offset = z.coerce.number().int().min(0).max(100000).catch(0);
 app.get("/board", async (c) => {
-  const { uid } = await player(c, "board", 90);
+  const uid = owner(c);
+  await limit(c, "arena-board", uid, 90, 60);
   const type = z.enum(boards).catch("Daily").parse(c.req.query("type"));
   const date = new Date(),
     day = utc();
@@ -213,7 +218,7 @@ app.get("/board", async (c) => {
   const skip = offset.parse(c.req.query("offset"));
   const { results } = await sql(
     c,
-    `WITH scores AS (SELECT owner,${byGame ? "max(score)" : points} points,min(at) first_at FROM activity ${byGame ? "JOIN records USING(owner,event) WHERE mode=? AND custom=?" : "WHERE " + filter} GROUP BY owner), ranked AS (SELECT alias,owner,points,row_number() OVER(ORDER BY points DESC,first_at,alias) position FROM scores JOIN players USING(owner)) SELECT alias,points,position,owner=? mine FROM ranked WHERE owner=? OR position BETWEEN ? AND ? ORDER BY position`,
+    `WITH scores AS (SELECT owner,${byGame ? "max(score)" : points} points,min(at) first_at FROM activity ${byGame ? "JOIN records USING(owner,event) WHERE mode=? AND custom=?" : "WHERE " + filter} AND NOT EXISTS(SELECT 1 FROM exclusions e WHERE e.owner=activity.owner AND e.event=activity.event) GROUP BY owner), ranked AS (SELECT alias,owner,points,row_number() OVER(ORDER BY points DESC,first_at,alias) position FROM scores JOIN players USING(owner)) SELECT alias,points,position,owner=? mine FROM ranked WHERE owner=? OR position BETWEEN ? AND ? ORDER BY position`,
     ...args,
     uid,
     uid,
@@ -357,7 +362,9 @@ total(CASE WHEN kind IN ('Practice','Replay','Daily') THEN attempts ELSE 0 END) 
     (await sql(c, "SELECT avatar FROM gamer WHERE owner=?", uid).first<string>(
       "avatar",
     )) ?? "Rocket";
+  const { daily, hiddenBadges } = await policy(c);
   return ok(c, {
+    daily,
     alias,
     avatar,
     previousBest: comparison?.prior,
@@ -365,6 +372,7 @@ total(CASE WHEN kind IN ('Practice','Replay','Daily') THEN attempts ELSE 0 END) 
       comparison &&
       !comparison.custom &&
       comparison.score > 0 &&
+      !hiddenBadges.includes(comparison.mode + " · First point") &&
       !(comparison.prior && comparison.prior > 0)
         ? [comparison.mode + " · First point"]
         : [],
@@ -375,7 +383,9 @@ total(CASE WHEN kind IN ('Practice','Replay','Daily') THEN attempts ELSE 0 END) 
     draws,
     accuracy,
     questions,
-    badges: Object.keys(achievements).filter((k) => achievements[k]),
+    badges: Object.keys(achievements).filter(
+      (k) => achievements[k] && !hiddenBadges.includes(k),
+    ),
     streak,
     longest,
     days: dates.length,

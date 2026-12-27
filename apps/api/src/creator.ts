@@ -29,6 +29,7 @@ import { material } from "./practice";
 import { catalog, library, shuffle } from "./subjects";
 import { readGame, utc } from "./game";
 import { digest } from "./security";
+import { policy, curated, collections } from "./policy";
 const app = new Hono<App>();
 const id = z.uuid(),
   version = z.int().positive();
@@ -72,7 +73,7 @@ app.get("/catalog", async (c) => {
   return ok(c, {
     sources: sources.results,
     drafts: drafts.results,
-    topics: catalog,
+    topics: [...catalog, ...(await collections(c))],
   });
 });
 app.post("/import", async (c) => {
@@ -86,7 +87,9 @@ app.post("/import", async (c) => {
   );
   return ok(
     c,
-    "source" in x ? await material(c, x.source) : await library(x.settings),
+    "source" in x
+      ? await material(c, x.source)
+      : ((await curated(c, x.settings)) ?? (await library(x.settings))),
   );
 });
 app.post("/design", async (c) => {
@@ -169,14 +172,20 @@ app.post("/decision", async (c) => {
   const uid = requireUser(c, "content.review").id;
   const x = await body(
     c,
-    z.strictObject({ id, version, status: z.enum(["Approved", "Rejected"]) }),
+    z.strictObject({
+      id,
+      version,
+      reason: z.string().trim().min(4).max(300),
+      status: z.enum(["Approved", "Rejected"]),
+    }),
   );
   const [r] = await c.env.DB.batch([
     sql(
       c,
-      "INSERT OR IGNORE INTO game_reviews SELECT id,version,?,?,unixepoch() FROM blueprints WHERE id=? AND version=? AND owner<>? AND status='Pending'",
+      "INSERT OR IGNORE INTO game_reviews SELECT id,version,?,?,unixepoch(),? FROM blueprints WHERE id=? AND version=? AND owner<>? AND status='Pending'",
       uid,
       x.status,
+      x.reason,
       x.id,
       x.version,
       uid,
@@ -295,7 +304,7 @@ export async function launchGame(c: C, uid: string, alias: string) {
       description: "",
       instant: true,
     };
-    qs = await library(spec);
+    qs = (await curated(c, spec)) ?? (await library(spec));
   } else {
     const d = await get(c, x.id);
     if (d.version !== x.version)
@@ -318,6 +327,12 @@ export async function launchGame(c: C, uid: string, alias: string) {
     qs = (s.shuffle ? shuffle(d.doc.items) : d.doc.items).slice(0, s.count);
     if (s.mix) for (const q of qs) if (q.type === "single") shuffle(q.options);
   }
+  const rules = await policy(c);
+  if (
+    rules.disabled.includes(spec.mode) ||
+    (!rules.publicGames && spec.custom && spec.public)
+  )
+    return refuse(403, "Hosting is paused for this game.");
   const issue = compatibility(spec.mode as Mode, qs);
   if (issue) return refuse(400, issue);
   if (spec.mode === word)

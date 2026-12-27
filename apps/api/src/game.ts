@@ -406,6 +406,20 @@ export class GameRoom extends DurableObject<Env> {
       await this.ctx.storage.delete("code");
     }
   }
+  async moderateClose(code: string) {
+    return this.ctx.blockConcurrencyWhile(async () => {
+      const m = await readGame(this.env.DB, code);
+      if (!m || m.phase === "finished") return false;
+      advance(m, Date.now());
+      if ((m.phase as string) === "finished") {
+        await this.save(m);
+        return false;
+      }
+      m.phase = "closed";
+      await this.save(m);
+      return true;
+    });
+  }
   async alarm() {
     await this.ctx.blockConcurrencyWhile(async () => {
       const code = await this.ctx.storage.get<string>("code");

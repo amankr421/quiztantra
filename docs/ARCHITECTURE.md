@@ -1,5 +1,11 @@
 # Proposed architecture
 
+## Phase 9 · Staff operations
+
+The React workspace composes existing account actions, Studio editors and publication reviews. Hono resolves the live session and exact permissions on every protected request. Operational queries return allowlisted fields. The Worker validates changes, uses conditional D1 writes and couples audit events through triggers or batches. Staff cannot use an administrative endpoint to retrieve a private draft or participant answer sheet. Only an outstanding report enables review of the reported private item.
+
+Room controls call the existing Durable Objects. The audit request precedes the RPC. A second event records successful return. D1 and object storage do not share a transaction. After an interrupted call inspect the room projection before retrying. The local model check verifies the configured file via the authenticated loopback adapter without starting generation. See [operator guide](ADMIN.md).
+
 ## Phase 8.1 implementation
 
 [Educational games](ARCADE.md) extend the existing GameRoom object and its D1 snapshots. The Worker reads owner content through the existing practice source resolver or constructs a validated subject pool. It pins the selected questions, options, timing and scoring rules when creating the room. The shared object serializes round moves, absolute timer expiry, independent Rapid Fire cursors, Survival elimination, word guesses and tile flips. A solo game uses HTTP command responses, periodic reconciliation and alarms. Multiplayer adds socket invalidation. Clients never execute submitted code. Downloadable scorecards are drawn locally from an aggregate allowlist.

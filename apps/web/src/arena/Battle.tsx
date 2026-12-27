@@ -1,3 +1,4 @@
+import { PlayerReport } from "@/components/Community";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -407,7 +408,11 @@ export function Battle({ id }: { id: string }) {
                           " "}
                       <Avatar name={p.avatar} />
                       {p.alias}
-                      {p.alias === me ? " · You" : ""}
+                      {p.alias === me ? (
+                        " · You"
+                      ) : (
+                        <PlayerReport alias={p.alias} />
+                      )}
                     </b>
                     <p>
                       {lobby

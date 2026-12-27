@@ -90,7 +90,7 @@ function finish(m: Seat, at: number) {
     m.state.rev++;
   }
 }
-function end(r: Room, seats: Seat[], at: number) {
+export function end(r: Room, seats: Seat[], at: number) {
   for (const m of seats) finish(m, r.paused || at);
   r.phase = "closing";
   r.locked = true;

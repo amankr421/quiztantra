@@ -1,3 +1,4 @@
+import { Notices } from "@/components/Community";
 import { Link, Outlet, useLocation } from "react-router";
 import { Suspense, useLayoutEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -273,6 +274,9 @@ export function Shell({ app = false }: { app?: boolean }) {
         !pathname.startsWith("/practice/session/") &&
         !pathname.startsWith("/room/") && <Header app={app} />}
       <main tabIndex={-1} id="content">
+        {!/^\/(room|exam|arena|practice\/session)\//.test(pathname) && (
+          <Notices />
+        )}
         <Suspense fallback={<Loading />}>
           <Outlet />
         </Suspense>

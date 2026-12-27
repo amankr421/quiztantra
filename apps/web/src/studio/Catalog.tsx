@@ -183,7 +183,7 @@ export function Shared() {
                         release: id,
                         token,
                         item: Number(f.get("item") ?? 0),
-                        reason: f.get("reason"),
+                        reason: f.get("topic") + " · " + f.get("reason"),
                       });
                       return "Report submitted.";
                     }}
@@ -201,13 +201,22 @@ export function Shared() {
                       </label>
                     )}
                     <label>
+                      Concern
+                      <select name="topic" className="field">
+                        <option>Incorrect answer</option>
+                        <option>Inappropriate content</option>
+                        <option>Copyright</option>
+                        <option>Other</option>
+                      </select>
+                    </label>
+                    <label>
                       What needs correcting?
                       <textarea
                         className="field"
                         required
                         name="reason"
                         minLength={4}
-                        maxLength={500}
+                        maxLength={460}
                       />
                     </label>
                   </Action>
@@ -242,7 +251,13 @@ type Review = {
   questions: (Question | null)[];
   quiz: Quiz | null;
 };
-function ReviewPanel({ id, refresh }: { id: string; refresh: () => void }) {
+export function ReviewPanel({
+  id,
+  refresh,
+}: {
+  id: string;
+  refresh: () => void;
+}) {
   const r = useQuery({
     queryKey: ["review", id],
     queryFn: () => call<Review>("review/" + id),
@@ -504,6 +519,8 @@ export function Taxonomy({
   refresh: () => unknown;
 }) {
   const [id, choose] = useState(0),
+    [description, describe] = useState(""),
+    [position, sort] = useState(0),
     [name, rename] = useState(""),
     [parent, set] = useState(0),
     [message, say] = useState("");
@@ -512,6 +529,8 @@ export function Taxonomy({
     if (!name.trim()) throw Error("Enter a name.");
     if (!confirm("Confirm taxonomy change?")) return;
     await call("term", {
+      description,
+      position,
       id: id || undefined,
       name,
       parent: parent || null,
@@ -519,6 +538,8 @@ export function Taxonomy({
       confirm: true,
     });
     choose(0);
+    describe("");
+    sort(0);
     rename("");
     set(0);
     say("Taxonomy updated.");
@@ -536,6 +557,8 @@ export function Taxonomy({
             const key = Number(e.target.value),
               t = terms.find((t) => t.id === key);
             choose(key);
+            describe(t?.description ?? "");
+            sort(t?.position ?? 0);
             set(t?.parent || 0);
             rename(t?.name ?? "");
             say("");
@@ -559,6 +582,23 @@ export function Taxonomy({
           set={set}
         />
       )}
+      <Field
+        label="Description"
+        value={description}
+        set={describe}
+        limit={300}
+      />
+      <label>
+        Display order
+        <input
+          className="field"
+          type="number"
+          min="0"
+          max="9999"
+          value={position}
+          onChange={(e) => sort(+e.target.value)}
+        />
+      </label>
       <Field label="Entry name" value={name} limit={80} set={rename} />
       <div className="tools">
         <Run primary run={() => change(false)}>

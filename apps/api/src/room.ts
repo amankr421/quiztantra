@@ -14,6 +14,7 @@ import {
   type Config,
   type Seat,
   control,
+  end,
   expire,
   wake,
   lobby,
@@ -325,6 +326,12 @@ export class ExamRoom extends DurableObject<Env> {
     await this.alarm();
   }
   async alarm() {
+    return this.tick(false);
+  }
+  async moderateClose() {
+    return this.tick(true);
+  }
+  private async tick(close: boolean) {
     return this.ctx.blockConcurrencyWhile(async () => {
       const { r, seats } = this.load();
       if (!r) return;
@@ -332,6 +339,13 @@ export class ExamRoom extends DurableObject<Env> {
         before = r.rev,
         versions = seats.map((m) => m.state?.rev);
       expire(r, seats, now);
+      if (close) {
+        if (r.phase === "lobby") {
+          r.phase = "cancelled";
+          r.rev++;
+        } else if (r.phase === "running" || r.phase === "paused")
+          end(r, seats, now);
+      }
       const changed = seats.filter((m, i) => versions[i] !== m.state?.rev);
       if (before !== r.rev || changed.length) {
         r.seq++;

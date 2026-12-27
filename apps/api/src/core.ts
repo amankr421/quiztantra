@@ -184,7 +184,7 @@ export function requireUser(c: C, permission?: string) {
   return u;
 }
 export const staff = (role: string) =>
-  role === "admin" || role === "super_admin";
+  role === "moderator" || role === "admin" || role === "super_admin";
 export async function issue(
   c: C,
   id: string,

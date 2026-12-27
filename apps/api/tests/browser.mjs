@@ -183,6 +183,15 @@ try {
   await click("Verify passkey");
   await page.getByText("Email verified", { exact: false }).waitFor();
   await page.getByRole("link", { name: "Admin", exact: true }).click();
+  await heading("Platform totals");
+  await check("operations");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByLabel("Admin section").selectOption("games");
+  await heading("Gaming Arena");
+  await page.getByRole("link", { name: "Leaderboards", exact: true }).click();
+  await heading("Leaderboards");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("link", { name: "Users", exact: true }).click();
   await page.getByText(/2 accounts/).waitFor();
   await page.getByRole("button", { name: /Example Student/ }).click();
   await check("admin");
@@ -193,6 +202,8 @@ try {
     ["revoke", "active"],
   ]) {
     await page.getByLabel("Account action").selectOption(action);
+    if (action === "suspend")
+      await fill("Suspension reason", "Synthetic review");
     await page
       .locator("form")
       .filter({ hasText: "Account action" })
@@ -220,6 +231,59 @@ try {
       "SELECT count(*) n FROM role_permissions WHERE role='admin' AND permission='audit.read'",
     ).first("n"),
     0,
+  );
+  await go("/admin?view=bank");
+  await click("Import questions");
+  await page
+    .getByLabel("Or paste MCQs")
+    .fill(
+      "What is twice four?\nA. 6\nB. 8\nC. 10\nAnswer: B\nExplanation: Add four to itself.",
+    );
+  await click("Preview import");
+  await click("Confirm import");
+  await heading("What is twice four?");
+  await Promise.all([page.waitForEvent("download"), click("Export page CSV")]);
+  await check("official");
+  await go("/admin?view=announcements");
+  await page.getByText("Create announcement", { exact: true }).click();
+  await fill("Title", "Synthetic notice");
+  await fill("Message", "Temporary maintenance window");
+  await page.getByLabel("Published", { exact: true }).check();
+  page.once("dialog", (d) => d.accept());
+  await click("Save announcement");
+  await page.locator("td").filter({ hasText: "Synthetic notice" }).waitFor();
+  await go("/dashboard");
+  await page.getByText(/Temporary maintenance window/).waitFor();
+  await click("Dismiss");
+  // Simulate the next reauthentication window in this disposable database.
+  await sql("UPDATE limits SET until=unixepoch()-1 WHERE hits=8").run();
+  await go("/admin?view=settings");
+  await heading("Enabled games");
+  await page.getByLabel("Account registration").uncheck();
+  await fill("Reason", "Synthetic registration pause");
+  await fill("Current password", password);
+  page.once("dialog", (d) => d.accept());
+  await click("Save settings");
+  await heading("Feature availability · v1");
+  await expect(page.getByLabel("Account registration")).not.toBeChecked();
+  await go("/admin?view=audit");
+  await page
+    .locator("td")
+    .filter({ hasText: /^settings$/ })
+    .first()
+    .waitFor();
+  await Promise.all([page.waitForEvent("download"), click("Export page CSV")]);
+  await go("/admin?view=moderation");
+  await page.locator("td").filter({ hasText: "Number sense" }).waitFor();
+  await page
+    .locator("tr")
+    .filter({ hasText: "Number sense" })
+    .getByRole("button", { name: "Inspect" })
+    .click();
+  await page.getByLabel("Decision reason or correction instructions").waitFor();
+  await check("queue");
+  console.log(
+    "Official import and CSV, notices, settings, audit and unified queue passed",
   );
   await moderate({ page, click, heading, fill, check, go });
   await click("Log out");

@@ -1,4 +1,3 @@
-import { Link } from "react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, type Account } from "@/lib/session";
@@ -14,6 +13,10 @@ type Person = {
   permissions: string;
   verified_at: number | null;
   created_at: number;
+  seen: number | null;
+  quizzes: number;
+  attempts: number;
+  practice: number;
   enrolled: number;
 };
 type Result = {
@@ -31,15 +34,25 @@ type Audit = {
   action: string;
   detail: string | null;
 };
-export default function Admin({ user }: { user: Account }) {
-  const [page, setPage] = useState(1),
+export function Users({ user }: { user: Account }) {
+  const [status, filter] = useState(""),
+    [role, byRole] = useState(""),
+    [action, setAction] = useState(""),
+    [page, setPage] = useState(1),
     [search, setSearch] = useState(""),
     [selected, setSelected] = useState("");
   const listing = useQuery({
-    queryKey: ["users", user.id, page, search],
+    queryKey: ["users", user.id, page, search, status, role],
     queryFn: () =>
       api<Result>(
-        "admin/users?page=" + page + "&q=" + encodeURIComponent(search),
+        "admin/users?page=" +
+          page +
+          "&q=" +
+          encodeURIComponent(search) +
+          "&status=" +
+          status +
+          "&role=" +
+          role,
       ),
   });
   const audit = user.permissions.includes("audit.read");
@@ -53,13 +66,45 @@ export default function Admin({ user }: { user: Account }) {
   const superUser = user.permissions.includes("roles.grant");
   return (
     <>
-      <h1>Administration</h1>
-      <Link
-        className="btn outline-btn inline-flex items-center"
-        to="/moderation"
-      >
-        Review content and taxonomy
-      </Link>
+      <div className="tools">
+        {[
+          [
+            "Status",
+            status,
+            filter,
+            [
+              "active",
+              "suspended",
+              "deletion_requested",
+              "verified",
+              "unverified",
+            ],
+          ],
+          [
+            "Role",
+            role,
+            byRole,
+            ["student", "teacher", "moderator", "admin", "super_admin"],
+          ],
+        ].map(([label, v, set, items]) => (
+          <label key={String(label)}>
+            {String(label)}
+            <select
+              className="field"
+              value={String(v)}
+              onChange={(e) => {
+                setPage(1);
+                (set as (s: string) => void)(e.target.value);
+              }}
+            >
+              <option value="">All</option>
+              {(items as string[]).map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
       <form
         className="admin-search"
         onSubmit={(e) => {
@@ -97,7 +142,9 @@ export default function Admin({ user }: { user: Account }) {
                   {u.email}
                 </span>
                 <span>
-                  {u.role} · {u.status}
+                  {u.role} · {u.status} ·{" "}
+                  {u.verified_at ? "Verified" : "Unverified"} ·{" "}
+                  {new Date(u.created_at * 1000).toLocaleDateString()}
                 </span>
               </button>
             ))}
@@ -132,18 +179,30 @@ export default function Admin({ user }: { user: Account }) {
                 {target.id} · Joined{" "}
                 {new Date(target.created_at * 1000).toLocaleDateString()}
               </p>
+              <p>
+                Last active ·{" "}
+                {target.seen
+                  ? new Date(target.seen * 1000).toLocaleString()
+                  : "No current session"}{" "}
+                · {target.quizzes} quizzes · {target.attempts} attempts ·{" "}
+                {target.practice} practice sessions
+              </p>
               <p>Permissions · {target.permissions}</p>
               {user.permissions.includes("users.manage") &&
                 user.id !== target.id &&
                 target.status !== "deletion_requested" &&
                 (superUser ||
-                  !["admin", "super_admin"].includes(target.role)) && (
+                  !["moderator", "admin", "super_admin"].includes(
+                    target.role,
+                  )) && (
                   <Action
                     label="Confirm action"
                     run={async (f) => {
                       const [action, role] = String(f.get("action")).split(":");
                       await api("admin/action", {
                         id: target.id,
+                        reason:
+                          action === "suspend" ? f.get("reason") : undefined,
                         action,
                         role,
                         confirm: f.has("confirm"),
@@ -160,6 +219,7 @@ export default function Admin({ user }: { user: Account }) {
                       <select
                         className="field"
                         name="action"
+                        onChange={(e) => setAction(e.target.value)}
                         required
                         defaultValue=""
                       >
@@ -187,6 +247,17 @@ export default function Admin({ user }: { user: Account }) {
                             ))}
                       </select>
                     </label>
+                    {action === "suspend" && (
+                      <label>
+                        Suspension reason
+                        <Input
+                          name="reason"
+                          required
+                          minLength={4}
+                          maxLength={300}
+                        />
+                      </label>
+                    )}
                     <Current />
                     <label className="check">
                       <input type="checkbox" required name="confirm" />I confirm

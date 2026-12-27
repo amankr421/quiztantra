@@ -5,10 +5,12 @@ import { Preview, type Saved } from "./Question";
 import { Taxon, Run } from "./Controls";
 import { Notice } from "@/components/ui/common";
 export function Import({
+  official = false,
   terms,
   done,
   cancel,
 }: {
+  official?: boolean;
   terms: Term[];
   done: (rows: Saved[]) => void;
   cancel: () => void;
@@ -102,10 +104,13 @@ export function Import({
                   : raw,
                 category,
               );
-              const { issues } = await call<{ issues: string[] }>("import", {
-                rows,
-                confirm: false,
-              });
+              const { issues } = await call<{ issues: string[] }>(
+                official ? "import?bank=official" : "import",
+                {
+                  rows,
+                  confirm: false,
+                },
+              );
               show({ rows, issues });
             }}
           >
@@ -138,10 +143,13 @@ export function Import({
               primary
               disabled={preview.issues.some(Boolean)}
               run={async () => {
-                const { added } = await call<{ added: string[] }>("import", {
-                  rows: preview.rows,
-                  confirm: true,
-                });
+                const { added } = await call<{ added: string[] }>(
+                  official ? "import?bank=official" : "import",
+                  {
+                    rows: preview.rows,
+                    confirm: true,
+                  },
+                );
                 done(
                   preview.rows.map((doc, i) => ({
                     doc,

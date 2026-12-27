@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync, writeFileSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
@@ -62,6 +62,26 @@ if (task === "bootstrap") {
     if (req.headers.host !== "127.0.0.1:8788") {
       res.writeHead(403).end();
       return;
+    }
+    if (req.url === "/model") {
+      const key = createHash("sha256")
+        .update("ai:" + env.RATE_SECRET)
+        .digest("hex");
+      if (
+        req.method !== "GET" ||
+        req.headers.origin ||
+        req.headers.authorization !== "Bearer " + key
+      )
+        return res.writeHead(403).end();
+      return res
+        .writeHead(
+          existsSync(
+            resolve(".cache/local-ai", env.AI_MODEL || "Qwen3-4B-Q4_K_M.gguf"),
+          )
+            ? 204
+            : 404,
+        )
+        .end();
     }
     if (req.url === "/generate") return generate(req, res, env);
     if (

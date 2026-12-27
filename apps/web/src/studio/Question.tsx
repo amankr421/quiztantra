@@ -59,6 +59,7 @@ export function Preview({ q, solution }: { q: Prompt; solution?: Question }) {
 }
 export type Saved = Target & { doc: Question };
 export function QuestionForm({
+  official = false,
   draft,
   initial,
   target,
@@ -66,6 +67,7 @@ export function QuestionForm({
   done,
   cancel,
 }: {
+  official?: boolean;
   initial: Question;
   target?: Target;
   terms: Term[];
@@ -276,7 +278,10 @@ export function QuestionForm({
                 strict: "error",
               });
             if (draft) return draft(parsed.data);
-            done({ ...(await save(parsed.data, target)), doc: parsed.data });
+            done({
+              ...(await save(parsed.data, target, official)),
+              doc: parsed.data,
+            });
           }}
         >
           {draft ? "Save edit" : "Save question"}

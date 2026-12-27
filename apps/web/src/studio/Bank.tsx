@@ -1,6 +1,6 @@
 import { useState, lazy, Suspense } from "react";
 import { Link, useNavigate } from "react-router";
-import { useSession } from "@/lib/session";
+import { api, useSession } from "@/lib/session";
 import { useQuery } from "@tanstack/react-query";
 import { Notice, Loading } from "@/components/ui/common";
 import { Button } from "@/components/ui/button";
@@ -174,10 +174,12 @@ export function Publish({
 }
 export function Bank({
   terms,
+  official = false,
   quizzes = false,
   add,
 }: {
   terms: Term[];
+  official?: boolean;
   quizzes?: boolean;
   add?: (rows: Saved[]) => void;
 }) {
@@ -202,6 +204,7 @@ export function Bank({
   const { q, difficulty, type, sort, category, archived, page } = filters;
   const args = new URLSearchParams({
     q,
+    bank: official ? "official" : "personal",
     kind: quizzes ? "quiz" : "question",
     difficulty: levels.includes(difficulty as Question["difficulty"])
       ? difficulty
@@ -231,7 +234,10 @@ export function Bank({
       type: "All types",
       sort: "recent",
     });
-    say(rows.length + " saved to your bank.");
+    say(
+      rows.length +
+        (official ? " saved to the official bank." : " saved to your bank."),
+    );
     void list.refetch();
     add?.(rows);
   };
@@ -244,6 +250,7 @@ export function Bank({
   if (mode === "form")
     return (
       <QuestionForm
+        official={official}
         terms={terms}
         initial={initial}
         target={target}
@@ -254,7 +261,12 @@ export function Bank({
   if (mode === "import")
     return (
       <Suspense fallback={<Loading />}>
-        <Import terms={terms} done={finish} cancel={close} />
+        <Import
+          official={official}
+          terms={terms}
+          done={finish}
+          cancel={close}
+        />
       </Suspense>
     );
   const first = category || terms.find((t) => !t.retired)?.id || 1;
@@ -293,6 +305,27 @@ export function Bank({
           </button>
         )}
       </div>
+      {official && list.data?.rows.length ? (
+        <Run
+          run={async () => {
+            const { download } = await import("../lib/download");
+            const { columns } = await import("./imports");
+            download(
+              "questions",
+              list.data.rows.map((w) =>
+                Object.fromEntries(
+                  columns.map((k) => {
+                    const value = (w.doc as Question)[k as keyof Question];
+                    return [k, Array.isArray(value) ? value.join("|") : value];
+                  }),
+                ),
+              ),
+            );
+          }}
+        >
+          Export page CSV
+        </Run>
+      ) : null}
       {notice && <Notice>{notice}</Notice>}
       <div className="filters">
         <Field
@@ -396,7 +429,7 @@ export function Bank({
                     </Button>
                   ) : (
                     <>
-                      {!archived && (
+                      {!official && !archived && (
                         <Link
                           to="/arena/creator"
                           state={{
@@ -424,41 +457,83 @@ export function Bank({
                           </button>
                         ))}
                       {!archived && <Run run={() => copy(d)}>Duplicate</Run>}
-                      {"answers" in d && (
+                      {!official && "answers" in d && (
                         <button
                           onClick={() => view(history === w.id ? "" : w.id)}
                         >
                           History
                         </button>
                       )}
-                      <Publish w={w} refresh={() => list.refetch()} />
+                      {official ? (
+                        <>
+                          {w.reviewer ? "Reviewed" : "Pending quality review"}
+                          {!archived &&
+                            !w.reviewer &&
+                            session.data?.id !== w.editor && (
+                              <Run
+                                run={async () => {
+                                  const reason = prompt(
+                                    "Confirm rights, accuracy and suitability. Give a review reason.",
+                                  );
+                                  if (reason) {
+                                    await api("admin/content", {
+                                      id: w.id,
+                                      version: w.version,
+                                      kind: "official",
+                                      action: "approve",
+                                      reason,
+                                    });
+                                    await list.refetch();
+                                  }
+                                }}
+                              >
+                                Approve quality
+                              </Run>
+                            )}
+                        </>
+                      ) : (
+                        <Publish w={w} refresh={() => list.refetch()} />
+                      )}
                       <Run
                         run={async () => {
                           if (
                             archived ||
                             confirm("Archive this item and stop sharing it?")
                           ) {
-                            await action(w, archived ? "restore" : "archive");
+                            if (official) {
+                              const reason = prompt("Reason for bank change");
+                              if (!reason) return;
+                              await api("admin/content", {
+                                id: w.id,
+                                version: w.version,
+                                kind: "official",
+                                action: archived ? "restore" : "archive",
+                                reason,
+                              });
+                            } else
+                              await action(w, archived ? "restore" : "archive");
                             await list.refetch();
                           }
                         }}
                       >
                         {archived ? "Restore" : "Archive"}
                       </Run>
-                      <Run
-                        run={async () => {
-                          if (
-                            confirm(
-                              "Delete from your library? Existing quiz snapshots keep their question versions.",
-                            )
-                          ) {
-                            await action(w, "delete");
-                            await list.refetch();
-                          }
-                        }}
-                      >
-                        Delete
-                      </Run>
+                      {!official && (
+                        <Run
+                          run={async () => {
+                            if (
+                              confirm(
+                                "Delete from your library? Existing quiz snapshots keep their question versions.",
+                              )
+                            ) {
+                              await action(w, "delete");
+                              await list.refetch();
+                            }
+                          }}
+                        >
+                          Delete
+                        </Run>
+                      )}
                     </>
                   )}
                 </div>

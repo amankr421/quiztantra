@@ -1,5 +1,13 @@
 # Phase record
 
+## Phase 9 · Admin panel, moderation and platform management
+
+8.1 approved and synchronized at 4634b9b. The [administration handbook](ADMIN.md) covers protected routes, bootstrap, permission matrix, migration counts, workflows and limits. Implemented the operations dashboard, scoped moderator role, official editorial bank, taxonomy metadata, case queue, room and ranking controls, announcements, settings, audit inspection and CSV exports. Local migration 0012 preserved counts across 18 existing tables. No local identity was promoted.
+
+Verified TypeScript, formatting, lint, 35 unit tests, Worker integration, Chrome staff flows with virtual passkeys, desktop and mobile layout and axe checks, solo, live, shared networks, integrity, AI, practice, Arena and all eight games. Public Chromium, Firefox and WebKit regression suite passed 60 checks. The production build used a Worker dry-run only. Chrome on 8787 verified anonymous denial. Staff browser tests used isolated D1 on 8793. Simulated a new reauthentication window in the disposable test after repeated privileged actions exhausted the existing budget. No runtime limits were increased.
+
+Local review gate. Await owner approval before GitHub push or Phase 10. No model training, production deployment, paid service or bulk educational content expansion.
+
 ## Phase 8.1 · Educational games and creator
 
 Approved Phase 8 commit 293b791 was pushed and verified on GitHub main. [Arena expansion](ARCADE.md) adds eight playable modes, a versioned creator, official and custom rankings, personal bests, optional avatars and unique names. Stop at local commit for manual review. No ML, production deployment or Phase 9 work.

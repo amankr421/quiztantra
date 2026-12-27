@@ -15,6 +15,8 @@ import account from "./account";
 import admin from "./admin";
 import factor from "./factor";
 export { Hasher } from "./security";
+import { policy } from "./policy";
+import community from "./community";
 const app = new Hono<App>();
 app.use("*", async (c, next) => {
   const id = crypto.randomUUID();
@@ -92,8 +94,24 @@ app.use("*", async (c, next) => {
     refuse(403, "Refresh the page and try again.");
   if (write && user && /^\/api\/v1\/(me|admin|factor)\//.test(c.req.path))
     await limit(c, "account-" + c.req.path.split("/")[3], user.id, 100);
+  if (write) {
+    const key = (
+      {
+        "/api/v1/auth/register": "registration",
+        "/api/v1/rooms/create": "live",
+        "/api/v1/arena/create": "gaming",
+        "/api/v1/arena/launch": "gaming",
+        "/api/v1/arena/daily": "gaming",
+        "/api/v1/ai/generate": "ai",
+        "/api/v1/ai/new": "ai",
+      } as Record<string, "registration" | "live" | "gaming" | "ai">
+    )[c.req.path];
+    if (key && !(await policy(c))[key])
+      refuse(403, "New requests for this feature are paused. Try later.");
+  }
   await next();
 });
+app.route("/api/v1/community", community);
 app.route("/api/v1/arena", arena);
 app.route("/api/v1/exams", exams);
 app.route("/api/v1/rooms", live);

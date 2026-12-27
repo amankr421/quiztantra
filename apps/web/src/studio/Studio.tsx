@@ -59,7 +59,9 @@ export default function Studio() {
       </h1>
       {review ? (
         <>
-          <Taxonomy terms={terms.data} refresh={() => terms.refetch()} />
+          {u.data.permissions.includes("operations.read") && (
+            <Taxonomy terms={terms.data} refresh={() => terms.refetch()} />
+          )}
           <Catalog review />
         </>
       ) : id ? (

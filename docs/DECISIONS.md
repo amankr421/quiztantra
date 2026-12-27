@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 9 · Administration
+
+The approved sequence supersedes the old ML numbering. Keep first-admin setup local and reuse passkeys and session revocation. Moderators receive content.review without the user directory or operational data. Use explicit grants instead of numeric rank. Keep the shared editorial bank separate so staff can edit institutional content without impersonating a user. Require independent approval and explicit game tagging before distribution. Preserve activity and receipts when excluding leaderboard contributions. Never mutate snapshots during takedowns. Use batched daily aggregates because a single six-way union exceeded the local D1 compound-select limit. See [handbook](ADMIN.md).
+
 ## Phase 8.1 · Creator isolation
 
 Keep imported material in private versioned designs until the owner explicitly hosts. Distinct moderator approval applies to each public version. Pinned sessions survive later edits. Score user-authored games and replays separately because creators know the answers. The first qualifying official result per mode per UTC day earns a bounded bonus in the D1 completion transaction. Preserve the original classic room rules and invitation format on input. Use eight unambiguous random characters for new invitations and reject collisions. ML and deployment remain deferred.

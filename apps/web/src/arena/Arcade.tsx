@@ -201,18 +201,28 @@ const base: Settings = {
 };
 function available(c: Catalog, m: Mode) {
   return c.topics.filter((t) =>
-    m === memory || m === word
-      ? t.type === "Pairs" &&
-        (m !== word || !["History", "Mathematics"].includes(t.category))
-      : m === coding
-        ? t.type === "Code"
-        : m === "Math Rush"
-          ? t.type === "Math"
-          : m === truth
-            ? t.type !== "Code"
-            : m === survival
-              ? t.size === 60
-              : true,
+    t.category === "Reviewed"
+      ? m === memory || m === word
+        ? t.type === "short" && (m !== memory || t.size >= 4)
+        : m === truth
+          ? t.type === "boolean"
+          : m === coding
+            ? t.type === "code"
+            : m === "Math Rush"
+              ? t.type === "math"
+              : t.type !== "short"
+      : m === memory || m === word
+        ? t.type === "Pairs" &&
+          (m !== word || !["History", "Mathematics"].includes(t.category))
+        : m === coding
+          ? t.type === "Code"
+          : m === "Math Rush"
+            ? t.type === "Math"
+            : m === truth
+              ? t.type !== "Code"
+              : m === survival
+                ? t.size === 60
+                : true,
   );
 }
 function init(mode: Mode, c: Catalog): Settings {
@@ -435,7 +445,10 @@ function Workshop({
                     key={status}
                     onClick={() =>
                       run(async () => {
+                        const reason = prompt("Reason for this decision");
+                        if (!reason) return;
                         await api("arena/decision", {
+                          reason,
                           id: review.id,
                           version: review.version,
                           status,

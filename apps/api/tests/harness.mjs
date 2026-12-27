@@ -54,11 +54,12 @@ export async function setup(
     "0009_practice.sql",
     "0010_arena.sql",
     "0011_arcade.sql",
+    "0012_operations.sql",
   ]) {
     const migration = readFileSync("database/migrations/" + file, "utf8");
     const statements = migration
       .trim()
-      .split(/;[\r\n]*(?=CREATE |INSERT INTO |$)/)
+      .split(/;[\r\n]*(?=CREATE |ALTER TABLE |INSERT INTO |$)/)
       .filter(Boolean);
     await db.batch(statements.map((s) => db.prepare(s)));
   }

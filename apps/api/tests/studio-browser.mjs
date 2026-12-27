@@ -18,6 +18,9 @@ export async function author({
   await fill("Password", password);
   await click("Sign in");
   await page.waitForURL("**/dashboard");
+  await go("/admin");
+  await heading("Access denied");
+  await go("/dashboard");
   await page.getByRole("link", { name: "Question bank", exact: true }).click();
   await heading("Question bank");
   await click("New question");
@@ -204,7 +207,7 @@ export async function author({
   );
 }
 export async function moderate({ page, click, heading, fill, check, go }) {
-  await page.getByRole("link", { name: "Review content and taxonomy" }).click();
+  await go("/moderation");
   await heading("Content review");
   await page
     .getByText("Manage categories, subjects, topics and subtopics")
@@ -252,7 +255,8 @@ export async function moderate({ page, click, heading, fill, check, go }) {
   await click("Return for correction");
   await page.getByText("No matching publications.").waitFor();
   await go("/admin");
-  await heading("Administration");
+  await heading("Overview");
+  await page.getByRole("link", { name: /Back to QuizTantra/ }).click();
   console.log(
     "Moderator approval, public preview, reporting and return for correction passed",
   );

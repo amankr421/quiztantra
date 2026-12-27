@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input, State, Loading, Notice } from "@/components/ui/common";
 import { Action, Current } from "@/components/Action";
 import { lazy } from "react";
-const Admin = lazy(() => import("./Admin"));
+const Admin = lazy(() => import("./Operations"));
 type Session = {
   id: string;
   is_current: number;
@@ -221,8 +221,14 @@ export default function AccountPage() {
       </State>
     );
   return (
-    <div className="wrap page workspace">
-      <nav>
+    <div
+      className={
+        pathname === "/admin"
+          ? "wrap page workspace op-shell"
+          : "wrap page workspace"
+      }
+    >
+      <nav hidden={pathname === "/admin" && user.mfa}>
         <Link to="/dashboard">Dashboard</Link>
         <Link to="/arena">Gaming Arena</Link>
         <Link to="/practice">Practice Studio</Link>

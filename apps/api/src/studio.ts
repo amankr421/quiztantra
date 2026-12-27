@@ -35,6 +35,12 @@ export function owner(c: C) {
     refuse(403, "Verify access first.");
   return u.id;
 }
+import { policy } from "./policy";
+const official = (c: C) => {
+  if (c.req.query("bank") !== "official") return false;
+  requireUser(c, "operations.read");
+  return true;
+};
 const moderator = (c: C) => requireUser(c, "content.review").id;
 const missing = () => refuse(404, "Content unavailable.");
 const conflict = () => refuse(409, "Content changed. Reload before saving.");
@@ -92,8 +98,10 @@ export const fp = (q: Question) =>
 export async function duplicates(c: C, keys: string[], skip = "") {
   const rows = await sql(
     c,
-    "SELECT fingerprint FROM works WHERE owner=? AND deleted=0 AND id<>? AND fingerprint IN (SELECT value FROM json_each(?))",
-    owner(c),
+    official(c)
+      ? "SELECT fingerprint FROM official_bank WHERE id<>? AND fingerprint IN (SELECT value FROM json_each(?))"
+      : "SELECT fingerprint FROM works WHERE owner=? AND deleted=0 AND id<>? AND fingerprint IN (SELECT value FROM json_each(?))",
+    ...(official(c) ? [] : [owner(c)]),
     skip,
     JSON.stringify(keys),
   ).all<{ fingerprint: string }>();
@@ -141,7 +149,8 @@ app.use("*", async (c, next) => {
 app.get("/terms", async (c) =>
   ok(
     c,
-    (await sql(c, "SELECT * FROM taxonomy ORDER BY depth,name").all()).results,
+    (await sql(c, "SELECT * FROM taxonomy ORDER BY depth,position,name").all())
+      .results,
   ),
 );
 app.get("/works", async (c) => {
@@ -150,10 +159,12 @@ app.get("/works", async (c) => {
   const page = Number(p.page || 1);
   if (!Number.isInteger(page) || page < 1 || page > 10000)
     refuse(400, "Invalid page.");
-  const where = ["w.owner=?", "w.kind=?", "w.deleted=0", "w.archived=?"];
+  const bank = official(c);
+  const where = bank
+    ? ["w.archived=?"]
+    : ["w.owner=?", "w.kind=?", "w.deleted=0", "w.archived=?"];
   const args: (number | string)[] = [
-    uid,
-    p.kind === "quiz" ? "quiz" : "question",
+    ...(bank ? [] : [uid, p.kind === "quiz" ? "quiz" : "question"]),
     p.archived === "1" ? 1 : 0,
   ];
   for (const key of ["type", "difficulty"] as const)
@@ -181,7 +192,9 @@ app.get("/works", async (c) => {
         : "w.updated DESC";
   const rows = await sql(
     c,
-    details +
+    (bank
+      ? "SELECT w.id,w.version,w.doc,w.archived,w.reviewer,w.editor FROM official_bank w"
+      : details) +
       " WHERE " +
       where.join(" AND ") +
       " ORDER BY " +
@@ -252,26 +265,47 @@ app.post("/save", async (c) => {
       );
   }
   const kind = "items" in d ? "quiz" : "question";
-  const statement = data.target
-    ? sql(
-        c,
-        "UPDATE works SET doc=?,fingerprint=?,version=version+1,updated=unixepoch() WHERE id=? AND kind=? AND owner=? AND version=? AND deleted=0 AND archived=0 RETURNING version",
-        JSON.stringify(d),
-        fingerprint,
-        key,
-        kind,
-        uid,
-        data.target.version,
-      )
-    : sql(
-        c,
-        "INSERT INTO works(id,kind,owner,doc,fingerprint) VALUES(?,?,?,?,?) RETURNING version",
-        key,
-        kind,
-        uid,
-        JSON.stringify(d),
-        fingerprint,
-      );
+  const statement = official(c)
+    ? "items" in d
+      ? refuse(400, "Only questions allowed.")
+      : data.target
+        ? sql(
+            c,
+            "UPDATE official_bank SET doc=?,fingerprint=?,editor=?,reviewer=NULL,version=version+1,updated=unixepoch() WHERE id=? AND version=? AND archived=0 RETURNING version",
+            JSON.stringify(d),
+            fingerprint,
+            uid,
+            key,
+            data.target.version,
+          )
+        : sql(
+            c,
+            "INSERT INTO official_bank(id,editor,doc,fingerprint) VALUES(?,?,?,?) RETURNING version",
+            key,
+            uid,
+            JSON.stringify(d),
+            fingerprint,
+          )
+    : data.target
+      ? sql(
+          c,
+          "UPDATE works SET doc=?,fingerprint=?,version=version+1,updated=unixepoch() WHERE id=? AND kind=? AND owner=? AND version=? AND deleted=0 AND archived=0 RETURNING version",
+          JSON.stringify(d),
+          fingerprint,
+          key,
+          kind,
+          uid,
+          data.target.version,
+        )
+      : sql(
+          c,
+          "INSERT INTO works(id,kind,owner,doc,fingerprint) VALUES(?,?,?,?,?) RETURNING version",
+          key,
+          kind,
+          uid,
+          JSON.stringify(d),
+          fingerprint,
+        );
   const version = await write(() => statement.first<number>("version"));
   if (!version) return conflict();
   return ok(c, { id: key, version });
@@ -312,7 +346,9 @@ app.post("/import", async (c) => {
       docs.map((d, n) =>
         sql(
           c,
-          "INSERT INTO works(id,owner,kind,doc,fingerprint) VALUES(?,?,'question',?,?)",
+          official(c)
+            ? "INSERT INTO official_bank(id,editor,doc,fingerprint) VALUES(?,?,?,?)"
+            : "INSERT INTO works(id,owner,kind,doc,fingerprint) VALUES(?,?,'question',?,?)",
           added[n],
           uid,
           JSON.stringify(d),
@@ -350,6 +386,8 @@ app.post("/action", async (c) => {
   if (expectedRelease !== undefined && expectedRelease !== w.release)
     return conflict();
   if (action === "publish") {
+    if (!(await policy(c)).publication)
+      refuse(403, "Publication is paused. You can still edit drafts.");
     if (w.archived) return conflict();
     const d = w.doc,
       access = "items" in d ? d.access : "public";
@@ -682,10 +720,12 @@ app.post("/review", async (c) => {
   return ok(c);
 });
 app.post("/term", async (c) => {
-  const actor = moderator(c);
+  const actor = requireUser(c, "operations.read").id;
   const p = await body(
     c,
     z.strictObject({
+      description: z.string().trim().max(300).default(""),
+      position: z.int().min(0).max(9999).default(0),
       id: z.int().positive().optional(),
       parent: z.int().positive().nullable(),
       name: z.string().trim().min(1).max(80),
@@ -704,7 +744,9 @@ app.post("/term", async (c) => {
   const cmd = p.id
     ? sql(
         c,
-        `UPDATE taxonomy SET name=?,retired=? WHERE id=? AND parent IS ? AND (?=0 OR NOT EXISTS(SELECT 1 FROM taxonomy WHERE parent=? AND retired=0) AND NOT EXISTS(SELECT 1 FROM works WHERE deleted=0 AND json_extract(doc,'$.category')=?))`,
+        `UPDATE taxonomy SET description=?,position=?,name=?,retired=? WHERE id=? AND parent IS ? AND (?=0 OR NOT EXISTS(SELECT 1 FROM taxonomy WHERE parent=? AND retired=0) AND NOT EXISTS(SELECT 1 FROM works WHERE deleted=0 AND json_extract(doc,'$.category')=?) AND NOT EXISTS(SELECT 1 FROM official_bank WHERE archived=0 AND json_extract(doc,'$.category')=?))`,
+        p.description,
+        p.position,
         p.name,
         +p.retired,
         p.id,
@@ -712,10 +754,13 @@ app.post("/term", async (c) => {
         +p.retired,
         p.id,
         p.id,
+        p.id,
       )
     : sql(
         c,
-        "INSERT INTO taxonomy(name,parent,depth) VALUES(?,?,?)",
+        "INSERT INTO taxonomy(description,position,name,parent,depth) VALUES(?,?,?,?,?)",
+        p.description,
+        p.position,
         p.name,
         p.parent,
         parent ? parent.depth + 1 : 0,
