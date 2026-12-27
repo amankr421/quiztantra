@@ -1,5 +1,13 @@
 # Phase record
 
+## Phase 8 · Gaming Arena
+
+Phases 7 and 7.1 were approved and verified on origin/main through cd6a1ba. [Gaming Arena](GAMING_ARENA.md) now supports independent real-time duels and group rooms, public matching, timed daily play, XP, achievements, local learning streaks, leaderboards and personal reviews. ML remains postponed. Stop for review before push or Phase 9.
+
+Local migration 0010 preserved counts for 2 users, 33 works, 72 revisions, 6 releases, 4 attempts, 1 live room, 0 seats, 2 AI drafts, 12 usage records and 1 practice session. No games, players or activity rows were added to that database during testing.
+
+Build and Worker dry run, lint, format check, 35 unit tests, integration, accounts, exams, live, shared network, integrity, AI, practice and 60 public browser tests passed. Chrome on isolated port 8793 exercised three independent users, private invitation and password failure, countdown, reconnect, answer locking, 5–5 draw, three-player public win, rematch, timer rollover, daily replay, history, clipboard and mobile dark layout. The winning fixture reached 175 XP after a draw, win and ranked daily. Integration tested 25 seats, overflow, simultaneous pairing, late wake, calendar milestones, rank pages and practice credit deduplication. On port 8787 Chrome checked signed-out navigation and unauthorized profile rejection at tablet and desktop widths. No production load test or deployment.
+
 ## Phase 7.1 · Self-practice and mock tests
 
 Measured in Chrome with the synthetic provider, 50 questions took 5.084 s and 100 took 10.551 s including recovery. A separate real CPU model trial with five comma-separated subtopics took 147.456 s including one rejected explanation. It yielded 0.75/5 with one correct, one incorrect and three skipped answers. Review identified a conditional DNS distractor in that run. A subsequent Worker check rejects this example and similar long phrase overlaps in conditional explanations. These checks do not certify factual accuracy or detect all ambiguities. Full 50- and 100-item Qwen timings were not measured.

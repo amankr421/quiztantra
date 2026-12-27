@@ -19,8 +19,10 @@ export default function Information() {
           exam requires sign-in. Exams store responses, progress, timing and
           scores. Creators see participant names and performance. Pending edits
           may remain in this tab’s session storage. Deleted items may remain in
-          version history and earlier quiz snapshots. Account exports currently
-          cover identity data only.
+          version history and earlier quiz snapshots. Gaming Arena stores timed
+          responses, game membership and reward history. Rankings show a random
+          alias and aggregate points. Account exports currently cover identity
+          data only.
         </p>
         <p>
           Use test information only. Local development mail is visible to anyone

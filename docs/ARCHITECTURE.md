@@ -1,5 +1,9 @@
 # Proposed architecture
 
+## Phase 8 implementation
+
+[Gaming Arena](GAMING_ARENA.md) shares Worker authentication, Studio validation and exam grading. The GAMES binding routes each match to a dedicated GameRoom, separate from ExamRoom and Solo. An additional GameRoom name per rule set serializes public matchmaking. Authenticated HTTP commands enter a serialized object turn. D1 stores the canonical snapshot, membership index and atomic completion ledger. Object alarms advance expired rounds and delete stale lobbies. Reads reconcile overdue state after delayed alarms. Hibernating sockets carry only invalidations. The browser coalesces them, refetches through the authenticated Worker and falls back to periodic reads and local countdown interpolation.
+
 ## Phase 5 implementation
 
 [Live rooms](LIVE_ROOMS.md) use the existing Worker, D1 and a SQLite ExamRoom per sitting. [Protocol](REALTIME_ARCHITECTURE.md) and [schema](DATABASE_DESIGN.md) describe the implemented split between live authority and reports. Solo continues to use its independent object.

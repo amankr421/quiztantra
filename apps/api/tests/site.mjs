@@ -47,7 +47,7 @@ export async function site(ai) {
   server.on("upgrade", (req, socket, head) => {
     if (
       req.headers.host !== "localhost:8793" ||
-      !req.url.startsWith("/api/v1/rooms/")
+      !/^\/api\/v1\/(rooms|arena)\//.test(req.url)
     )
       return socket.destroy();
     const upstream = request({

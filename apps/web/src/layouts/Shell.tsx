@@ -268,7 +268,8 @@ export function Shell({ app = false }: { app?: boolean }) {
       >
         Skip to content
       </button>
-      {!pathname.startsWith("/exam/") &&
+      {!pathname.startsWith("/arena/") &&
+        !pathname.startsWith("/exam/") &&
         !pathname.startsWith("/practice/session/") &&
         !pathname.startsWith("/room/") && <Header app={app} />}
       <main tabIndex={-1} id="content">

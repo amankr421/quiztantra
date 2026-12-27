@@ -166,7 +166,7 @@ export function Home() {
       <section className="arena">
         <div className="wrap block-section split">
           <div>
-            <Badge>Gaming Arena · Planned</Badge>
+            <Badge>Gaming Arena</Badge>
             <h2>Ready for a rematch?</h2>
             <Button asChild>
               <Link to="/arena">
@@ -177,12 +177,12 @@ export function Home() {
           <div>
             <h3>On your own</h3>
             <p>
-              Race the clock in Rapid Fire, keep a streak alive in Survival Mode
-              or solve the Daily Challenge.
+              Try the Daily Challenge. Everyone gets the same questions until
+              midnight UTC.
             </p>
             <h3>With friends</h3>
             <p>
-              Invite a rival to a 1v1 Battle or pool your points in Team Battle.
+              Invite a rival to a duel or compete in a room of up to 25 players.
               All points are virtual.
             </p>
           </div>

@@ -6,6 +6,8 @@ import type {
   State,
 } from "../../../packages/validation/practice";
 import { grade, points, sum } from "./grading";
+import { fp } from "./studio";
+import { rewards } from "../../../packages/validation/arena";
 export type Data = {
   s: State;
   cfg: Config;
@@ -82,7 +84,7 @@ export function score({ s, cfg, qs }: Data): Result {
 export async function persist(db: D1Database, d: Data, rev: number) {
   const { s } = d;
   if (s.finished) d.summary = score(d);
-  const change = await db
+  const write = db
     .prepare(
       "UPDATE practice SET progress=?,summary=?,finished=?,rev=?,updated=? WHERE id=? AND rev=? AND finished=0",
     )
@@ -94,9 +96,47 @@ export async function persist(db: D1Database, d: Data, rev: number) {
       Date.now(),
       s.id,
       rev,
-    )
-    .run();
-  return !!change.meta.changes;
+    );
+  if (!s.finished || !d.summary) return !!(await write.run()).meta.changes;
+  const quiz = rubric(d.cfg, d.qs);
+  const attempted = await Promise.all(
+    s.items
+      .filter((i) => i.value.length)
+      .map(async (i) => {
+        const q = d.qs[i.index]!;
+        return [await fp(q), +(points(i, q, quiz) > 0)];
+      }),
+  );
+  const stats = d.summary;
+  const [change] = await db.batch([
+    write,
+    db
+      .prepare(
+        "INSERT OR IGNORE INTO practice_credit SELECT p.owner,json_extract(j.value,'$[0]'),p.id,json_extract(j.value,'$[1]') FROM practice p,json_each(?) j WHERE p.id=? AND p.finished=? AND p.rev=? AND NOT EXISTS (SELECT 1 FROM activity WHERE owner=p.owner AND event=p.id)",
+      )
+      .bind(JSON.stringify(attempted), s.id, s.finished, s.rev),
+    db
+      .prepare(
+        "INSERT OR IGNORE INTO players SELECT owner,'Player '||upper(hex(randomblob(5))) FROM practice WHERE id=?",
+      )
+      .bind(s.id),
+    db
+      .prepare(
+        "INSERT OR IGNORE INTO activity SELECT owner,id,'Practice','Practice',date(finished/1000,'unixepoch'),finished,?,?,?,'Completed',coalesce((SELECT sum(hit)*?+? FROM practice_credit WHERE owner=p.owner AND event=p.id),0),? FROM practice p WHERE id=? AND finished=? AND rev=?",
+      )
+      .bind(
+        stats.correct,
+        attempted.length,
+        s.items.length,
+        rewards.correct,
+        rewards.practice,
+        stats.elapsed * 1000,
+        s.id,
+        s.finished,
+        s.rev,
+      ),
+  ]);
+  return !!change!.meta.changes;
 }
 export async function expire(db: D1Database, id: string) {
   const d = await load(db, id);

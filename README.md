@@ -1,5 +1,7 @@
 # QuizTantra
 
+[Gaming Arena](http://localhost:8787/arena) supports real-time duels, groups of up to 25 and a shared Daily Challenge. Read [rules, XP, privacy and manual testing](docs/GAMING_ARENA.md). Run `npm run dev` from the root for the integrated local app.
+
 [Practice Studio](http://localhost:8787/practice) offers private learning sessions and timed mock tests. [Setup, scoring and sharing](docs/PRACTICE.md).
 
 [AI Studio](http://localhost:8787/ai-studio) creates reviewable private drafts. See [local model setup and limitations](docs/AI_STUDIO.md).
@@ -49,7 +51,7 @@ Playwright starts a temporary server on port 8793 for the production build and u
 
 - / includes the assessment preview, planned features, subject links, sample lobby, privacy information and FAQ.
 - /tests supports a category query and local search. /join admits eligible participants into live rooms.
-- /register, /verify-email, /resend, /login, /forgot-password and /reset-password support identity workflows. /dashboard, /settings and /admin enforce access checks. /ai-studio, /arena and /classrooms remain planned. Unknown paths show a recovery link.
+- /register, /verify-email, /resend, /login, /forgot-password and /reset-password support identity workflows. /dashboard, /settings and /admin enforce access checks. /classrooms remains planned. Unknown paths show a recovery link.
 
 ## Start here
 

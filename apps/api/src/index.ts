@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { Failure, limit, local, lookup, ok, refuse, type App } from "./core";
 import exams from "./exams";
+import arena from "./arena";
+export { GameRoom } from "./game";
 import live from "./live";
 export { ExamRoom } from "./room";
 export { Solo } from "./solo";
@@ -91,6 +93,7 @@ app.use("*", async (c, next) => {
     await limit(c, "account-" + c.req.path.split("/")[3], user.id, 100);
   await next();
 });
+app.route("/api/v1/arena", arena);
 app.route("/api/v1/exams", exams);
 app.route("/api/v1/rooms", live);
 app.route("/api/v1/studio", studio);

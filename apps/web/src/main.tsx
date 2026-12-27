@@ -16,6 +16,7 @@ const Exam = lazy(() => import("./exam/Exam"));
 const Live = lazy(() => import("./live/Live"));
 const Studio = lazy(() => import("./studio/Studio"));
 const AIStudio = lazy(() => import("./ai/AIStudio"));
+const Arena = lazy(() => import("./arena/Arena"));
 const Practice = lazy(() => import("./practice/Practice"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Account = lazy(() => import("./pages/Account"));
@@ -80,7 +81,8 @@ createRoot(document.getElementById("root")!).render(
               ].map((path) => (
                 <Route key={path} path={path} element={<Practice />} />
               ))}
-              {["classrooms", "arena"].map((path) => (
+              <Route path="arena/:id?" element={<Arena />} />
+              {["classrooms"].map((path) => (
                 <Route path={path} key={path} element={<Information />} />
               ))}
             </Route>

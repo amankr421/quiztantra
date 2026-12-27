@@ -59,6 +59,7 @@ export async function practice(api, other, quiz, draft, sql) {
   assert.equal(r.summary.bookmarks, 1);
   assert.equal(r.review.length, 2);
   assert.deepEqual((await save(id, 5, { submit: true })).summary, r.summary);
+  assert.equal((await api("arena/profile")).xp, 10);
   const link = await api("practice/share", { id, enable: true });
   const shared = await other("practice/public", link);
   assert.equal(shared.score, -0.25);
@@ -116,6 +117,10 @@ export async function practice(api, other, quiz, draft, sql) {
     (await save(manual, 0, { value: [val], submit: true })).summary.score,
     1,
   );
+  const profile = await api("arena/profile");
+  assert.ok(profile.badges.includes("First practice"));
+  assert.equal(profile.history.find((x) => x.event === manual).xp, 0);
+  assert.equal(await sql("SELECT count(*) n FROM activity").first("n"), 3);
   const ai = await start({
     kind: "AI",
     id: draft.id,

@@ -1,0 +1,262 @@
+.sprint {
+  padding: clamp(24px, 5vw, 68px) 0 100px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.sprint h1 {
+  font-size: clamp(2.5rem, 5vw, 4.8rem);
+  margin: 0.22em 0;
+}
+.sprint h2,
+.sprint h3,
+.ar-clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.65rem;
+}
+.sprint h3 {
+  font-size: 1.2rem;
+}
+.sprint p {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.sprint section,
+.sprint form,
+.sprint article,
+.ar-code {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+}
+.sprint section {
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+}
+.sprint aside {
+  min-width: 0;
+}
+.ar-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 6%;
+}
+.ar-title,
+.ar-row,
+.ar-actions,
+.ar-earned {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ar-title,
+.ar-row {
+  justify-content: space-between;
+}
+.ar-title {
+  margin-bottom: 32px;
+}
+.ar-title > div:last-child {
+  min-width: min(260px, 100%);
+}
+.ar-kicker,
+.ar-code span:first-child {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 800;
+}
+.ar-tabs,
+.ar-options,
+.ar-fields,
+.ar-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.ar-tabs button,
+.ar-options button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  min-height: 64px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+.sprint button[aria-pressed="true"],
+.ar-clock {
+  background: var(--lime);
+  color: #151615;
+  border-color: #151615;
+}
+.ar-fields,
+.ar-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sprint label {
+  display: grid;
+  font-size: 0.9rem;
+  gap: 5px;
+  min-width: 0;
+}
+.sprint input,
+.sprint select {
+  background: var(--page);
+  border: 1px solid var(--edge);
+  padding: 10px;
+  border-radius: 5px;
+  width: 100%;
+  font-size: 1rem;
+}
+.sprint .ar-daily {
+  background: #1d2118;
+  color: white;
+  padding: 30px;
+  border-radius: 6px;
+  border-top: 5px solid var(--lime);
+}
+.ar-daily p {
+  color: #dedfd7;
+}
+.ar-daily .ar-kicker {
+  color: var(--lime);
+}
+.ar-daily h2 {
+  font-size: 2.1rem;
+}
+.ar-daily .btn,
+.ar-code .btn {
+  justify-self: start;
+}
+.sprint progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  margin: 8px 0;
+  background: var(--line);
+  accent-color: var(--focus);
+}
+.sprint progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.sprint progress::-webkit-progress-value {
+  background: var(--focus);
+}
+.ar-stats {
+  margin: 4px 0 12px;
+  font-size: 0.9rem;
+}
+.ar-stats strong,
+.ar-code strong {
+  display: block;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  letter-spacing: -0.05em;
+}
+.ar-row + .ar-row,
+.sprint article {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.sprint a:not(.btn),
+.sprint summary {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sprint [role="alert"] {
+  color: var(--error);
+  margin: 12px 0;
+}
+.ar-code {
+  background: var(--paper);
+  padding: 20px;
+  gap: 10px;
+}
+.ar-count,
+.ar-score {
+  font-weight: 800;
+  font-size: 2rem;
+  letter-spacing: -0.05em;
+}
+.ar-count strong,
+.ar-score {
+  display: block;
+  font-size: 6rem;
+  line-height: 1.15;
+}
+.ar-score small {
+  font-size: 2rem;
+}
+.ar-clock {
+  padding: 6px 12px;
+}
+.sprint .ar-question {
+  font-size: clamp(1.65rem, 3vw, 2.55rem);
+  margin: 1em 0;
+}
+.ar-options button {
+  justify-content: start;
+  font-size: 1.55rem;
+  padding: 20px;
+  gap: 20px;
+}
+.ar-options span {
+  font-size: 1rem;
+  border-right: 1px solid var(--edge);
+  padding-right: 16px;
+}
+.ar-options button:enabled:hover,
+.ar-tabs button:hover {
+  border-color: var(--focus);
+}
+@media (max-width: 900px) {
+  .ar-grid {
+    grid-template-columns: 100%;
+    gap: 0;
+  }
+  .ar-tabs button {
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.84rem;
+    padding: 10px 0;
+  }
+  .ar-tabs {
+    gap: 4px;
+  }
+  .sprint .ar-daily {
+    padding: 20px;
+  }
+  .ar-options button {
+    padding: 12px;
+    gap: 10px;
+  }
+  .ar-options span {
+    padding-right: 8px;
+  }
+  .sprint .ar-question {
+    margin: 0.35em 0;
+  }
+  .sprint section {
+    gap: 14px;
+  }
+}
+@media (max-width: 460px) {
+  .ar-fields {
+    grid-template-columns: 100%;
+  }
+  .ar-code strong {
+    font-size: 1.35rem;
+  }
+  .ar-actions .btn {
+    flex-shrink: 1;
+  }
+  .sprint h2 {
+    font-size: 1.5rem;
+  }
+}

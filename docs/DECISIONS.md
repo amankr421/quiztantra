@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 8 · Casual competition
+
+The approved sequence moves gaming ahead of postponed ML work. Use a separate room authority so casual play never inherits fullscreen, integrity events or formal results. Keep score changes hidden until a round closes. A dedicated original question bank keeps private material and exam keys out of shared games. Public aliases separate competition from profile names. UTC governs the daily deck and rankings, while the learner's time zone governs streaks. See [Arena](GAMING_ARENA.md) for policy and limitations. Approval is required before pushing this phase.
+
 ## Phase 7.1 · Private self-practice
 
 Use [practice sessions](PRACTICE.md) with private snapshots independent of hosted quiz releases. Only active owned works and the author's AI drafts are eligible. The Worker reuses solo initialization and commands, option mapping, validation and decimal grading. A D1 revision guard serializes saves against the timer and competing tabs. A separate name on the existing Solo binding schedules each timed session without adding hosted attempts. Released learning responses remain locked even when revisited. Aggregate-only sharing uses a revocable digest. No hosted model, monitoring or new paid service.

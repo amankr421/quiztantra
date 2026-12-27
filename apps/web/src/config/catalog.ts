@@ -23,10 +23,6 @@ export const categories = [
   ["Placement Preparation", BriefcaseBusiness],
 ] as const;
 export const planned = {
-  "/arena": [
-    "Gaming Arena",
-    "Private battles and daily challenges are planned. No rooms are open yet.",
-  ],
   "/classrooms": [
     "Classrooms",
     "Teachers will be able to assign tests and review submissions for their own classes.",

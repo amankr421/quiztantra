@@ -1,5 +1,11 @@
 # Proposed HTTP and socket contracts
 
+## Phase 8 · Gaming Arena
+
+Under `/api/v1/arena`, existing session, permission, origin and CSRF checks apply. POST create accepts rules, optional password string and match flag. POST daily starts or resumes the day's ranked attempt and subsequently opens unranked replays. POST move accepts an id and a strict join, ready, remove, leave, start or answer command. Answers carry a zero-based round and option index. A stale command returns 409. GET game/:id returns a member projection. GET stream/:id upgrades for active members from the configured origin. WebSocket messages only request a refresh.
+
+GET profile supports kind, offset and IANA zone. GET board takes type and offset. Per-account minute buckets allow 12 creations, 15 daily starts, 35 joins, 10 password attempts per room, 180 play commands, 600 state reads, 50 socket upgrades, 80 profile reads and 90 board reads. See [Arena](GAMING_ARENA.md) for ranking rules and disclosures.
+
 ## Phase 7.1 · Practice
 
 Under /api/v1/practice, GET /?page=0 lists owner history, GET /:id returns a private session and POST /start accepts a client UUID, settings and an owned material selection or validated manual items. POST /save accepts id and a revisioned change including current answers, review and bookmark flags and at most one action. Re-read on 409. Only the current prompt, checked feedback or finished review is projected. POST /share accepts id and enable. POST /public resolves a capability from the JSON body into aggregate numbers only. See [practice rules](PRACTICE.md).
