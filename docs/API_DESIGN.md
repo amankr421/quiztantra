@@ -1,5 +1,11 @@
 # Proposed HTTP and socket contracts
 
+## Phase 8.1 · Educational games
+
+Under the authenticated Arena prefix, GET catalog lists subjects and owner sources. POST import resolves an existing source or validated bank settings. POST design creates a UUID at version zero or conditionally updates the expected version. GET design/:id and POST archive require ownership. GET queue, GET queue/:id and POST decision require the existing verified moderator grant. Public versions require an independent decision. POST identity reserves a display name and avatar.
+
+POST launch accepts official settings, an owned design version or a finished participant snapshot for retry. The original move endpoint also accepts flip with a turn number and card index, hint with a round, and guess with a round and text. A client cannot set the score. Profile accepts an optional event for the owner's best comparison. Board supports mode names and Custom-prefixed mode names. See [manual steps](ARCADE.md).
+
 ## Phase 8 · Gaming Arena
 
 Under `/api/v1/arena`, existing session, permission, origin and CSRF checks apply. POST create accepts rules, optional password string and match flag. POST daily starts or resumes the day's ranked attempt and subsequently opens unranked replays. POST move accepts an id and a strict join, ready, remove, leave, start or answer command. Answers carry a zero-based round and option index. A stale command returns 409. GET game/:id returns a member projection. GET stream/:id upgrades for active members from the configured origin. WebSocket messages only request a refresh.

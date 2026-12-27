@@ -18,6 +18,7 @@ import {
   counts,
   clocks,
   boards,
+  subjects,
   rewards,
   daily,
   type Rules,
@@ -30,6 +31,8 @@ import { levels } from "../../../../packages/validation/studio";
 import { Battle } from "./Battle";
 import "./arena.css";
 
+import { Arcade, Setup, Avatar } from "./Arcade";
+import { modes } from "../../../../packages/validation/arcade";
 export default function Arena() {
   const user = useSession(),
     { id } = useParams(),
@@ -51,7 +54,9 @@ export default function Arena() {
     );
   return (
     <div className="wrap sprint" key={user.data.id}>
-      {id ? (
+      {id === "creator" || id === "play" ? (
+        <Setup creator={id === "creator"} />
+      ) : id ? (
         <Battle key={id} id={id} />
       ) : (
         <Hub key={hash} invite={hash.slice(1)} />
@@ -154,9 +159,11 @@ function Hub({ invite }: { invite: string }) {
       <div className="ar-row" key={r.code}>
         <div>
           <b>
-            {d.capacity === 1
-              ? "Daily Challenge"
-              : d.topic + " · " + d.difficulty}
+            {d.spec
+              ? d.spec.title + " · " + d.topic
+              : d.capacity === 1
+                ? "Daily Challenge"
+                : d.topic + " · " + d.difficulty}
           </b>
           <p>
             {r.phase} · {r.seats}/{d.capacity} · {d.count} × {d.seconds}s
@@ -192,6 +199,7 @@ function Hub({ invite }: { invite: string }) {
         </div>
         <div>
           <b>
+            <Avatar name={p.avatar} />
             {p.alias} · Level {1 + Math.floor(p.xp / rewards.level)}
           </b>
           <progress
@@ -204,6 +212,7 @@ function Hub({ invite }: { invite: string }) {
           </p>
         </div>
       </header>
+      <Arcade p={p} />
       {p.active.length > 0 && (
         <section>
           <h2>Back in play</h2>
@@ -274,12 +283,15 @@ function Hub({ invite }: { invite: string }) {
                     rules.category,
                     Object.keys(topics),
                     (v) => {
-                      const category = v as Rules["category"];
+                      const category = v as keyof typeof topics;
                       set({ ...rules, category, topic: topics[category][0] });
                     },
                   )}
-                  {pick("Topic", rules.topic, topics[rules.category], (topic) =>
-                    set({ ...rules, topic }),
+                  {pick(
+                    "Topic",
+                    rules.topic,
+                    topics[rules.category as keyof typeof topics],
+                    (topic) => set({ ...rules, topic }),
                   )}
                   {pick("Difficulty", rules.difficulty, levels, (v) =>
                     set({ ...rules, difficulty: v as Rules["difficulty"] }),
@@ -389,7 +401,9 @@ function Hub({ invite }: { invite: string }) {
             >
               {p.played
                 ? "Practise again"
-                : p.active.some((x) => x.config.capacity === 1)
+                : p.active.some(
+                      (x) => !x.config.spec && x.config.capacity === 1,
+                    )
                   ? "Resume challenge"
                   : "Play daily"}
             </Button>
@@ -451,10 +465,22 @@ function Hub({ invite }: { invite: string }) {
       <div className="ar-grid">
         <section>
           <h2>Activity & history</h2>
-          {pick("Show", kind, ["All", "Battle", "Daily", "Practice"], (v) => {
-            filter(v);
-            page(0);
-          })}
+          {pick(
+            "Show",
+            kind,
+            [
+              "All",
+              "Battle",
+              "Daily",
+              "Practice",
+              ...modes,
+              ...modes.map((m) => "Custom " + m),
+            ],
+            (v) => {
+              filter(v);
+              page(0);
+            },
+          )}
           {!p.history.length && (
             <p>Completed games and practice rewards will appear here.</p>
           )}
@@ -462,7 +488,13 @@ function Hub({ invite }: { invite: string }) {
             <div className="ar-row" key={h.event}>
               <div>
                 <b>
-                  {h.category} · {h.outcome}
+                  {h.kind === "Battle" ||
+                  h.kind === "Daily" ||
+                  h.kind === "Replay" ||
+                  h.kind === "Practice"
+                    ? h.category
+                    : h.kind}{" "}
+                  · {h.outcome}
                 </b>
                 <p>
                   {h.day} · {h.hits}/{h.total} · +{h.xp} XP
@@ -522,13 +554,14 @@ function Ranks() {
     gcTime: 0,
     staleTime: 0,
   });
-  const unit =
-    type === "Battles"
+  const unit = modes.some((m) => m === type || "Custom " + m === type)
+    ? "points"
+    : type === "Battles"
       ? "wins"
       : type === "Daily Challenge"
         ? "correct"
-        : type === "Computing" || type === "Mathematics"
-          ? "battle XP"
+        : subjects.some((x) => x === type)
+          ? "subject XP"
           : "XP";
   return (
     <section>

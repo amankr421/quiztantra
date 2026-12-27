@@ -1,5 +1,7 @@
 # D1 logical design
 
+Migration 0011 adds owner-versioned blueprints, game_reviews keyed by version, optional gamer names and avatars, and records keyed by owner and game. Game scores and credits share the existing completion transaction. Official and custom bests use distinct partitions. Earlier battle results seed personal records without changing activity or awarding XP. No exam, identity or AI tables change. Existing empty and waiting lobbies still expire under the original room policy.
+
 Migration 0010 adds games with an indexed lobby directory and pinned match JSON, game_members for active resume, players for unique public aliases, activity for results and XP keyed by owner and event, and practice_credit with unique owner and question fingerprint. Completion batches update snapshots and insert credit together. The room keeps private invitation material only while waiting. Completed snapshots remain for member review. No changes to existing rows or automatic historical awards. The GAMES Durable Object binding uses SQLite migration v4.
 
 Migration 0009 adds practice for owner snapshots, progress, timestamps, summaries and unique share digests, plus ai_seen for per-owner generated prompt fingerprints with cascading draft deletion. Existing hosted releases, attempts, live seats, drafts and accounts are untouched.

@@ -1,5 +1,13 @@
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./core";
+import { extra, stats, prepare, specialMove, answered } from "./rounds";
+import {
+  memory,
+  rapid,
+  survival,
+  word,
+  totalClock,
+} from "../../../packages/validation/arcade";
 import { deck } from "./arena-bank";
 import { safe } from "./studio";
 import { points } from "./grading";
@@ -11,13 +19,23 @@ import {
   type Move,
 } from "../../../packages/validation/arena";
 
-type Player = {
+export type Player = {
+  avatar?: string;
+  flips?: number[];
+  hints?: number[];
+  completed?: number;
   uid: string;
   alias: string;
   ready: boolean;
-  answers: Record<number, { choice: number; ms: number; hit: boolean }>;
+  answers: Record<
+    number,
+    { text?: string; choice: number; ms: number; hit: boolean }
+  >;
 };
-type Match = {
+export type Match = {
+  awards?: Record<string, number>;
+  cards?: number[];
+  scrambles?: string[];
   invite?: string;
   code: string;
   config: Rules;
@@ -33,6 +51,7 @@ type Match = {
   blocked: string[];
 };
 type Init = {
+  questions?: Question[];
   invite?: string;
   config: Rules;
   ranked: boolean;
@@ -54,37 +73,31 @@ export async function readGame(
 function standings(m: Match) {
   const finished = m.phase === "finished";
   const rows = m.players
-    .map((p) => {
-      const answers = Object.entries(p.answers).filter(([i]) => +i < m.round);
-      const hits = answers.filter(([, a]) => a.hit).length,
-        attempts = answers.length;
-      return {
-        alias: p.alias,
-        ready: p.ready,
-        answered: !!p.answers[m.round],
-        attempts,
-        hits,
-        elapsed:
-          answers.reduce((t, [, a]) => t + a.ms, 0) +
-          (m.round - attempts) * m.config.seconds * 1000,
-        outcome: "",
-        xp: 0,
-      };
-    })
-    .sort((a, b) => b.hits - a.hits || a.alias.localeCompare(b.alias));
+    .map((p) => stats(m, p))
+    .sort((a, b) => b.score - a.score || a.alias.localeCompare(b.alias));
   if (finished) {
-    const top = rows[0]!.hits,
-      tied = rows[1]?.hits === top;
+    const top = rows[0]!.score,
+      tied = rows[1]?.score === top;
     const contested =
       rows.filter((p) => p.attempts >= Math.ceil(m.config.count / 2)).length >=
       2;
     for (const p of rows) {
       const complete = p.attempts >= Math.ceil(m.config.count / 2);
-      if (m.config.capacity === 1) {
+      if (m.config.spec) {
+        p.outcome =
+          m.config.capacity === 1
+            ? "Complete"
+            : p.score < top
+              ? "Loss"
+              : tied
+                ? "Draw"
+                : "Win";
+        p.xp = m.awards?.[p.alias] ?? 0;
+      } else if (m.config.capacity === 1) {
         p.outcome = m.ranked ? "Ranked" : "Practice";
         if (m.ranked && p.attempts === m.config.count) p.xp = rewards.daily;
       } else {
-        p.outcome = p.hits < top ? "Loss" : tied ? "Draw" : "Win";
+        p.outcome = p.score < top ? "Loss" : tied ? "Draw" : "Win";
         if (complete && contested)
           p.xp = rewards.battle + (p.outcome === "Win" ? rewards.win : 0);
       }
@@ -116,12 +129,20 @@ export function present(m: Match, uid: string): Game | undefined {
       phase === "playing" && now >= start && now < until
         ? safe(m.questions[round]!)
         : undefined,
+    ...extra(m, p),
     review:
       phase === "finished"
         ? m.questions.map((q, i) => ({
             title: q.title,
             answer: q.answers[0]!,
-            chosen: q.options[p.answers[i]?.choice ?? -1],
+            chosen:
+              p.answers[i]?.text ??
+              (config.spec?.mode === memory
+                ? p.answers[i]
+                  ? "Matched"
+                  : undefined
+                : q.options[p.answers[i]?.choice ?? -1]),
+            code: q.code,
             why: q.explanation,
           }))
         : undefined,
@@ -130,7 +151,17 @@ export function present(m: Match, uid: string): Game | undefined {
 function advance(m: Match, now: number) {
   if (m.phase === "lobby" && now >= m.until) m.phase = "closed";
   while (m.phase === "playing" && now >= m.until) {
-    if (++m.round === m.config.count) {
+    const mode = m.config.spec?.mode;
+    if (mode && totalClock(mode)) {
+      m.round = m.config.count;
+      m.phase = "finished";
+      break;
+    }
+    m.round++;
+    if (
+      m.round === m.config.count ||
+      (mode === survival && m.players.every((p) => !stats(m, p).lives))
+    ) {
       m.phase = "finished";
       break;
     }
@@ -144,21 +175,40 @@ function change(
   input: Exclude<Move, { action: "join" }>,
   now: number,
 ) {
+  if (
+    input.action === "flip" ||
+    input.action === "hint" ||
+    input.action === "guess"
+  ) {
+    const problem = specialMove(m, p, input, now);
+    if (!problem) advance(m, now);
+    return problem;
+  }
   if (input.action === "answer") {
+    const mode = m.config.spec?.mode,
+      fast = mode === rapid,
+      i = fast ? answered(p) : m.round;
+    if (
+      mode === memory ||
+      mode === word ||
+      (mode === survival && !stats(m, p).lives) ||
+      !m.questions[i]?.options[input.choice]
+    )
+      return "Invalid choice.";
     if (
       m.phase !== "playing" ||
-      m.round !== input.round ||
+      i !== input.round ||
       now < m.start ||
       now >= m.until
     )
       return "This round is closed.";
-    if (p.answers[m.round]) return "Answer already locked.";
-    const q = m.questions[m.round]!;
+    if (p.answers[i]) return "Answer already locked.";
+    const q = m.questions[i]!;
     const hit =
       points(
         {
           index: 0,
-          order: [0, 1, 2, 3],
+          order: q.options.map((_, j) => j),
           value: [String(input.choice)],
           marked: false,
           visited: true,
@@ -168,8 +218,20 @@ function change(
         q,
         { ...blankQuiz(), items: [{ id: "", version: 1, marks: 1 }] },
       ) > 0;
-    p.answers[m.round] = { choice: input.choice, ms: now - m.start, hit };
-    if (m.players.every((x) => x.answers[m.round])) {
+    p.answers[i] = { choice: input.choice, ms: now - m.start, hit };
+    if (fast) {
+      if (answered(p) === m.config.count) p.completed = now;
+      if (m.players.every((x) => x.completed)) {
+        m.until = now;
+        advance(m, now);
+      }
+      return;
+    }
+    if (
+      m.players.every(
+        (x) => x.answers[m.round] || (mode === survival && !stats(m, x).lives),
+      )
+    ) {
       m.until = now;
       advance(m, now);
     }
@@ -211,6 +273,15 @@ export class GameRoom extends DurableObject<Env> {
       await db.prepare("DELETE FROM games WHERE code=?").bind(code).run();
     } else {
       const pending = phase !== "finished";
+      const spec = config.spec;
+      if (!pending && spec && !spec.custom) {
+        m.awards = Object.fromEntries(
+          players.map((p) => [
+            p.alias,
+            !stats(m, p).hits ? 0 : Math.min(50, stats(m, p).hits * 5),
+          ]),
+        );
+      }
       if (pending) {
         await this.ctx.storage.put("code", code);
         await this.ctx.storage.setAlarm(m.until);
@@ -252,9 +323,15 @@ export class GameRoom extends DurableObject<Env> {
           return [
             p.uid,
             code,
-            solo ? (m.ranked ? "Daily" : "Replay") : "Battle",
-            solo ? "Daily" : config.category,
-            solo ? m.day : utc(m.until),
+            spec
+              ? (spec.custom ? "Custom " : "") + spec.mode
+              : solo
+                ? m.ranked
+                  ? "Daily"
+                  : "Replay"
+                : "Battle",
+            solo && !spec ? "Daily" : config.category,
+            solo && !spec ? m.day : utc(m.until),
             m.until,
             r.hits,
             r.attempts,
@@ -276,7 +353,43 @@ export class GameRoom extends DurableObject<Env> {
             .bind(JSON.stringify(results)),
         );
       }
-      await db.batch(ops);
+      if (!pending) {
+        const results = players.map((p) => [p.uid, stats(m, p).score]);
+        const mode =
+          spec?.mode ?? (config.capacity === 1 ? "Daily" : "Quiz Battle");
+        ops.push(
+          db
+            .prepare(
+              "INSERT OR IGNORE INTO records SELECT json_extract(value,'$[0]'),?,?,?,json_extract(value,'$[1]'),?,? FROM json_each(?)",
+            )
+            .bind(
+              code,
+              mode,
+              +(spec?.custom ?? false),
+              config.topic,
+              utc(m.until),
+              JSON.stringify(results),
+            ),
+        );
+      }
+      // Apply the daily bonus condition in the same D1 transaction as the receipt.
+      if (!pending && spec && !spec.custom) {
+        ops.push(
+          db
+            .prepare(
+              "UPDATE activity SET xp=0 WHERE event=? AND EXISTS(SELECT 1 FROM records r WHERE r.owner=activity.owner AND r.event<>activity.event AND r.mode=? AND r.custom=0 AND r.day=activity.day AND EXISTS(SELECT 1 FROM activity prior WHERE prior.owner=r.owner AND prior.event=r.event AND prior.xp>0))",
+            )
+            .bind(code, spec.mode),
+          db
+            .prepare(
+              "UPDATE games SET state=json_set(state,'$.awards',(SELECT json_group_object(json_extract(p.value,'$.alias'),a.xp) FROM json_each(games.state,'$.players') p JOIN activity a ON a.owner=json_extract(p.value,'$.uid') AND a.event=games.code)) WHERE code=? RETURNING json_extract(state,'$.awards') awards",
+            )
+            .bind(code),
+        );
+      }
+      const receipt = await db.batch<{ awards: string }>(ops);
+      if (!pending && spec && !spec.custom)
+        m.awards = JSON.parse(receipt.at(-1)!.results[0]!.awards);
     }
     const terminal = phase === "closed" || phase === "finished";
     // Invalidate only. Fresh authenticated reads deliver member-specific fields.
@@ -348,6 +461,11 @@ export class GameRoom extends DurableObject<Env> {
     return this.ctx.blockConcurrencyWhile(async () => {
       let m = await readGame(this.env.DB, code);
       const player: Player = { uid, alias, answers: {}, ready: false };
+      if (!m || input?.action === "join")
+        player.avatar =
+          (await this.env.DB.prepare("SELECT avatar FROM gamer WHERE owner=?")
+            .bind(uid)
+            .first<string>("avatar")) ?? "Rocket";
       const now = Date.now();
       if (!m) {
         if (!init) return "Room not found or expired.";
@@ -361,13 +479,14 @@ export class GameRoom extends DurableObject<Env> {
           phase: solo ? "playing" : "lobby",
           start: now + 3000,
           until: now + (solo ? 3000 + init.config.seconds * 1000 : 1800000),
-          questions: await deck(
-            init.config,
-            solo ? init.day : crypto.randomUUID(),
-          ),
+          questions:
+            init.questions ??
+            (await deck(init.config, solo ? init.day : crypto.randomUUID())),
         };
+        prepare(m);
         await this.save(m);
       } else {
+        if (init?.invite) return "Room code collision. Create again.";
         if (m.phase !== "finished" && now >= m.until) {
           advance(m, now);
           await this.save(m);

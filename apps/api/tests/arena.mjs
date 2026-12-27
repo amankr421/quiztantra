@@ -171,6 +171,157 @@ try {
     ),
   );
   assert.equal(paired[0].code, paired[1].code);
+  const test = people[8].api;
+  await test("identity", { name: "Admin", avatar: "Cat" }, 400);
+  await test("identity", { name: "LimeCat", avatar: "Cat" });
+  await people[9].api("identity", { name: "limecat", avatar: "Fish" }, 409);
+  const config = {
+    ...rules,
+    mode: "Quiz Battle",
+    capacity: 1,
+    count: 1,
+    public: false,
+    shuffle: false,
+    mix: false,
+    instant: true,
+    lives: 3,
+    positive: 1,
+    negative: 0.25,
+  };
+  const catalog = await test("catalog");
+  let total = 0;
+  for (const t of catalog.topics) {
+    const pool = await test("import", {
+      settings: {
+        ...config,
+        category: t.category,
+        topic: t.topic,
+        count: t.size,
+      },
+    });
+    assert.equal(pool.length, t.size);
+    assert.equal(
+      new Set(pool.map((x) => x.title + x.code)).size,
+      t.size,
+      t.topic,
+    );
+    for (const q of pool) {
+      assert.equal(q.options.filter((o) => o === q.answers[0]).length, 1);
+      if (t.type === "Math") {
+        const nums = q.title.match(/[0-9]+(?:[.][0-9]+)?/g)?.map(Number) ?? [];
+        const [a, b, c] = nums;
+        const expected = {
+          "Add and subtract": a + b - c,
+          "Multiply and divide": (a / b) * c,
+          Fractions: (a * c) / b,
+          Decimals: (10 * a + 7) / 10,
+          Percentages: (b * 15) / 100,
+          Ratios: (b * c) / a,
+          Algebra: (c + b) / a,
+          "Number systems": parseInt(q.title.split(" ")[2], 16),
+          "Mental maths": a * b,
+        };
+        assert.equal(+q.answers[0], +expected[t.topic].toFixed(2), t.topic);
+      }
+    }
+    total += pool.length;
+  }
+  console.log(total, "catalog entries checked");
+  const doc = {
+    title: "Private",
+    description: "snapshot",
+    settings: config,
+    items: await test("import", { settings: config }),
+  };
+  const draft = { id: randomUUID(), version: 0, reviewed: true, doc };
+  await test("design", draft);
+  await test("design", draft, 409);
+  await people[9].api("design/" + draft.id, undefined, 404);
+  const custom = await test("launch", {
+    source: { id: draft.id, version: 1, solo: true },
+    password: "",
+  });
+  const key = doc.items[0].title;
+  doc.items[0].title = "Updated item";
+  await test("design", { ...draft, version: 1 });
+  const state = async (id) =>
+    JSON.parse(
+      await sql("SELECT state FROM games WHERE code=?", id).first("state"),
+    );
+  assert.equal((await state(custom.code)).questions[0].title, key);
+  const official = await Promise.all(
+    [1, 2].map(() =>
+      test("launch", { source: { settings: config }, password: "" }),
+    ),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 3100));
+  async function answer(g, correct) {
+    const q = (await state(g.code)).questions[0];
+    const input = {
+      action: "answer",
+      round: 0,
+      choice: q.options.findIndex((o) => (o === q.answers[0]) === correct),
+    };
+    const result = await test("move", { id: g.code, input });
+    await test("move", { id: g.code, input }, 409);
+    return result.players[0];
+  }
+  const results = await Promise.all(official.map((g) => answer(g, true)));
+  assert.equal(
+    results.reduce((n, r) => n + r.xp, 0),
+    5,
+  );
+  const own = await answer(custom, false);
+  assert.equal(own.xp, 0);
+  assert.equal(own.score, -0.25);
+  assert.equal(
+    (await test("board?type=Custom%20Quiz%20Battle")).rows[0].points,
+    -0.25,
+  );
+  assert.equal((await test("board?type=Quiz%20Battle")).rows[0].points, 1);
+  assert.equal((await test("profile")).alias, "LimeCat");
+  await test("archive", { id: draft.id, version: 2 });
+  await test("design/" + draft.id, undefined, 404);
+  console.log(
+    "Distinct names, immutable content, concurrent XP, negative marking, custom ranking separation and archive passed",
+  );
+  const pub = {
+    ...draft,
+    id: randomUUID(),
+    doc: { ...doc, settings: { ...config, capacity: 2, public: true } },
+  };
+  const pending = await test("design", pub);
+  assert.equal(pending.status, "Pending");
+  const request = {
+    source: { id: pub.id, version: 1, solo: false },
+    password: "",
+  };
+  await test("launch", request, 403);
+  const decision = { id: pub.id, version: 1, status: "Approved" };
+  await test("decision", decision, 403);
+  // Temporary moderator permission and MFA fixture in this disposable harness only.
+  await sql(
+    "INSERT INTO role_permissions VALUES('student','content.review')",
+  ).run();
+  await sql(
+    "UPDATE sessions SET mfa=1 WHERE user_id IN (?,?)",
+    people[8].uid,
+    people[9].uid,
+  ).run();
+  await test("decision", decision, 409);
+  await people[9].api("decision", decision);
+  const hosted = await test("launch", request);
+  assert.equal(hosted.config.public, true);
+  await people[10].api("move", { id: hosted.invite, input: join });
+  await test("design", { ...pub, version: 1 });
+  await test(
+    "launch",
+    { ...request, source: { ...request.source, version: 2 } },
+    403,
+  );
+  console.log(
+    "Moderator separation, public invite and edit invalidation passed",
+  );
   const ranked = await Promise.all([api("daily", {}), api("daily", {})]);
   assert.equal(ranked[0].code, ranked[1].code);
   console.log(

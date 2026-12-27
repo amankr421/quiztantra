@@ -2,11 +2,15 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Timer, Trophy, ArrowLeft, Copy } from "lucide-react";
-import { api, useRetry, RequestFailure } from "@/lib/session";
+import { client, api, useRetry, RequestFailure } from "@/lib/session";
 import { Loading, Notice } from "@/components/ui/common";
 import { Button } from "@/components/ui/button";
 import type { Game, Move } from "../../../../packages/validation/arena";
 
+import { Play, Report, Code } from "./Play";
+import { ResultCard } from "./ResultCard";
+import { Avatar } from "./Arcade";
+import { QRCodeSVG } from "qrcode.react";
 function useStream(id: string, active: boolean, refresh: () => unknown) {
   const [live, set] = useState(false);
   useEffect(() => {
@@ -91,25 +95,34 @@ export function Battle({ id }: { id: string }) {
   const { data: g, refetch } = query;
   const live = useStream(
     id,
-    !!g && g.phase !== "finished" && !query.error,
+    !!g && g.config.capacity > 1 && g.phase !== "finished" && !query.error,
     refetch,
   );
   const [now, tick] = useState(Date.now);
   const action = useMutation({
     mutationFn: (input: Move) => api<Game | null>("arena/move", { id, input }),
-    onSuccess: (_, input) => {
+    onSuccess: async (next, input) => {
       if (input.action === "leave") navigate("/arena", { replace: true });
-      else void refetch();
+      else if (next) {
+        await client.cancelQueries({ queryKey: ["game", id] });
+        client.setQueryData(["game", id], { ...next, received: Date.now() });
+        if (next.config.capacity > 1) void refetch();
+      }
     },
     onError: () => void refetch(),
   });
   const replay = useMutation({
-    mutationFn: () =>
-      api<Game>("arena/create", {
-        rules: { ...g!.config, public: false },
-        password: "",
-        match: false,
-      }),
+    mutationFn: (retry: boolean) =>
+      g?.config.spec
+        ? api<Game>("arena/launch", {
+            source: { previous: id, retry },
+            password: "",
+          })
+        : api<Game>("arena/create", {
+            rules: { ...g!.config, public: false },
+            password: "",
+            match: false,
+          }),
     onSuccess: (r) => navigate("/arena/" + r.code),
   });
   const { seconds, message } = useRetry(action.error ?? replay.error);
@@ -155,11 +168,9 @@ export function Battle({ id }: { id: string }) {
     countdown = Math.max(0, Math.ceil((g.start - clock) / 1000));
   const accuracy = (p: typeof self) =>
     p.attempts ? Math.round((p.hits / p.attempts) * 100) : 0;
-  const title = solo
-    ? "Daily Challenge"
-    : r.capacity === 2
-      ? "1 vs 1"
-      : "Multiplayer";
+  const title =
+    r.spec?.title ??
+    (solo ? "Daily Challenge" : r.capacity === 2 ? "1 vs 1" : "Multiplayer");
   const result = solo
     ? self.outcome
     : self.outcome === "Draw"
@@ -171,12 +182,14 @@ export function Battle({ id }: { id: string }) {
           : players[0]?.alias + " wins";
   const summary =
     "QuizTantra · " +
-    title +
+    (r.spec?.mode ?? title) +
     " · " +
-    r.topic +
+    (r.spec?.custom ? "Custom" : r.topic) +
     " · " +
     self.outcome +
     " · " +
+    self.score +
+    " pts · " +
     self.hits +
     "/" +
     r.count +
@@ -191,7 +204,7 @@ export function Battle({ id }: { id: string }) {
           {title} / {r.difficulty}
         </span>
       </div>
-      {!done && (!live || query.error) && (
+      {!done && ((!solo && !live) || query.error) && (
         <Notice>
           Reconnecting… The server clock keeps running.{" "}
           <button onClick={() => refetch()}>Refresh</button>
@@ -206,14 +219,23 @@ export function Battle({ id }: { id: string }) {
                 {r.public ? "Public" : "Private"} lobby ·{" "}
                 {g.locked ? "Password required" : "Open by code"}
               </span>
-              <h1>{r.topic}</h1>
+              <h1>{r.spec?.title ?? r.topic}</h1>
+              <p>{r.spec?.description}</p>
               <p>
-                {r.count} questions · {r.seconds}s each · One point per correct
-                answer. Equal scores draw.
+                {r.count} questions · {r.seconds}s{" "}
+                {r.spec?.mode === "Rapid Fire" ? "total" : "each"} · +
+                {r.spec?.positive ?? 1} / −{r.spec?.negative ?? 0}. Equal scores
+                draw.
               </p>
               <div className="ar-code">
                 <span>Room code</span>
                 <strong>{g.invite}</strong>
+                <QRCodeSVG
+                  size={150}
+                  marginSize={3}
+                  value={location.origin + "/arena#" + g.invite}
+                  title="Invitation QR code"
+                />
                 <CopyText
                   label="Copy invite"
                   value={location.origin + "/arena#" + g.invite}
@@ -259,31 +281,42 @@ export function Battle({ id }: { id: string }) {
               <span className="ar-kicker">Final / {r.topic}</span>
               <h1>{result}</h1>
               <div className="ar-score">
-                {self.hits}
-                <small> / {r.count}</small>
+                {self.score}
+                <small> {r.spec ? "pts" : " / " + r.count}</small>
               </div>
               <p>
                 {self.attempts} answered · {accuracy(self)}% accuracy ·{" "}
                 {(self.elapsed / 1000).toFixed(1)}s · +{self.xp} XP
               </p>
               <div className="ar-actions">
-                {!solo && (
+                {!solo && !r.spec && (
                   <Button
                     disabled={replay.isPending}
-                    onClick={() => replay.mutate()}
+                    onClick={() => replay.mutate(false)}
                   >
                     Rematch
                   </Button>
                 )}
                 <CopyText label="Copy result" value={summary} />
+                <ResultCard game={g} />
               </div>
-              {!solo && (
+              {r.spec && (
+                <Report g={g} replay={(retry) => replay.mutate(retry)} />
+              )}
+              {!solo && !r.spec && (
                 <p>
                   Rematch opens a new private room with a fresh invite and no
                   password.
                 </p>
               )}
             </>
+          ) : r.spec && !countdown && g.now >= g.start ? (
+            <Play
+              g={g}
+              left={left}
+              busy={busy}
+              send={(input) => action.mutate(input)}
+            />
           ) : countdown || !g.prompt ? (
             <div className="ar-count" role="status">
               Get ready<strong>{countdown || "…"}</strong>
@@ -335,63 +368,94 @@ export function Battle({ id }: { id: string }) {
           )}
         </section>
         <aside>
-          <section>
-            <h2>
-              <Trophy />{" "}
-              {lobby ? "Players" : done ? "Final scores" : "Live scores"}
-            </h2>
-            {players.map((p, i) => (
-              <div key={p.alias} className="ar-row">
-                <div>
-                  <b>
-                    {!lobby &&
-                      "#" +
-                        (players.findIndex((x) => x.hits === p.hits) + 1) +
-                        " "}
-                    {p.alias}
-                    {p.alias === me ? " · You" : ""}
-                  </b>
-                  <p>
-                    {lobby
-                      ? p.ready
-                        ? "Ready"
-                        : "Waiting"
-                      : done
-                        ? p.outcome +
-                          " · " +
-                          accuracy(p) +
-                          "% · " +
-                          (p.elapsed / 1000).toFixed(1) +
-                          "s"
-                        : p.answered
-                          ? "Locked"
-                          : "Thinking"}
-                  </p>
-                </div>
-                {!lobby ? (
-                  <strong>{p.hits}</strong>
-                ) : g.host && i > 0 ? (
-                  <Button
-                    size="compact"
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() =>
-                      action.mutate({ action: "remove", alias: p.alias })
-                    }
-                  >
-                    Remove
-                  </Button>
-                ) : null}
-              </div>
-            ))}
-            {lobby ? (
+          {solo && !done && r.spec ? (
+            <section>
+              <h2>Run details</h2>
+              <b>
+                {r.spec.custom ? "Custom · Unranked" : "Official"} ·{" "}
+                {r.spec.mode}
+              </b>
+              <p>{r.spec.description}</p>
               <p>
-                {players.length} of {r.capacity} seats · Everyone must be ready.
+                {self.hits} correct · {self.attempts} attempted
               </p>
-            ) : (
-              !done && <p>Scores update after each round.</p>
-            )}
-          </section>
+              <p>
+                {r.spec.mode === "Memory Match"
+                  ? "Flip two tiles to connect each term with its partner. Each mismatch costs five points."
+                  : r.spec.mode === "Word Scramble"
+                    ? "Type your answer or tap the letters in order. Each hint is counted."
+                    : r.spec.mode === "Survival"
+                      ? "A wrong answer or a timeout costs one life."
+                      : r.spec.mode === "Rapid Fire"
+                        ? "Keep answering until the time or question pool runs out."
+                        : "Each selection is final."}
+              </p>
+            </section>
+          ) : (
+            <section>
+              <h2>
+                <Trophy />{" "}
+                {lobby ? "Players" : done ? "Final scores" : "Live scores"}
+              </h2>
+              {players.map((p, i) => (
+                <div key={p.alias} className="ar-row">
+                  <div>
+                    <b>
+                      {!lobby &&
+                        "#" +
+                          (players.findIndex((x) => x.score === p.score) + 1) +
+                          " "}
+                      <Avatar name={p.avatar} />
+                      {p.alias}
+                      {p.alias === me ? " · You" : ""}
+                    </b>
+                    <p>
+                      {lobby
+                        ? p.ready
+                          ? "Ready"
+                          : "Waiting"
+                        : done
+                          ? p.outcome +
+                            " · " +
+                            accuracy(p) +
+                            "% · " +
+                            (p.elapsed / 1000).toFixed(1) +
+                            "s"
+                          : r.spec?.mode === "Survival" && !p.lives
+                            ? "Eliminated"
+                            : r.spec?.mode === "Rapid Fire"
+                              ? p.attempts + " answered"
+                              : p.answered
+                                ? "Locked"
+                                : "Thinking"}
+                    </p>
+                  </div>
+                  {!lobby ? (
+                    <strong>{p.score}</strong>
+                  ) : g.host && i > 0 ? (
+                    <Button
+                      size="compact"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() =>
+                        action.mutate({ action: "remove", alias: p.alias })
+                      }
+                    >
+                      Remove
+                    </Button>
+                  ) : null}
+                </div>
+              ))}
+              {lobby ? (
+                <p>
+                  {players.length} of {r.capacity} seats · Everyone must be
+                  ready.
+                </p>
+              ) : (
+                !done && <p>Scores update after each round.</p>
+              )}
+            </section>
+          )}
         </aside>
       </div>
       {review && (
@@ -405,6 +469,7 @@ export function Battle({ id }: { id: string }) {
               <p>
                 Your answer · {q.chosen ?? "Skipped"}　 Correct · {q.answer}
               </p>
+              {q.code && <Code value={q.code} />}
               {q.why}
             </article>
           ))}

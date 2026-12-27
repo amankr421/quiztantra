@@ -1,5 +1,15 @@
 # Phase record
 
+## Phase 8.1 · Educational games and creator
+
+Approved Phase 8 commit 293b791 was pushed and verified on GitHub main. [Arena expansion](ARCADE.md) adds eight playable modes, a versioned creator, official and custom rankings, personal bests, optional avatars and unique names. Stop at local commit for manual review. No ML, production deployment or Phase 9 work.
+
+Local migration 0011 preserved the pre-migration counts of 2 users, 33 works, 72 revisions, 6 releases, 4 attempts, 1 live room, 0 live seats, 2 AI drafts, 12 usage entries, 1 practice session, 5 games, 3 game memberships, 2 players and 4 activity entries. Two existing battle records populated the new records table. Active lobbies continued their normal lifecycle. A later check showed four finished games, zero active memberships, five activity rows and no creator drafts. Browser fixtures and integration fixtures used disposable storage.
+
+Build and Worker dry run, type checks, lint, formatting, 35 unit tests, integration and 60 public Chromium, Firefox and WebKit tests passed. Existing identity, shared network, Studio, publication, solo, live, integrity, AI, practice and original Arena browser suites passed. The AI browser suite verified selected draft, owner quiz and bank transfer. The integrity suite dispatched a visibility event where the browser did not produce a native hidden state.
+
+Independent Chrome contexts on port 8793 completed eight solo games, five two-player modes, custom multiplayer MCQs with manual, pasted, CSV and XLSX sources, custom matching and custom anagrams. The suite exercised profile selection, reload after keyboard tile selection, missed-item retry initiation and PNG download. The integrated port 8787 served guest entry routes and rejected unauthorized requests. Integration checked 1,014 catalog entries at one difficulty, Math Rush arithmetic, approval separation, snapshot isolation, score partitions and concurrent reward credit. Production traffic and physical QR scanning remain unmeasured.
+
 ## Phase 8 · Gaming Arena
 
 Phases 7 and 7.1 were approved and verified on origin/main through cd6a1ba. [Gaming Arena](GAMING_ARENA.md) now supports independent real-time duels and group rooms, public matching, timed daily play, XP, achievements, local learning streaks, leaderboards and personal reviews. ML remains postponed. Stop for review before push or Phase 9.

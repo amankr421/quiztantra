@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 8.1 · Creator isolation
+
+Keep imported material in private versioned designs until the owner explicitly hosts. Distinct moderator approval applies to each public version. Pinned sessions survive later edits. Score user-authored games and replays separately because creators know the answers. The first qualifying official result per mode per UTC day earns a bounded bonus in the D1 completion transaction. Preserve the original classic room rules and invitation format on input. Use eight unambiguous random characters for new invitations and reject collisions. ML and deployment remain deferred.
+
 ## Phase 8 · Casual competition
 
 The approved sequence moves gaming ahead of postponed ML work. Use a separate room authority so casual play never inherits fullscreen, integrity events or formal results. Keep score changes hidden until a round closes. A dedicated original question bank keeps private material and exam keys out of shared games. Public aliases separate competition from profile names. UTC governs the daily deck and rankings, while the learner's time zone governs streaks. See [Arena](GAMING_ARENA.md) for policy and limitations. Approval is required before pushing this phase.

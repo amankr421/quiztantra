@@ -1,6 +1,6 @@
 # QuizTantra
 
-[Gaming Arena](http://localhost:8787/arena) supports real-time duels, groups of up to 25 and a shared Daily Challenge. Read [rules, XP, privacy and manual testing](docs/GAMING_ARENA.md). Run `npm run dev` from the root for the integrated local app.
+[Gaming Arena](http://localhost:8787/arena) now includes eight educational games, profile records, duels, groups of up to 25 and a Daily Challenge. [Create a custom game](http://localhost:8787/arena/creator) from your own content. Read [game modes, imports and testing](docs/ARCADE.md) and [classic battle rules](docs/GAMING_ARENA.md). Run `npm run dev` from the root for the integrated local app.
 
 [Practice Studio](http://localhost:8787/practice) offers private learning sessions and timed mock tests. [Setup, scoring and sharing](docs/PRACTICE.md).
 

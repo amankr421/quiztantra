@@ -144,6 +144,25 @@ try {
   );
   await p.goto(origin + "/ai-studio");
   await button("History").click();
+  await button("Reopen").click();
+  await select();
+  await button("Play as game").click();
+  await button("Import selected content").click();
+  await expect(p.getByText("Content · 1")).toBeVisible();
+  for (const kind of ["Quiz", "Bank"]) {
+    await p.goto(origin + "/arena/creator");
+    await p.getByText("My bank, quizzes and AI drafts").click();
+    await p
+      .locator(".ar-row")
+      .filter({ hasText: kind + " ·" })
+      .first()
+      .getByRole("button", { name: "Import" })
+      .click();
+    await expect(p.getByText("Content · 1")).toBeVisible();
+  }
+  console.log("AI selection, quiz and bank transfers into creator passed");
+  await p.goto(origin + "/ai-studio");
+  await button("History").click();
   await button("Delete").click();
   await expect(p.getByText(/No drafts on this page/)).toBeVisible();
   console.log(

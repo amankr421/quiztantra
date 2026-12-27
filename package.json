@@ -14,6 +14,7 @@
     "admin:bootstrap": "node scripts/local.mjs bootstrap",
     "integration": "node apps/api/tests/integration.mjs && node apps/api/tests/studio.mjs && node apps/api/tests/live.mjs && node apps/api/tests/ai.mjs && node apps/api/tests/arena.mjs",
     "test:ai": "node apps/api/tests/ai-browser.mjs",
+    "test:arcade":"node apps/api/tests/arcade-browser.mjs",
     "test:arena":"node apps/api/tests/arena-browser.mjs",
     "test:practice": "node apps/api/tests/practice-browser.mjs",
     "test:accounts": "node apps/api/tests/browser.mjs && npm run test:exams && npm run test:live",

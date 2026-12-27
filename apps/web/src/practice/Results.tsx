@@ -158,6 +158,18 @@ export function Results({ v }: { v: Session }) {
       <nav className="tools">
         <Link to="/practice">Practice history</Link>
         <Link to="/practice/new">New session</Link>
+        <Link
+          to="/arena/creator"
+          state={{
+            source: {
+              kind: "Retry",
+              id: location.pathname.split("/").pop(),
+              filter: "All",
+            },
+          }}
+        >
+          Play as game
+        </Link>
         <button onClick={theme.toggle}>
           {theme.dark ? "Light" : "Dark"} theme
         </button>

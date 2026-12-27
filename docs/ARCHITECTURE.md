@@ -1,5 +1,9 @@
 # Proposed architecture
 
+## Phase 8.1 implementation
+
+[Educational games](ARCADE.md) extend the existing GameRoom object and its D1 snapshots. The Worker reads owner content through the existing practice source resolver or constructs a validated subject pool. It pins the selected questions, options, timing and scoring rules when creating the room. The shared object serializes round moves, absolute timer expiry, independent Rapid Fire cursors, Survival elimination, word guesses and tile flips. A solo game uses HTTP command responses, periodic reconciliation and alarms. Multiplayer adds socket invalidation. Clients never execute submitted code. Downloadable scorecards are drawn locally from an aggregate allowlist.
+
 ## Phase 8 implementation
 
 [Gaming Arena](GAMING_ARENA.md) shares Worker authentication, Studio validation and exam grading. The GAMES binding routes each match to a dedicated GameRoom, separate from ExamRoom and Solo. An additional GameRoom name per rule set serializes public matchmaking. Authenticated HTTP commands enter a serialized object turn. D1 stores the canonical snapshot, membership index and atomic completion ledger. Object alarms advance expired rounds and delete stale lobbies. Reads reconcile overdue state after delayed alarms. Hibernating sockets carry only invalidations. The browser coalesces them, refetches through the authenticated Worker and falls back to periodic reads and local countdown interpolation.

@@ -1,5 +1,7 @@
 # Gaming Arena
 
+See [Phase 8.1 games and creator](ARCADE.md) for the expanded catalog and rules. The instructions below cover the original battle controls and Daily Challenge.
+
 ## Local walkthrough
 
 1. Run `npm run dev` from the root. Open [Gaming Arena](http://localhost:8787/arena) in two browsers with different verified accounts. Use a third independent profile for a group. Incognito windows can share a session with each other. Use [local development](LOCAL_DEVELOPMENT.md) for registration and mail.

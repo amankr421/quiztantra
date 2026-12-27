@@ -1,3 +1,4 @@
+import { modes, type RecordRow, type Spec } from "./arcade";
 import { z } from "zod";
 import { levels } from "./studio";
 import type { Prompt } from "./exam";
@@ -18,14 +19,28 @@ export const config = z
     public: z.boolean(),
   })
   .refine((v) => topics[v.category].some((t) => t === v.topic));
-export type Rules = z.infer<typeof config>;
+export type Rules = Omit<z.infer<typeof config>, "category"> & {
+  category: string;
+  spec?: Spec;
+};
 export const pass = z.string().max(80);
 export const code = z
   .string()
   .trim()
   .toUpperCase()
-  .regex(/^[A-F0-9]{12,32}$/);
+  .regex(/^(?:[A-F0-9]{12,32}|[A-HJ-NP-Z2-9]{8})$/);
 export const move = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("flip"),
+    card: z.int().min(0).max(15),
+    turn: z.int().nonnegative(),
+  }),
+  z.strictObject({
+    action: z.literal("guess"),
+    text: z.string().trim().min(1).max(32),
+    round: z.int(),
+  }),
+  z.strictObject({ action: z.literal("hint"), round: z.int() }),
   z.strictObject({ action: z.literal("join"), password: pass }),
   z.strictObject({ action: z.literal("ready"), ready: z.boolean() }),
   z.strictObject({ action: z.enum(["start", "leave"]) }),
@@ -33,7 +48,7 @@ export const move = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("answer"),
     round: z.int().nonnegative(),
-    choice: z.int().min(0).max(3),
+    choice: z.int().min(0).max(7),
   }),
 ]);
 export type Move = z.infer<typeof move>;
@@ -54,15 +69,30 @@ export const rewards = {
   daily: 100,
   level: 250,
 };
+export const subjects = [
+  "Mathematics",
+  "Computing",
+  "Computer Science",
+  "Programming",
+  "Data Science",
+  "Science",
+  "General Knowledge",
+  "English",
+  "Logical Reasoning",
+  "History",
+  "Geography",
+  "Aptitude",
+] as const;
 export const boards = [
   "Daily",
   "Weekly",
   "Monthly",
   "All time",
-  "Mathematics",
-  "Computing",
+  ...subjects,
   "Daily Challenge",
   "Battles",
+  ...modes,
+  ...modes.map((m) => "Custom " + m),
 ] as const;
 export type Board = {
   rows: { alias: string; position: number; points: number }[];
@@ -78,6 +108,10 @@ export type Listing = {
 };
 export type Game = {
   invite?: string;
+  feedback?: string;
+  cards?: { visible?: string; matched: boolean }[];
+  turn?: number;
+  hint?: string;
   code: string;
   config: Rules;
   ranked: boolean;
@@ -95,16 +129,33 @@ export type Game = {
     alias: string;
     ready: boolean;
     answered: boolean;
+    score: number;
+    avatar?: string;
+    streak: number;
+    best: number;
+    lives: number;
+    hints: number;
+    moves: number;
     hits: number;
     attempts: number;
     elapsed: number;
     outcome: string;
     xp: number;
   }[];
-  review?: { title: string; answer: string; chosen?: string; why: string }[];
+  review?: {
+    code?: string;
+    title: string;
+    answer: string;
+    chosen?: string;
+    why: string;
+  }[];
 };
 export type Profile = {
   alias: string;
+  avatar: string;
+  previousBest?: number | null;
+  unlocked?: string[];
+  records: RecordRow[];
   xp: number;
   wins: number;
   losses: number;

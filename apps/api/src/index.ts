@@ -50,6 +50,7 @@ const standard = cap(16384),
   content = cap(256 * 1024);
 app.use("*", (c, next) =>
   [
+    "/api/v1/arena/design",
     "/api/v1/studio/save",
     "/api/v1/studio/import",
     "/api/v1/ai/generate",

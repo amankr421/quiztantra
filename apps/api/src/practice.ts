@@ -103,7 +103,7 @@ function view(c: C, d: Data) {
   }
   return ok(c, out);
 }
-async function material(c: C, p: Source): Promise<Question[]> {
+export async function material(c: C, p: Source): Promise<Question[]> {
   const uid = owner(c);
   if (p.kind === "Manual") return p.items;
   if (p.kind === "Retry") {

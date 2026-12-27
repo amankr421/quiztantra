@@ -2,7 +2,7 @@
 
 ## Current gate
 
-Phases 7 and 7.1 approved. Phase 8 brings forward Gaming Arena. ML research, training and inference are postponed. Stop for owner review before pushing or starting another phase.
+Phase 8 approved. Phase 8.1 expands the Arena to eight games, profiles, custom game creation and separate rankings. ML remains deferred. Stop for approval before pushing 8.1 or starting Phase 9.
 
 Paper Lab is approved. Each increment prioritizes reliable working journeys, accurate content and secure data handling. Keep components separate from assessment, identity and ML rules. Test mobile, accessibility and performance continuously. Schedule dedicated cross-product UI/UX refinement in Phase 14 after major functionality, before final regression and release checks. Sprint styling is reserved for optional game modes.
 
@@ -19,6 +19,7 @@ Numbers are delivery phases. M covers the controlled MVP through 6. E expands th
 |6 M · 5|Disclosed integrity events, warnings, review and hardening|Participant can understand and appeal observations|Mobile interruptions, assistive input, false alerts and disconnects|Consent, retention and no hidden capture|Policy and incident drill approved for controlled pilot|
 |7 E · 3,6|Worker-managed local AI drafts, supported documents, language controls and usage admin|Creator can reject, edit or regenerate safely|Malformed output, bilingual review, quota and timeout|Injection, file isolation and redaction|Local pilot only. Hosted provider and cost ceiling require approval|
 |8 E · 4–7.1|Gaming Arena, daily challenge, learning rewards, streaks and rankings|Real duels and groups with reconnect and private history|Independent browsers, ties, clocks, duplicate awards|Member checks, delayed review, aliases|Arena rules, test evidence and local commit only|
+|8.1 E · 8|Eight games, personal profiles, reviewed source imports, versioned creator and custom rankings|Playable sessions with independent scores and replay|All modes, public approval, snapshot isolation, clocks and credit races|Owner validation, private keys, no code execution|[Creator guide](ARCADE.md), local commit and manual approval|
 |9 deferred · data approval and research|Train eligible custom models, compare baselines and register runs|Reproduce actual results and document deferred targets|Seed replay, grouped validation, subgroup error|Artifact and notebook privacy checks|Model cards reviewed. No promotion without evidence|
 |10 deferred · 9|Portable inference, monitoring, activation and rollback|Parity and budget gates met or explicit baseline retained|Python/TS fixtures, CPU, drift and rollback drill|Digest verification and approval grants|Serving runbook and recorded go/no-go per model|
 |11 E · 4,10|Dashboard, revision, goals and adaptive practice|Recommendations respect access and opt-out. Official rules remain fixed|Cold start, metric denominators, timezone and streak edges|Cross-user analytics isolation|Metric glossary and learner review pass|

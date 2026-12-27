@@ -693,6 +693,21 @@ function Workspace({ uid }: { uid: string }) {
               >
                 Start Practice
               </Button>
+              {!blind && (
+                <Button
+                  variant="outline"
+                  disabled={locked || !reviewed || !selected.length}
+                  onClick={() =>
+                    navigate("/arena/creator", {
+                      state: {
+                        source: { kind: "AI", ...key(draft), selected },
+                      },
+                    })
+                  }
+                >
+                  Play as game
+                </Button>
+              )}
               <span>
                 {selected.length || draft.items.length} questions · Private
                 session

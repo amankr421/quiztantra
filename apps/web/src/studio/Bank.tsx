@@ -396,6 +396,19 @@ export function Bank({
                     </Button>
                   ) : (
                     <>
+                      {!archived && (
+                        <Link
+                          to="/arena/creator"
+                          state={{
+                            source:
+                              "items" in d
+                                ? { kind: "Quiz", id: w.id }
+                                : { kind: "Bank", ids: [w.id] },
+                          }}
+                        >
+                          Play as game
+                        </Link>
+                      )}
                       {!archived &&
                         ("items" in d ? (
                           <Button size="compact" asChild>

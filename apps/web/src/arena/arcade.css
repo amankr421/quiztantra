@@ -1,0 +1,166 @@
+.arc-cards,
+.arc-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 38px;
+}
+.arc-cards article {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 18px;
+  gap: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.arc-cards article > svg {
+  background: var(--lime);
+  color: #161711;
+  padding: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+}
+.arc-cards article small {
+  color: var(--muted);
+}
+.arc-cards article b {
+  font-size: 0.88rem;
+  margin-bottom: 12px;
+}
+.arc-cards article a {
+  margin-top: auto;
+  width: 100%;
+}
+.arc-strip,
+.arc-letters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0;
+  justify-content: space-between;
+}
+.arc-letters {
+  justify-content: start;
+}
+.arc-letters button,
+.arc-board button,
+.sprint details button[aria-pressed] {
+  border: 1px solid var(--edge);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  background: var(--paper);
+  border-radius: 6px;
+  font-weight: 700;
+}
+.arc-letters button:disabled {
+  opacity: 0.32;
+}
+.arc-board button {
+  min-height: 112px;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+  transition: background 0.16s;
+}
+.arc-board button.shown {
+  font-size: 0.95rem;
+  border-color: var(--focus);
+  background: var(--page);
+}
+.arc-board button[aria-pressed="true"],
+.sprint details button[aria-pressed="true"] {
+  background: var(--lime);
+  color: #131312;
+}
+.sprint b svg {
+  display: inline;
+  margin-right: 5px;
+}
+.arc-setup {
+  max-width: 780px;
+  margin: 32px auto;
+  display: grid;
+  gap: 16px;
+}
+.arc-setup h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+}
+.arc-setup textarea,
+.arc-setup pre,
+.arc-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--paper);
+  padding: 14px;
+  border-radius: 6px;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+}
+.arc-setup textarea {
+  border: 1px solid var(--edge);
+  min-height: 110px;
+}
+.arc-code b {
+  color: var(--focus);
+}
+.arc-setup label.arc-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.arc-check input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+}
+.arc-setup .ar-row button {
+  min-height: 44px;
+  text-decoration: underline;
+}
+.arc-setup .ar-row > span {
+  flex: 1;
+}
+.arc-setup details[open] summary {
+  margin-bottom: 16px;
+}
+.arc-setup form {
+  background: var(--paper);
+  padding: 20px;
+}
+.arc-setup .btn {
+  white-space: normal;
+}
+@media (max-width: 960px) {
+  .arc-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arc-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .arc-cards article {
+    padding: 12px;
+  }
+  .arc-cards h3 {
+    font-size: 1.06rem;
+  }
+  .arc-board {
+    gap: 6px;
+  }
+  .arc-board button.shown {
+    font-size: 0.82rem;
+  }
+  .arc-setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc-board button {
+    transition: none;
+  }
+}
