@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 9.1 · Restricted enrollment and recovery
+
+Separate invitations, authenticated rotation and lost-device recovery. Restrict setup to an authorized signed-in user. Bind short-lived setup tickets to purpose and, for enrollment and rotation, session identity. Require a current password and a fresh TOTP for rotation. Recovery requires the password plus independent email and backup-code proofs. Verify replacement before changing factors. Reuse existing credential epochs and audit tables, preserving passwords and active factors without a migration.
+
 ## Phase 9.1 · Owner-controlled staff access and publication
 
 Supersedes the earlier staff passkey and independent official bank approval decisions. Separate password plus TOTP login from ordinary sessions. Permit a local operator to authorize one verified email before the first Super Admin exists. Require a new factor proof before activation, preserve identity and revoke previous sessions. Keep browser trust separate from session persistence and fresh authentication. TOTP supports common phone apps but has less phishing resistance than origin-bound passkeys.

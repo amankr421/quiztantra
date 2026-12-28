@@ -34,6 +34,7 @@ createRoot(document.getElementById("root")!).render(
                 "login",
                 "register",
                 "forgot-password",
+                "admin/forgot-password",
                 "resend",
                 "verify-email",
                 "reset-password",
@@ -49,7 +50,15 @@ createRoot(document.getElementById("root")!).render(
               <Route path="*" element={<Information />} />
             </Route>
             <Route element={<Shell app />}>
-              <Route path="admin/login" element={<Staff />} />
+              <Route path="admin/login" element={<Staff key="login" />} />
+              <Route
+                path="admin/enroll"
+                element={<Staff key="enroll" mode="enroll" />}
+              />
+              <Route
+                path="admin/security"
+                element={<Staff key="rotate" mode="rotate" />}
+              />
               {["rooms", "rooms/new/:release", "room/:id"].map((path) => (
                 <Route key={path} path={path} element={<Live />} />
               ))}

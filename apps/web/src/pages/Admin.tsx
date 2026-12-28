@@ -180,6 +180,12 @@ export function Users({ user }: { user: Account }) {
                     ? "Awaiting authenticator · " + target.invited
                     : "No authenticator"}
               </p>
+              {target.invited && (
+                <p>
+                  Ask the invited user to sign in with their regular account,
+                  then visit /admin/enroll within 24 hours.
+                </p>
+              )}
               <p>
                 {target.id} · Joined{" "}
                 {new Date(target.created_at * 1000).toLocaleDateString()}

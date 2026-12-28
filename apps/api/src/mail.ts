@@ -43,6 +43,7 @@ export async function sendLink(
   c: C,
   address: string,
   purpose: "verify" | "reset",
+  staffOnly = false,
 ) {
   const verify = purpose === "verify",
     raw = random(),
@@ -50,7 +51,7 @@ export async function sendLink(
   const row = await sql(
     c,
     `INSERT INTO tokens(user_id,purpose,digest,expires_at)
- SELECT id,?,?,unixepoch()+? FROM users WHERE email=? AND status='active' AND (?='reset' OR verified_at IS NULL)
+ SELECT id,?,?,unixepoch()+? FROM users WHERE email=? AND status='active' AND (?='reset' OR verified_at IS NULL) AND (?=0 OR EXISTS(SELECT 1 FROM staff_factors f JOIN user_roles r USING(user_id) WHERE f.user_id=users.id AND r.role IN ('moderator','admin','super_admin')))
  ON CONFLICT(user_id,purpose) DO UPDATE SET digest=excluded.digest,created_at=unixepoch(),expires_at=excluded.expires_at
  WHERE tokens.created_at<=unixepoch()-60 RETURNING user_id`,
     purpose,
@@ -58,6 +59,7 @@ export async function sendLink(
     verify ? 86400 : 900,
     address,
     purpose,
+    +staffOnly,
   ).first<{ user_id: string }>();
   if (!row) return;
   try {

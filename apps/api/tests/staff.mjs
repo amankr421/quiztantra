@@ -59,6 +59,10 @@ try {
     token: await mail(email, "verify-email"),
     password: pass,
   });
+  await a("staff/begin", setupAccount, 401);
+  await a("auth/login", setupAccount);
+  await a("me");
+  assert.equal((await a("staff/eligibility")).eligible, false);
   await a("staff/begin", setupAccount, 403);
   const grant = staffGrant(email);
   await sql(grant).run();
@@ -80,7 +84,7 @@ try {
     code: await previous(secret),
   });
   assert.equal(codes.length, 8);
-  await a("staff/finish", confirm, 403);
+  await a("staff/finish", confirm, 401);
   assert.equal((await sql(grant).run()).meta.changes, 0);
   assert.equal((await sql(staffGrant(email, true)).run()).meta.changes, 0);
   const stored = await sql("SELECT secret,recovery FROM staff_factors").first();
@@ -112,11 +116,28 @@ try {
     ),
     604800,
   );
+  await a("staff/begin", { email, password }, 403);
+  await b("staff/rotate", { password, code: gen(secret) }, 403);
+  await a(
+    "staff/rotate",
+    { password: randomUUID(), code: gen(secret, 1) },
+    403,
+  );
+  await a("staff/rotate", { password, code: sign.code }, 403);
+  const rotation = await a("staff/rotate", { password, code: gen(secret, 1) });
+  const finish = {
+    purpose: "rotate",
+    ticket: rotation.ticket,
+    code: gen(rotation.secret),
+  };
+  await b("staff/finish", finish, 403);
   await a("auth/logout", {});
+  await a("staff/finish", finish, 401);
   const trusted = { ...sign, code: "", trust: false, remember: false };
   await b("staff/login", trusted, 403);
   await a("staff/login", trusted);
   await a("me");
+  await a("official/review", {}, 403);
   const cfg = await a("admin/settings");
   await a(
     "admin/settings",
@@ -127,16 +148,23 @@ try {
   await a("staff/forget", { id: device.id });
   await a("auth/logout", {});
   await a("staff/login", trusted, 403);
-  const recovery = { email, password, proof: codes[0] };
-  const second = await b("staff/begin", recovery);
-  await b("staff/begin", recovery, 403);
+  await a("staff/rotate", { password, code: gen(secret) }, 401);
+  await b("staff/begin", { email, password, proof: codes[0] }, 400);
+  await b("auth/reset-request", { email, staffOnly: true }, 202);
+  const token = await mail(email, "reset-password");
+  await b("auth/reset", { token, password, confirm: password }, 403);
+  const recovery = { email, password, token, proof: codes[0] };
+  await b("staff/recover", { ...recovery, password: randomUUID() }, 403);
+  await b("staff/recover", { ...recovery, token: "0".repeat(64) }, 403);
+  await b("staff/recover", { ...recovery, proof: "0".repeat(32) }, 403);
+  const second = await b("staff/recover", recovery);
+  await b("staff/recover", recovery, 403);
   await b("staff/finish", {
-    ...confirm,
+    purpose: "recover",
     ticket: second.ticket,
     code: await previous(second.secret),
   });
   assert.equal(await sql("SELECT count(*) n FROM sessions").first("n"), 0);
-  await a("staff/begin", { ...recovery, proof: codes[1] }, 403);
   await a("staff/login", { ...sign, code: gen(second.secret) });
   await a("me");
   await a(
@@ -156,6 +184,8 @@ try {
   await sql("DELETE FROM staff_factors").run();
   await sql("UPDATE users SET epoch=epoch+1").run();
   assert.equal((await sql(staffGrant(email, true)).run()).meta.changes, 1);
+  await b("auth/login", { email, password });
+  await b("me");
   const legacy = await b("staff/begin", { email, password });
   await b("staff/finish", {
     ...confirm,
@@ -186,6 +216,7 @@ try {
   const target = await sql("SELECT id FROM users WHERE email=?", invitee).first(
     "id",
   );
+  await other("auth/reset-request", { email: invitee, staffOnly: true }, 202);
   await b("admin/action", {
     id: target,
     current: password,
@@ -198,6 +229,16 @@ try {
       "role",
     ),
     "student",
+  );
+  await other("auth/login", { email: invitee, password: pass });
+  await other("me");
+  assert.equal((await other("staff/eligibility")).eligible, true);
+  assert.equal(
+    await sql(
+      "SELECT count(*) n FROM tokens WHERE user_id=? AND purpose='reset'",
+      target,
+    ).first("n"),
+    0,
   );
   const invite = await other("staff/begin", { email: invitee, password: pass });
   await other("staff/finish", {
@@ -213,6 +254,14 @@ try {
   await other("me");
   await other("admin/table?section=moderation");
   await other("admin/users", undefined, 403);
+  await sql("UPDATE sessions SET strong_at=unixepoch()-601 WHERE mfa=1").run();
+  await b("admin/overview");
+  await b(
+    "admin/action",
+    { id: target, current: password, confirm: true, action: "revoke" },
+    403,
+  );
+  await b("official/review", {}, 403);
   console.log(
     "Owner enrollment, encrypted secret, replay, drift, recovery, staff isolation, persistence, trust, fresh checks and revocation passed",
   );

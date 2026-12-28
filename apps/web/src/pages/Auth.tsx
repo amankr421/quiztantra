@@ -4,7 +4,7 @@ import {
   passwordIssue,
   mismatch,
 } from "../../../../packages/validation/password";
-import { useState, useEffect, useRef } from "react";
+import { lazy, useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -20,7 +20,13 @@ import {
   useSession,
   useRetry,
 } from "@/lib/session";
+const Staff = lazy(() => import("./Staff"));
 const pages = {
+  "/admin/forgot-password": [
+    "Administrator recovery",
+    "reset-request",
+    "Request reset link",
+  ],
   "/register": ["Create your account", "register", "Create account"],
   "/login": ["Welcome back", "login", "Sign in"],
   "/forgot-password": [
@@ -54,7 +60,9 @@ export default function Auth() {
     verify = action === "verify",
     reset = action === "reset",
     newPass = signup || reset;
-  const [admin, setAdmin] = useState(false);
+  const [admin, setAdmin] = useState(false),
+    [recover, setRecover] = useState(false);
+  const staffRequest = pathname.startsWith("/admin/");
   useEffect(() => {
     if (reset && secret)
       void api<{ admin: boolean }>("auth/reset-policy", { token: secret })
@@ -96,6 +104,7 @@ export default function Auth() {
     try {
       await api("auth/" + action, {
         ...values,
+        ...(staffRequest ? { staffOnly: true } : {}),
         ...(verify || reset ? { token: secret } : {}),
       });
       if (login) {
@@ -123,9 +132,23 @@ export default function Auth() {
       pending.current = false;
     }
   });
+  if (recover && admin && secret)
+    return <Staff mode="recover" token={secret} />;
   return (
     <section className="wrap page auth">
-      <h1>{title}</h1>
+      <h1>{admin ? "Reset administrator password" : title}</h1>
+      {staffRequest && (
+        <p>
+          Use your verified staff email. Reset your password with a fresh
+          authenticator code. If you lost your phone, open the email link and
+          use your current password and an unused recovery code.
+        </p>
+      )}
+      {admin && !success && (
+        <button className="underline" onClick={() => setRecover(true)}>
+          Lost access to your authenticator?
+        </button>
+      )}
       {verify && (
         <p>
           Use the password you chose during registration to confirm this
@@ -239,12 +262,18 @@ export default function Auth() {
         </p>
       )}
       <div className="auth-links">
-        {!login && <Link to="/login">Sign in</Link>}
+        {admin || staffRequest ? (
+          <Link to="/admin/login">Back to Admin Login</Link>
+        ) : (
+          !login && <Link to="/login">Sign in</Link>
+        )}
         {login && <Link to="/register">Create account</Link>}
-        {action !== "reset-request" && (
+        {!admin && action !== "reset-request" && (
           <Link to="/forgot-password">Forgot password?</Link>
         )}
-        {action !== "resend" && <Link to="/resend">Resend verification</Link>}
+        {!admin && !staffRequest && action !== "resend" && (
+          <Link to="/resend">Resend verification</Link>
+        )}
       </div>
     </section>
   );

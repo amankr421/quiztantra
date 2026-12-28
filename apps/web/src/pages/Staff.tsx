@@ -1,28 +1,48 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import { QRCodeSVG } from "qrcode.react";
 import { Action } from "@/components/Action";
 import { Input, Notice } from "@/components/ui/common";
 import { PasswordField, NewPasswords } from "@/components/PasswordField";
-import { api, refresh, useSession, applyTheme } from "@/lib/session";
+import { api, refresh, useSession, applyTheme, isAdmin } from "@/lib/session";
 import {
   adminPasswordIssue,
   mismatch,
 } from "../../../../packages/validation/password";
 type Setup = { ticket: string; secret: string; email: string };
-export default function Staff() {
-  const [mode, set] = useState<"login" | "setup" | "replace">("login"),
-    [setup, enroll] = useState<Setup>(),
+export default function Staff({
+  mode = "login",
+  token,
+}: {
+  mode?: "login" | "enroll" | "rotate" | "recover";
+  token?: string;
+}) {
+  const [setup, enroll] = useState<Setup>(),
     [codes, save] = useState<string[]>();
   const nav = useNavigate(),
     session = useSession();
   const login = mode === "login",
-    replace = mode === "replace";
-  const back = () => {
-    save(undefined);
-    enroll(undefined);
-    set("login");
-  };
+    replace = mode === "rotate",
+    recover = mode === "recover";
+  const invite = useQuery({
+    queryKey: ["staff-invite", session.data?.id],
+    enabled: mode === "enroll" && !!session.data && !codes,
+    gcTime: 0,
+    queryFn: () => api<{ eligible: boolean }>("staff/eligibility"),
+  });
+  if (mode === "enroll" && !codes) {
+    if (session.isPending || invite.isFetching)
+      return <p>Checking authorization…</p>;
+    if (!session.data || !invite.data?.eligible)
+      return <Navigate replace to="/admin/login" />;
+  }
+  if (replace && !codes) {
+    if (session.isPending) return <p>Checking session…</p>;
+    if (!session.data?.mfa || !isAdmin(session.data))
+      return <Navigate replace to="/admin/login" />;
+  }
+  const back = () => nav("/admin/login", { replace: true });
   const digits = (
     <label>
       Authenticator code
@@ -34,7 +54,7 @@ export default function Staff() {
         maxLength={6}
         pattern="[0-9]{6}"
         placeholder="6 digits"
-        required={!!setup}
+        required={!!setup || replace}
       />
     </label>
   );
@@ -58,7 +78,9 @@ export default function Staff() {
               ? "Admin Login"
               : replace
                 ? "Replace authenticator"
-                : "Set up administrator"}
+                : recover
+                  ? "Recover authenticator"
+                  : "Set up administrator"}
       </h1>
       {codes ? (
         <>
@@ -104,22 +126,33 @@ export default function Staff() {
             run={async (f) => {
               const password = String(f.get("password")),
                 problem = adminPasswordIssue(password);
-              if (problem) throw Error(problem);
-              if (password !== f.get("confirm")) throw Error(mismatch);
+              if (mode === "enroll" && problem) throw Error(problem);
+              if (mode === "enroll" && password !== f.get("confirm"))
+                throw Error(mismatch);
               const r = await api<{ codes: string[] }>("staff/finish", {
                 ...Object.fromEntries(f),
                 ticket: setup.ticket,
+                purpose: mode,
               });
               save(r.codes);
               enroll(undefined);
               void refresh();
             }}
           >
-            <p>
-              Set the new password for your existing account. This signs you out
-              on all devices.
-            </p>
-            <NewPasswords admin />
+            {mode === "enroll" ? (
+              <>
+                <p>
+                  Set a new password for this account. This signs you out on all
+                  devices.
+                </p>
+                <NewPasswords admin />
+              </>
+            ) : (
+              <p>
+                Activation signs you out everywhere and replaces all recovery
+                codes. Your password stays the same.
+              </p>
+            )}
             {digits}
           </Action>
         </>
@@ -129,8 +162,10 @@ export default function Staff() {
             {login
               ? "Use your staff account. A code is required on new or untrusted browsers."
               : replace
-                ? "Enter your current password and a fresh authenticator code or a single unused recovery code."
-                : "Use the verified account authorized by the owner. Complete enrollment within 10 minutes."}
+                ? "Confirm your password and enter a new code from your current authenticator."
+                : recover
+                  ? "Enter your administrator email, current password and one unused recovery code."
+                  : "Use the verified account authorized by the owner. Complete enrollment within 10 minutes."}
           </p>
           <Action
             key={mode}
@@ -138,14 +173,24 @@ export default function Staff() {
             run={async (f) => {
               if (session.isPending)
                 throw Error("Wait for the page to finish loading.");
-              const email = String(f.get("email")).trim(),
+              const email = replace
+                  ? session.data!.email
+                  : String(f.get("email")).trim(),
                 password = f.get("password");
               if (!login) {
-                const r = await api<Setup>("staff/begin", {
-                  email,
-                  password,
-                  proof: f.get("proof") || "",
-                });
+                const r = replace
+                  ? await api<Setup>("staff/rotate", {
+                      password,
+                      code: f.get("code"),
+                    })
+                  : recover
+                    ? await api<Setup>("staff/recover", {
+                        email,
+                        password,
+                        proof: f.get("proof"),
+                        token,
+                      })
+                    : await api<Setup>("staff/begin", { email, password });
                 enroll({ ...r, email });
                 return;
               }
@@ -165,25 +210,29 @@ export default function Staff() {
               nav("/admin", { replace: true });
             }}
           >
-            <label>
-              Email address
-              <Input
-                autoComplete="username"
-                name="email"
-                type="email"
-                required
-                maxLength={254}
-              />
-            </label>
+            {!replace && (
+              <label>
+                Email address
+                <Input
+                  autoComplete="username"
+                  name="email"
+                  type="email"
+                  required
+                  maxLength={254}
+                />
+              </label>
+            )}
             <PasswordField
               name="password"
+              minLength={login || replace || recover ? 12 : undefined}
               label={login ? "Password" : "Current password"}
               required
             />
-            {replace && (
+            {replace && digits}
+            {recover && (
               <PasswordField
                 name="proof"
-                label="Current authenticator or recovery code"
+                label="Unused recovery code"
                 autoComplete="one-time-code"
                 required
               />
@@ -211,13 +260,7 @@ export default function Staff() {
       )}
       <div className="auth-links">
         {login && !codes ? (
-          <>
-            <button onClick={() => set("setup")}>Set up administrator</button>
-            <button onClick={() => set("replace")}>
-              Replace authenticator
-            </button>
-            <Link to="/forgot-password">Forgot password?</Link>
-          </>
+          <Link to="/admin/forgot-password">Forgot password?</Link>
         ) : (
           !codes && <button onClick={back}>Back to Admin Login</button>
         )}

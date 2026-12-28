@@ -183,6 +183,17 @@ export function requireUser(c: C, permission?: string) {
     (!u.mfa || !u.verified || !u.permissions.split(",").includes(permission))
   )
     refuse(403, "Access denied.");
+  if (
+    permission &&
+    staff(u.role) &&
+    c.req.method === "POST" &&
+    c.req.path !== "/api/v1/staff/forget" &&
+    u.strong_at < stamp() - 600
+  )
+    refuse(
+      403,
+      "Sign in again at Admin Login with a fresh authenticator code before making administrative changes.",
+    );
   return u;
 }
 export const staff = (role: string) =>

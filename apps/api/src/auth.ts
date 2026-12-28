@@ -115,10 +115,18 @@ auth.post("/login", async (c) => {
 });
 for (const path of ["/resend", "/reset-request"] as const) {
   auth.post(path, async (c) => {
-    const data = await body(c, z.strictObject({ email }));
+    const data = await body(
+      c,
+      z.strictObject({ email, staffOnly: z.boolean().optional() }),
+    );
     await limit(c, path, data.email, 4, 3600);
     c.executionCtx.waitUntil(
-      sendLink(c, data.email, path === "/resend" ? "verify" : "reset"),
+      sendLink(
+        c,
+        data.email,
+        path === "/resend" ? "verify" : "reset",
+        path === "/reset-request" && data.staffOnly,
+      ),
     );
     return accepted(c);
   });

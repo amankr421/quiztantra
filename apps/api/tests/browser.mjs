@@ -159,12 +159,18 @@ try {
   let secret;
   const otp = (offset = 0) =>
     new TOTP({ secret }).generate({ timestamp: Date.now() + offset * 30000 });
-  async function enroll(recovery) {
-    await click(recovery ? "Replace authenticator" : "Set up administrator");
-    await fill("Email address", email);
+  async function enroll(recovery, rotate = false) {
+    if (rotate) {
+      await go("/settings");
+      await page.getByRole("link", { name: "Replace authenticator" }).click();
+      await heading("Replace authenticator");
+      await fill("Authenticator code", otp(1));
+    } else {
+      if (!recovery) await go("/admin/enroll");
+      await fill("Email address", email);
+    }
     await fill("Current password", password);
-    if (recovery)
-      await fill("Current authenticator or recovery code", recovery);
+    if (recovery) await fill("Unused recovery code", recovery);
     await click("Continue to enrollment");
     await heading("Connect authenticator");
     await page
@@ -172,14 +178,16 @@ try {
       .filter({ hasText: "Authenticator enrollment" })
       .waitFor({ state: "attached" });
     secret = await page.locator("code").innerText();
-    await fill("New password", "weak");
-    await page
-      .getByText(/Use at least 12/)
-      .first()
-      .waitFor();
-    password = "Az!9" + randomUUID();
-    await fill("New password", password);
-    await fill("Confirm password", password);
+    if (!rotate && !recovery) {
+      await fill("New password", "weak");
+      await page
+        .getByText(/Use at least 12/)
+        .first()
+        .waitFor();
+      password = "Az!9" + randomUUID();
+      await fill("New password", password);
+      await fill("Confirm password", password);
+    }
     await fill("Authenticator code", otp(-5));
     await click("Verify and activate");
     await page.getByText(/Invalid or expired authenticator/).waitFor();
@@ -193,7 +201,18 @@ try {
     await click("Saved codes · Continue to login");
     return codes[0];
   }
-  const recovery = await enroll();
+  const publicLogin = async () => {
+    await heading("Admin Login");
+    await expect(
+      page.getByText(/Set up administrator|Replace authenticator/),
+    ).toHaveCount(0);
+    await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
+      "minlength",
+      "12",
+    );
+  };
+  await publicLogin();
+  await enroll();
   await login();
   await heading("Admin Login");
   assert.equal(
@@ -224,6 +243,21 @@ try {
   await go("/admin");
   await heading("Platform totals");
   await check("operations");
+  await go("/admin/enroll");
+  await publicLogin();
+  const recovery = await enroll(undefined, true);
+  await publicLogin();
+  await credentials();
+  await fill("Authenticator code", otp());
+  await page.getByLabel("Trust this browser for 7 days").check();
+  await click("Admin Login");
+  await heading("Platform totals");
+  assert.equal(
+    await sql(
+      "SELECT count(*) n FROM audit WHERE action='authenticator_replaced'",
+    ).first("n"),
+    1,
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByLabel("Admin section").selectOption("games");
   await heading("Gaming Arena");
@@ -415,8 +449,16 @@ try {
   await credentials();
   await click("Admin Login");
   await page.getByText(/This browser is not trusted/).waitFor();
+  await page.getByRole("link", { name: "Forgot password?" }).click();
+  await heading("Administrator recovery");
+  await fill("Email address", email);
+  await click("Request reset link");
+  await page.getByText(/If this address/).waitFor();
+  await go("/reset-password#" + (await mail(email, "reset-password")));
+  await click("Lost access to your authenticator?");
   await enroll(recovery);
-  await go("/forgot-password");
+  await publicLogin();
+  await page.getByRole("link", { name: "Forgot password?" }).click();
   await fill("Email address", email);
   await click("Request reset link");
   await page.getByText(/If this address/).waitFor();

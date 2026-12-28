@@ -44,8 +44,13 @@ function BrowserSecurity() {
         <Link className="underline" to="/admin/login">
           Admin Login
         </Link>{" "}
-        before sensitive changes. Choose Replace authenticator there to rotate
-        your setup key and recovery codes.
+        before sensitive changes.
+      </p>
+      <p>
+        <Link className="underline" to="/admin/security">
+          Replace authenticator
+        </Link>{" "}
+        with your current password and a fresh code.
       </p>
       <h3>Trusted browsers</h3>
       {browsers.error ? (

@@ -115,74 +115,130 @@ app.use("*", async (c, next) => {
   if (c.req.method === "POST") await authBurst(c, "staff");
   await next();
 });
-app.post("/begin", async (c) => {
-  const p = await body(
-    c,
-    z.strictObject({
-      ...credentials,
-      proof: z.string().trim().max(64).default(""),
-    }),
-  );
-  const u = await identify(c, p);
-  await limit(c, "staff-setup", u.id, 10, 600);
-  const grant = await sql(
-    c,
-    "SELECT role,actor FROM staff_invites WHERE user_id=? AND epoch=? AND expires>unixepoch()",
-    u.id,
-    u.epoch,
-  ).first<{ role: string; actor: string | null }>();
-  const reset = staff(u.role) && !!u.secret;
-  if (reset) {
-    if (code.safeParse(p.proof).success) await verifyCode(c, u.id, p.proof);
-    else {
-      await limit(c, "staff-recovery", u.id, 6, 600);
-      const used = await sql(
-        c,
-        `UPDATE staff_factors SET recovery=json_remove(recovery,'$['||(SELECT key FROM json_each(recovery) WHERE value=?)||']') WHERE user_id=? AND secret=? AND EXISTS(SELECT 1 FROM json_each(recovery) WHERE value=?)`,
-        await digest(p.proof),
-        u.id,
-        u.secret,
-        await digest(p.proof),
-      ).run();
-      if (!used.meta.changes)
-        refuse(
-          403,
-          "Enter a current authenticator code or an unused recovery code.",
-        );
-    }
-  } else if (!grant)
-    refuse(
-      403,
-      "Setup has not been authorized or has expired. Ask the owner for access.",
-    );
+type Purpose = "enroll" | "rotate" | "recover";
+async function ticketDigest(c: C, purpose: Purpose, raw: string) {
+  const session = purpose === "recover" ? "" : requireUser(c).session;
+  return digest(purpose + ":" + session + ":" + raw);
+}
+async function prepare(
+  c: C,
+  u: { id: string; epoch: number },
+  role: string,
+  actor: string | null,
+  purpose: Purpose,
+) {
   const secret = new Secret({ size: 20 }).base32,
     ticket = random();
   await sql(
     c,
     "INSERT OR REPLACE INTO staff_setup VALUES(?,?,?,?,?,?,unixepoch()+600)",
     u.id,
-    await digest(ticket),
+    await ticketDigest(c, purpose, ticket),
     u.epoch,
-    reset ? u.role : grant!.role,
-    reset ? u.id : grant!.actor,
+    role,
+    actor,
     await seal(c, u.id, secret),
   ).run();
   return ok(c, { secret, ticket });
+}
+async function invitation(c: C, u: { id: string; epoch: number }) {
+  return sql(
+    c,
+    `SELECT role,actor FROM staff_invites WHERE user_id=? AND epoch=? AND expires>unixepoch() AND NOT EXISTS(SELECT 1 FROM staff_factors WHERE user_id=staff_invites.user_id)
+ AND ((actor IS NULL AND role='super_admin' AND NOT EXISTS(SELECT 1 FROM user_roles WHERE role='super_admin'))
+ OR EXISTS(SELECT 1 FROM user_roles r JOIN users u ON u.id=r.user_id WHERE r.user_id=staff_invites.actor AND r.role='super_admin' AND u.status='active'))`,
+    u.id,
+    u.epoch,
+  ).first<{ role: string; actor: string | null }>();
+}
+app.get("/eligibility", async (c) =>
+  ok(c, { eligible: !!(await invitation(c, requireUser(c))) }),
+);
+app.post("/begin", async (c) => {
+  const current = requireUser(c);
+  const p = await body(c, z.strictObject(credentials));
+  const grant = await invitation(c, current);
+  if (!grant || p.email !== current.email)
+    refuse(403, "No active enrollment authorization. Contact the owner.");
+  const u = await identify(c, p);
+  await limit(c, "staff-setup", u.id, 10, 600);
+  if (u.secret || current.id !== u.id || current.epoch !== u.epoch)
+    refuse(403, "No active enrollment authorization. Contact the owner.");
+  return prepare(c, u, grant.role, grant.actor, "enroll");
+});
+app.post("/rotate", async (c) => {
+  const u = requireUser(c);
+  if (!staff(u.role) || !u.mfa || !u.verified)
+    refuse(403, "Use Admin Login first.");
+  const p = await body(c, z.strictObject({ password: existingPassword, code }));
+  await limit(c, "staff-setup", u.id, 10, 600);
+  const account = await identify(c, { email: u.email, password: p.password });
+  if (account.id !== u.id || account.epoch !== u.epoch)
+    refuse(403, "Sign in again.");
+  await verifyCode(c, u.id, p.code);
+  return prepare(c, u, u.role, u.id, "rotate");
+});
+app.post("/recover", async (c) => {
+  const p = await body(
+    c,
+    z.strictObject({
+      ...credentials,
+      token: z.string().regex(/^[0-9a-f]{64}$/),
+      proof: z
+        .string()
+        .trim()
+        .regex(/^[0-9a-f]{32}$/),
+    }),
+  );
+  const u = await identify(c, p);
+  if (!staff(u.role) || !u.secret) refuse(403, "Recovery unavailable.");
+  await limit(c, "staff-recovery", u.id, 6, 600);
+  const hash = await digest(p.token),
+    proof = await digest(p.proof);
+  // Consume both independent proofs once, for the same active credential epoch.
+  const [used] = await c.env.DB.batch([
+    sql(
+      c,
+      `UPDATE staff_factors SET recovery=json_remove(recovery,'$['||(SELECT key FROM json_each(recovery) WHERE value=?)||']')
+ WHERE user_id=? AND secret=? AND EXISTS(SELECT 1 FROM json_each(recovery) WHERE value=?)
+ AND EXISTS(SELECT 1 FROM tokens t JOIN users u ON u.id=t.user_id WHERE t.user_id=staff_factors.user_id AND t.digest=? AND t.purpose='reset' AND t.expires_at>unixepoch() AND u.epoch=? AND u.status='active')`,
+      proof,
+      u.id,
+      u.secret,
+      proof,
+      hash,
+      u.epoch,
+    ),
+    sql(c, "DELETE FROM tokens WHERE digest=? AND changes()>0", hash),
+    sql(
+      c,
+      "INSERT INTO audit(actor,target,action) SELECT ?,?,'staff_recovery_started' WHERE changes()>0",
+      u.id,
+      u.id,
+    ),
+  ]);
+  if (!used!.meta.changes)
+    refuse(403, "Use a valid email link and an unused recovery code.");
+  return prepare(c, u, u.role, u.id, "recover");
 });
 app.post("/finish", async (c) => {
   const p = await body(
     c,
     z.strictObject({
       ticket: z.string().length(64),
-      password: existingPassword,
-      confirm: existingPassword,
+      purpose: z.enum(["enroll", "recover", "rotate"]).default("enroll"),
+      password: existingPassword.optional(),
+      confirm: existingPassword.optional(),
       code,
     }),
   );
-  const problem = adminPasswordIssue(p.password);
-  if (problem || p.password !== p.confirm)
-    refuse(400, problem || "Passwords do not match.");
-  const ticket = await digest(p.ticket);
+  const initial = p.purpose === "enroll";
+  if (initial) {
+    const problem = adminPasswordIssue(p.password ?? "");
+    if (problem || p.password !== p.confirm)
+      refuse(400, problem || "Passwords do not match.");
+  }
+  const ticket = await ticketDigest(c, p.purpose, p.ticket);
   const entry = await sql(
     c,
     "SELECT user_id,secret FROM staff_setup WHERE ticket=? AND expires>unixepoch()",
@@ -194,34 +250,58 @@ app.post("/finish", async (c) => {
   const n = await step(c, id, entry.secret, p.code);
   const codes = Array.from({ length: 8 }, () => random().slice(0, 32)),
     recovery = JSON.stringify(await Promise.all(codes.map(digest)));
-  const encoded = await hashes(c).encode(p.password);
-  // The activation trigger grants the invited role only on first enrollment.
-  // Each following write depends on the successful conditional upsert.
-  const [saved, changed] = await c.env.DB.batch([
-    sql(
-      c,
-      `INSERT INTO staff_factors(user_id,secret,last_step,recovery)
- SELECT s.user_id,s.secret,?,? FROM staff_setup s JOIN users u ON u.id=s.user_id JOIN user_roles r ON r.user_id=u.id
+  const session = c.get("user");
+  // Enrollment can only insert. Replacement can only update the existing factor.
+  const save = initial
+    ? sql(
+        c,
+        `INSERT INTO staff_factors(user_id,secret,last_step,recovery)
+ SELECT s.user_id,s.secret,?,? FROM staff_setup s JOIN users u ON u.id=s.user_id
+ JOIN staff_invites g ON g.user_id=u.id AND g.epoch=u.epoch AND g.role=s.role AND g.actor IS s.actor AND g.expires>unixepoch()
  WHERE s.ticket=? AND s.expires>unixepoch() AND s.epoch=u.epoch AND u.status='active' AND u.verified_at IS NOT NULL
- AND ((s.actor=u.id AND r.role=s.role AND EXISTS(SELECT 1 FROM staff_factors WHERE user_id=u.id)) OR
- (EXISTS(SELECT 1 FROM staff_invites g WHERE g.user_id=u.id AND g.epoch=u.epoch AND g.role=s.role AND g.actor IS s.actor AND g.expires>unixepoch())
- AND ((s.actor IS NULL AND s.role='super_admin' AND NOT EXISTS(SELECT 1 FROM user_roles WHERE role='super_admin')) OR EXISTS(SELECT 1 FROM user_roles WHERE user_id=s.actor AND role='super_admin'))))
- ON CONFLICT(user_id) DO UPDATE SET secret=excluded.secret,last_step=excluded.last_step,recovery=excluded.recovery,changed=unixepoch()`,
-      n,
-      recovery,
-      ticket,
-    ),
+ AND EXISTS(SELECT 1 FROM sessions WHERE user_id=u.id AND id=? AND epoch=u.epoch AND expires_at>unixepoch()) AND NOT EXISTS(SELECT 1 FROM staff_factors WHERE user_id=u.id)
+ AND ((s.actor IS NULL AND s.role='super_admin' AND NOT EXISTS(SELECT 1 FROM user_roles WHERE role='super_admin'))
+ OR EXISTS(SELECT 1 FROM user_roles r JOIN users a ON a.id=r.user_id WHERE r.user_id=s.actor AND r.role='super_admin' AND a.status='active'))`,
+        n,
+        recovery,
+        ticket,
+        session?.session ?? "",
+      )
+    : sql(
+        c,
+        `UPDATE staff_factors SET secret=?,last_step=?,recovery=?,changed=unixepoch() WHERE user_id=?
+ AND EXISTS(SELECT 1 FROM staff_setup s JOIN users u ON u.id=s.user_id JOIN user_roles r ON r.user_id=u.id
+ WHERE s.ticket=? AND s.user_id=staff_factors.user_id AND s.actor=u.id AND s.role=r.role AND s.expires>unixepoch()
+ AND s.epoch=u.epoch AND u.status='active' AND u.verified_at IS NOT NULL
+ AND (?='recover' OR EXISTS(SELECT 1 FROM sessions x WHERE x.id=? AND x.user_id=u.id AND x.epoch=u.epoch AND x.mfa=1 AND x.expires_at>unixepoch())))`,
+        entry.secret,
+        n,
+        recovery,
+        id,
+        ticket,
+        p.purpose,
+        session?.session ?? "",
+      );
+  const [saved, changed] = await c.env.DB.batch([
+    save,
+    initial
+      ? sql(
+          c,
+          "UPDATE credentials SET encoded=?,changed_at=unixepoch() WHERE user_id=? AND changes()>0",
+          await hashes(c).encode(p.password!),
+          id,
+        )
+      : sql(c, "UPDATE users SET epoch=epoch+1 WHERE id=? AND changes()>0", id),
     sql(
       c,
-      "UPDATE credentials SET encoded=?,changed_at=unixepoch() WHERE user_id=? AND changes()>0",
-      encoded,
-      id,
-    ),
-    sql(
-      c,
-      "INSERT INTO audit(actor,target,action) SELECT ?,?,'authenticator_enrolled' WHERE changes()>0",
+      "INSERT INTO audit(actor,target,action) SELECT ?,?,? WHERE changes()>0",
       id,
       id,
+      initial
+        ? "authenticator_enrolled"
+        : p.purpose === "rotate"
+          ? "authenticator_replaced"
+          : "authenticator_recovered",
     ),
   ]);
   if (!saved!.meta.changes || !changed!.meta.changes)
@@ -239,7 +319,7 @@ app.post("/login", async (c) => {
     }),
   );
   const u = await identify(c, p);
-  if (!staff(u.role) || !u.secret)
+  if (Array.from(p.password).length < 12 || !staff(u.role) || !u.secret)
     refuse(403, "An enrolled staff account is required.");
   const raw = random(),
     sid = crypto.randomUUID(),

@@ -1,5 +1,9 @@
 # Phase record
 
+## Phase 9.1 · Admin authentication follow-up
+
+The owner confirmed initial enrollment. Public login now leads to staff-specific password recovery. Invited enrollment and ordinary authenticator rotation are session-bound. Lost-device recovery requires email, password, a one-time recovery code and verification of the new authenticator. Administrative writes require recent MFA. No migration or re-enrollment of existing staff. Awaiting manual verification before GitHub push.
+
 ## Phase 9.1 · Local verification pending owner approval
 
 Added [Admin Login, owner setup and recovery](ADMIN.md), time-based authentication, optional seven-day trust and persistence, privileged password validation, staff invitations and single-owner official test publication. Local migration 0013 preserved counts in 20 checked tables. No real account was enrolled. No production resources or Phase 10 work.

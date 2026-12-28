@@ -169,11 +169,21 @@ test("category search, empty state, preview feedback and restart", async ({
   await expect(sample.getByRole("heading")).toContainText("cubes");
 });
 test("linked routes, direct entry and 404 recovery", async ({ page }) => {
-  const initialSession = page.waitForResponse((r) =>
-    r.url().endsWith("/api/v1/me"),
-  );
-  await page.goto("/");
-  await (await initialSession).finished();
+  // A full navigation can cancel the notices request that follows session lookup.
+  // Wait for both responses before leaving each public page, including admin redirects.
+  async function visit(url: string) {
+    const requests = ["me"];
+    if (!/^\/(room|exam|arena|practice\/session)\//.test(url))
+      requests.push("community/announcements");
+    const ready = requests.map(async (path) => {
+      const response = await page.waitForResponse((r) =>
+        r.url().endsWith("/api/v1/" + path),
+      );
+      await response.finished();
+    });
+    await Promise.all([...ready, page.goto(url)]);
+  }
+  await visit("/");
   const urls = await page
     .locator('a[href^="/"]')
     .evaluateAll((links) =>
@@ -184,14 +194,15 @@ test("linked routes, direct entry and 404 recovery", async ({ page }) => {
     "/dashboard",
     "/admin",
     "/forgot-password",
+    "/admin/forgot-password",
+    "/admin/enroll",
+    "/admin/security",
   ])) {
-    const account = page.waitForResponse((r) => r.url().endsWith("/api/v1/me"));
-    await page.goto(url);
-    await (await account).finished();
+    await visit(url);
     await page.getByRole("heading", { level: 1 }).waitFor();
     await expect(page.getByText("Page not found")).toHaveCount(0);
   }
-  await page.goto("/unavailable-path");
+  await visit("/unavailable-path");
   await expect(page.getByText("Page not found")).toBeVisible();
   await page.getByText("Back home").click();
   await expect(page).toHaveURL("/");
