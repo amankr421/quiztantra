@@ -1,4 +1,5 @@
 // Synthetic identities, disposable workerd database only.
+import { applied } from "../../../content/applied.mjs";
 import { concepts } from "../../../content/concepts.mjs";
 import { bundle } from "../../../content/release.mjs";
 import { compile, initial } from "../../../content/index.mjs";
@@ -299,15 +300,39 @@ export async function operations({
     ? bundle()
     : compile([
         ...initial(),
-        ...concepts().filter((p) => p.id === "wn-chemistry-and-matter-easy-3"),
+        ...applied(),
+        ...concepts().filter((p) =>
+          [
+            "wn-chemistry-and-matter-easy-3",
+            "wn-programming-concepts-easy-1",
+          ].includes(p.id),
+        ),
       ]);
   for (const statement of [...statements, ...statements])
     await sql(statement).run();
   await guest("official/packs/coverage", undefined, 401);
   await a("official/packs/preview?id=linear-en1", undefined, 403);
   await m("official/packs/preview?id=linear-en1", undefined, 403);
-  const queue = (await root("official/packs/coverage")).queue;
-  assert.equal(queue.length, statements.length);
+  const manifest = (await root("official/packs/coverage")).queue;
+  assert.equal(manifest.length, statements.length);
+  const held = manifest.filter((p) => p.hold);
+  assert.equal(held.length, scale ? 8 : 1);
+  const h = held[0];
+  const heldPreview = await root("official/packs/preview?id=" + h.id);
+  await root("official/packs/validate?id=" + h.id, undefined, 409);
+  await root(
+    "official/review",
+    {
+      action: "publish",
+      title: h.title,
+      reason,
+      confirm: true,
+      pack: { id: h.id, revision: h.revision },
+      items: heldPreview.rows.map((r) => ({ id: r.id, version: 1 })),
+    },
+    409,
+  );
+  const queue = manifest.filter((p) => !p.hold);
   const hidden = (await root("official/packs/preview?id=linear-hi1")).rows[0]
     .id;
   assert.equal((await a("official?language=hi")).rows.length, 0);
@@ -339,9 +364,10 @@ export async function operations({
   let published = 0,
     windowStart = Date.now(),
     inWindow = 0;
+  const firstWindow = windowStart;
   if (scale) assert(queue.length >= 150);
   for (const { id, title, n } of queue) {
-    if (scale && inWindow === 55) {
+    if (inWindow === (windowStart !== firstWindow ? 58 : 54)) {
       await new Promise((r) =>
         setTimeout(r, Math.max(0, windowStart + 61500 - Date.now())),
       );
@@ -423,7 +449,7 @@ export async function operations({
         0,
     );
     const inventory = await root("official/packs/coverage");
-    assert.equal(inventory.queue.length, 0);
+    assert.equal(inventory.queue.length, held.length);
     assert.equal(inventory.live.length, queue.length);
   }
   const reviewed = (await a("arena/catalog")).topics.filter(
@@ -546,6 +572,43 @@ export async function operations({
   assert(!fresh.ids.some((id) => pool50.ids.includes(id)));
   await a("official?draw=50&category=28&level=Hard", undefined, 400);
   const undo = queue.find((p) => p.id === "linear-hi1");
+  const py = await a("official?subject=Python&category=2&language=en&draw=10");
+  assert.equal(new Set(py.ids).size, 10);
+  await a("official?subject=Python&language=hi&draw=10", undefined, 400);
+  await a("official?draw=101", undefined, 400);
+  for (const size of [10, 20, 30, 50, 100]) {
+    const { ids } = await a("official?draw=" + size);
+    assert.equal(new Set(ids).size, size);
+    const id = randomUUID();
+    await a("practice/start", {
+      id,
+      source: { kind: "Official", ids },
+      settings: {
+        title: "Mixed paper",
+        subject: "",
+        topic: "",
+        unit: "",
+        subtopics: "",
+        mode: "Mock test",
+        marks: 1,
+        penalty: 0.25,
+        pass: null,
+        minutes: 90,
+        forward: false,
+        instant: false,
+        shuffle: true,
+        mix: true,
+      },
+    });
+    assert.equal(
+      await sql(
+        "SELECT json_array_length(questions) n FROM practice WHERE id=?",
+        id,
+      ).first("n"),
+      size,
+    );
+  }
+  console.log("Subject exclusions and practice sizes 10/20/30/50/100 passed");
   const withdrawal = {
     id: undo.id,
     revision: undo.revision,

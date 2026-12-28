@@ -23,7 +23,7 @@ app.get("/", async (c) => {
     !Number.isSafeInteger(category) ||
     category < 0 ||
     !["", "Easy", "Medium", "Hard"].includes(difficulty) ||
-    ![0, 10, 20, 30, 50].includes(size)
+    ![0, 10, 20, 30, 50, 100].includes(size)
   )
     refuse(400, "Invalid practice filters.");
   const args: unknown[] = [],
@@ -49,6 +49,13 @@ app.get("/", async (c) => {
   if (q) {
     where.push("instr(lower(json_extract(doc,'$.title')),?)");
     args.push(q.toLowerCase());
+  }
+  const subject = (c.req.query("subject") ?? "").trim();
+  if (subject) {
+    if (subject.length > 80 || subject.includes(","))
+      refuse(400, "Invalid subject.");
+    where.push("instr(','||lower(json_extract(doc,'$.tags'))||',',?)>0");
+    args.push("," + subject.toLowerCase() + ",");
   }
   const filter = where.join(" AND ");
   if (size) {
@@ -217,7 +224,7 @@ app.post("/review", async (c) => {
     }));
     const doc = quiz.parse({
       ...blankQuiz(batch?.category ?? questions[0]!.category),
-      difficulty: questions[0]!.difficulty,
+      difficulty: batch?.difficulty ?? questions[0]!.difficulty,
       title: x.title,
       access: "public",
       ...(batch

@@ -1,50 +1,51 @@
-# Official content inventory · v2
+# Official content inventory · v3
 
 Aggregate snapshot from local D1. No applicant, account or personal content is included. Run `npm run content:ledger` after staging. Numbers describe pending rows unless marked otherwise. A distinct fingerprint does not establish educational independence.
 
-Database size 15319040 logical bytes. Quick check ok. Foreign key violations 0.
+Database size 15659008 logical bytes. Quick check ok. Foreign key violations 0.
 
-13930 pending records, 13930 IDs and 13930 prompt fingerprints. 0 official questions published. 0 live official tests. 480 staged tests.
+14408 pending records, 14408 IDs and 14408 prompt fingerprints. 0 official questions published. 0 live official tests. 522 staged tests.
 
 ## Direct nodes including questions in cross-topic packs
 
 | name | total | Easy | Medium | Hard | English | Hindi | Roman |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AI | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
-| Algebra | 119 | 36 | 47 | 36 | 47 | 36 | 36 |
-| Algorithms | 348 | 136 | 116 | 96 | 276 | 36 | 36 |
-| Aptitude | 394 | 158 | 138 | 98 | 394 | 0 | 0 |
-| Banking | 459 | 184 | 160 | 115 | 459 | 0 | 0 |
-| Computer Science | 183 | 69 | 59 | 55 | 111 | 36 | 36 |
-| CTET | 133 | 53 | 47 | 33 | 133 | 0 | 0 |
-| CUET | 162 | 65 | 57 | 40 | 162 | 0 | 0 |
-| Data Science | 259 | 96 | 89 | 74 | 187 | 36 | 36 |
-| English | 1920 | 840 | 630 | 450 | 1856 | 64 | 0 |
-| Equations | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
-| GATE | 708 | 276 | 246 | 186 | 636 | 36 | 36 |
-| General Knowledge | 2015 | 805 | 707 | 503 | 2015 | 0 | 0 |
-| Geography | 1200 | 480 | 420 | 300 | 1200 | 0 | 0 |
-| Grammar | 112 | 38 | 44 | 30 | 112 | 0 | 0 |
-| History | 630 | 248 | 232 | 150 | 230 | 200 | 200 |
-| Linear equations | 100 | 40 | 40 | 20 | 60 | 40 | 0 |
-| Mathematics | 176 | 80 | 56 | 40 | 176 | 0 | 0 |
-| Physics | 369 | 148 | 129 | 92 | 369 | 0 | 0 |
-| Placement Preparation | 555 | 222 | 194 | 139 | 555 | 0 | 0 |
-| Programming | 225 | 88 | 74 | 63 | 153 | 36 | 36 |
-| Railway | 579 | 232 | 202 | 145 | 579 | 0 | 0 |
-| Reasoning | 271 | 101 | 93 | 77 | 199 | 36 | 36 |
-| Science | 1800 | 720 | 630 | 450 | 1800 | 0 | 0 |
-| SSC | 101 | 38 | 35 | 28 | 101 | 0 | 0 |
-| Statistics | 104 | 30 | 44 | 30 | 94 | 10 | 0 |
-| STET | 274 | 110 | 96 | 68 | 274 | 0 | 0 |
-| UPSC | 518 | 207 | 182 | 129 | 518 | 0 | 0 |
+| AI | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
+| Algebra | 129 | 40 | 51 | 38 | 57 | 36 | 36 |
+| Algorithms | 358 | 140 | 120 | 98 | 286 | 36 | 36 |
+| Aptitude | 404 | 162 | 142 | 100 | 394 | 0 | 10 |
+| Banking | 469 | 188 | 164 | 117 | 469 | 0 | 0 |
+| Computer Science | 277 | 107 | 94 | 76 | 205 | 36 | 36 |
+| CTET | 143 | 57 | 51 | 35 | 143 | 0 | 0 |
+| CUET | 172 | 69 | 61 | 42 | 172 | 0 | 0 |
+| Data Science | 279 | 104 | 97 | 78 | 207 | 36 | 36 |
+| English | 1930 | 844 | 634 | 452 | 1866 | 64 | 0 |
+| Equations | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
+| GATE | 718 | 280 | 250 | 188 | 646 | 36 | 36 |
+| General Knowledge | 2025 | 809 | 711 | 505 | 2015 | 10 | 0 |
+| Geography | 1210 | 484 | 424 | 302 | 1210 | 0 | 0 |
+| Grammar | 122 | 42 | 48 | 32 | 122 | 0 | 0 |
+| History | 640 | 252 | 236 | 152 | 240 | 200 | 200 |
+| Linear equations | 110 | 44 | 44 | 22 | 70 | 40 | 0 |
+| Mathematics | 198 | 88 | 64 | 46 | 198 | 0 | 0 |
+| Physics | 379 | 152 | 133 | 94 | 379 | 0 | 0 |
+| Placement Preparation | 605 | 242 | 212 | 151 | 605 | 0 | 0 |
+| Programming | 275 | 108 | 90 | 77 | 203 | 36 | 36 |
+| Railway | 589 | 236 | 206 | 147 | 589 | 0 | 0 |
+| Reasoning | 281 | 105 | 97 | 79 | 199 | 46 | 36 |
+| Science | 1822 | 728 | 638 | 456 | 1812 | 0 | 10 |
+| SSC | 111 | 42 | 39 | 30 | 111 | 0 | 0 |
+| Statistics | 114 | 34 | 48 | 32 | 104 | 10 | 0 |
+| STET | 284 | 114 | 100 | 70 | 284 | 0 | 0 |
+| UPSC | 528 | 211 | 186 | 131 | 528 | 0 | 0 |
 
 ## Source families
 
 | origin | total | Easy | Medium | Hard | English | Hindi | Roman |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Authored problems | 320 | 120 | 120 | 80 | 270 | 50 | 0 |
+| Authored problems | 774 | 300 | 293 | 181 | 684 | 70 | 20 |
 | Award records | 613 | 248 | 215 | 150 | 213 | 200 | 200 |
+| Computing recall | 24 | 10 | 8 | 6 | 24 | 0 | 0 |
 | Generated exercises | 1232 | 424 | 404 | 404 | 584 | 324 | 324 |
 | Shared vocabulary | 160 | 160 | 0 | 0 | 96 | 64 | 0 |
 | WordNet terms | 11605 | 4620 | 4100 | 2885 | 11605 | 0 | 0 |
@@ -53,19 +54,19 @@ Database size 15319040 logical bytes. Quick check ok. Foreign key violations 0.
 
 | format | n |
 | --- | --- |
-| boolean | 965 |
-| multiple | 10 |
-| number | 150 |
-| short | 580 |
-| single | 12225 |
+| boolean | 991 |
+| multiple | 15 |
+| number | 239 |
+| short | 604 |
+| single | 12559 |
 
 ## Language of prompts
 
 | language | n |
 | --- | --- |
-| en | 12768 |
-| hi | 638 |
-| roman | 524 |
+| en | 13206 |
+| hi | 658 |
+| roman | 544 |
 
 ## Pending test lengths
 
@@ -73,8 +74,9 @@ Database size 15319040 logical bytes. Quick check ok. Foreign key violations 0.
 | --- | --- |
 | 8 | 3 |
 | 9 | 1 |
-| 10 | 94 |
+| 10 | 132 |
 | 11 | 1 |
+| 12 | 2 |
 | 13 | 1 |
 | 14 | 2 |
 | 15 | 1 |
@@ -85,7 +87,7 @@ Database size 15319040 logical bytes. Quick check ok. Foreign key violations 0.
 | 21 | 1 |
 | 22 | 2 |
 | 23 | 1 |
-| 24 | 2 |
+| 24 | 3 |
 | 25 | 10 |
 | 26 | 4 |
 | 27 | 7 |
@@ -102,7 +104,7 @@ Database size 15319040 logical bytes. Quick check ok. Foreign key violations 0.
 | 38 | 30 |
 | 39 | 12 |
 | 40 | 72 |
-| 50 | 1 |
+| 50 | 2 |
 
 Game figures below overlap. Choice includes single and boolean items before mode-specific checks. Pairs and spellings are upper bounds before checking ambiguity, board size and selected difficulty. Public access requires release.
 
@@ -110,67 +112,107 @@ Game figures below overlap. Choice includes single and boolean items before mode
 
 | choice | code | math | boolean | pairs | spellings |
 | --- | --- | --- | --- | --- | --- |
-| 13190 | 524 | 50 | 965 | 580 | 580 |
+| 13550 | 575 | 62 | 991 | 604 | 604 |
 
 ## Study groups by leading tag
 
 | topic | total | Easy | Medium | Hard | English | Hindi | Roman |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AI | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
+| AI and ML theory | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Actions and activities | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
-| Algebra | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
+| Algebra | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
 | Algebra vocabulary | 11 | 0 | 11 | 0 | 11 | 0 | 0 |
 | Architecture and design | 281 | 112 | 99 | 70 | 281 | 0 | 0 |
+| Arithmetic sprint | 12 | 4 | 4 | 4 | 12 | 0 | 0 |
+| Banking | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Building words | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| C programming | 10 | 4 | 3 | 3 | 10 | 0 | 0 |
+| C++ and OOP | 10 | 4 | 3 | 3 | 10 | 0 | 0 |
+| CTET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| CUET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Character traits | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Chemistry and matter | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
 | Civics and public institutions | 71 | 28 | 25 | 18 | 71 | 0 | 0 |
+| Cloud Computing | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Computer Networks | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Computer Science Fundamentals | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Computer science | 30 | 10 | 10 | 10 | 30 | 0 | 0 |
 | Computing | 37 | 15 | 13 | 9 | 37 | 0 | 0 |
+| Computing recall | 24 | 10 | 8 | 6 | 24 | 0 | 0 |
 | Concepts and reasoning | 163 | 65 | 57 | 41 | 163 | 0 | 0 |
 | Control flow | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Counting vocabulary | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| Cyber Security | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| DBMS and SQL | 10 | 4 | 3 | 3 | 10 | 0 | 0 |
 | Data | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
+| Data Mining and Warehousing | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Data Science | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Data Structures and Algorithms | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Data handling | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Engineering and instruments | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
+| English and Verbal Ability | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | English grammar | 90 | 30 | 30 | 30 | 90 | 0 | 0 |
 | Equation | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
+| Equations | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Finance and commerce | 459 | 184 | 160 | 115 | 459 | 0 | 0 |
 | Food and agriculture | 461 | 184 | 162 | 115 | 461 | 0 | 0 |
+| GATE | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Games and sport | 272 | 109 | 95 | 68 | 272 | 0 | 0 |
 | Gates | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
+| General Knowledge | 10 | 4 | 4 | 2 | 0 | 10 | 0 |
+| General Science | 10 | 4 | 4 | 2 | 0 | 0 | 10 |
+| Geography | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Geometry vocabulary | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| Grammar | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Grammar and syntax | 14 | 0 | 14 | 0 | 14 | 0 | 0 |
 | Grammar toolkit | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Historical periods and events | 17 | 0 | 17 | 0 | 17 | 0 | 0 |
+| History | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | How things move | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Human anatomy | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
 | Humanities and scholarship | 162 | 65 | 57 | 40 | 162 | 0 | 0 |
 | Information management | 151 | 60 | 53 | 38 | 151 | 0 | 0 |
+| IoT and Embedded Systems | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | JS | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
+| Java | 10 | 4 | 3 | 3 | 10 | 0 | 0 |
 | Language studies | 274 | 110 | 96 | 68 | 274 | 0 | 0 |
 | Library skills | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| Linear equations | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Living systems | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
 | Logic | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
+| Logical Reasoning | 10 | 4 | 4 | 2 | 0 | 10 | 0 |
 | Mathematical ideas | 160 | 64 | 56 | 40 | 160 | 0 | 0 |
+| Mathematics | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Measurements and units | 394 | 158 | 138 | 98 | 394 | 0 | 0 |
 | Music and the arts | 401 | 160 | 141 | 100 | 401 | 0 | 0 |
 | Objects and structures | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
+| Operating Systems | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | People and environment | 518 | 207 | 182 | 129 | 518 | 0 | 0 |
 | Physical geography | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
-| Physics | 369 | 148 | 129 | 92 | 369 | 0 | 0 |
+| Physics | 379 | 152 | 133 | 94 | 379 | 0 | 0 |
+| Placement preparation | 50 | 20 | 18 | 12 | 50 | 0 | 0 |
 | Places and regions | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
 | Precision in writing | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Programming concepts | 109 | 44 | 38 | 27 | 109 | 0 | 0 |
+| Python | 10 | 4 | 3 | 3 | 10 | 0 | 0 |
 | Qualities and relationships | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
+| Quantitative Aptitude | 10 | 4 | 4 | 2 | 0 | 0 | 10 |
+| Railway | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Reading stories | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | SQL | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
+| SSC | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | SSC aptitude | 30 | 10 | 10 | 10 | 30 | 0 | 0 |
+| STET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Scan | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
+| Scientific reasoning | 12 | 4 | 4 | 4 | 12 | 0 | 0 |
 | Sounds | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Statistical concepts | 14 | 0 | 14 | 0 | 14 | 0 | 0 |
+| Statistics | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Teaching and learning | 133 | 53 | 47 | 33 | 133 | 0 | 0 |
 | Transport and machinery | 579 | 232 | 202 | 145 | 579 | 0 | 0 |
+| UPSC | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Web Development | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Words and communication | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
 | Work and organisations | 555 | 222 | 194 | 139 | 555 | 0 | 0 |
 | algorithms | 40 | 20 | 20 | 0 | 40 | 0 | 0 |
@@ -191,39 +233,40 @@ Game figures below overlap. Choice includes single and boolean items before mode
 
 | name | authored | Hindi | Roman |
 | --- | --- | --- | --- |
-| AI | 0 | 0 | 0 |
-| Algebra | 0 | 0 | 0 |
-| Algorithms | 40 | 0 | 0 |
-| Aptitude | 0 | 0 | 0 |
-| Banking | 0 | 0 | 0 |
-| Computer Science | 30 | 0 | 0 |
-| CTET | 0 | 0 | 0 |
-| CUET | 0 | 0 | 0 |
-| Data Science | 0 | 0 | 0 |
-| English | 0 | 0 | 0 |
-| Equations | 0 | 0 | 0 |
-| GATE | 0 | 0 | 0 |
-| General Knowledge | 0 | 0 | 0 |
-| Geography | 0 | 0 | 0 |
-| Grammar | 90 | 0 | 0 |
-| History | 0 | 0 | 0 |
-| Linear equations | 100 | 40 | 0 |
-| Mathematics | 0 | 0 | 0 |
-| Physics | 0 | 0 | 0 |
-| Placement Preparation | 0 | 0 | 0 |
-| Programming | 0 | 0 | 0 |
-| Railway | 0 | 0 | 0 |
-| Reasoning | 0 | 0 | 0 |
-| Science | 0 | 0 | 0 |
-| SSC | 30 | 0 | 0 |
-| Statistics | 30 | 10 | 0 |
-| STET | 0 | 0 | 0 |
-| UPSC | 0 | 0 | 0 |
+| AI | 10 | 0 | 0 |
+| Algebra | 10 | 0 | 0 |
+| Algorithms | 50 | 0 | 0 |
+| Aptitude | 10 | 0 | 10 |
+| Banking | 10 | 0 | 0 |
+| Computer Science | 100 | 0 | 0 |
+| CTET | 10 | 0 | 0 |
+| CUET | 10 | 0 | 0 |
+| Data Science | 20 | 0 | 0 |
+| English | 10 | 0 | 0 |
+| Equations | 10 | 0 | 0 |
+| GATE | 10 | 0 | 0 |
+| General Knowledge | 10 | 10 | 0 |
+| Geography | 10 | 0 | 0 |
+| Grammar | 100 | 0 | 0 |
+| History | 10 | 0 | 0 |
+| Linear equations | 110 | 40 | 0 |
+| Mathematics | 22 | 0 | 0 |
+| Physics | 10 | 0 | 0 |
+| Placement Preparation | 50 | 0 | 0 |
+| Programming | 50 | 0 | 0 |
+| Railway | 10 | 0 | 0 |
+| Reasoning | 10 | 10 | 0 |
+| Science | 22 | 0 | 10 |
+| SSC | 40 | 0 | 0 |
+| Statistics | 40 | 10 | 0 |
+| STET | 10 | 0 | 0 |
+| UPSC | 10 | 0 | 0 |
 
 ## Pending test manifest
 
 | pack | category | title | language | difficulty | questions | minutes | penalty |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| applied-ai | AI | AI and ML theory · Model evaluation | en | Medium | 10 | 20 | 0 |
 | rules-4-0-en | AI | Classifying four-bit records · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-4-0-hi | AI | Classifying four-bit records · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
 | rules-4-0-roman | AI | Classifying four-bit records · Easy · Roman Hindi | roman | Easy | 10 | 20 | 0 |
@@ -233,6 +276,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | rules-4-2-en | AI | Classifying four-bit records · Hard · English | en | Hard | 10 | 45 | 0.25 |
 | rules-4-2-hi | AI | Classifying four-bit records · Hard · हिन्दी | hi | Hard | 10 | 45 | 0.25 |
 | rules-4-2-roman | AI | Classifying four-bit records · Hard · Roman Hindi | roman | Hard | 10 | 45 | 0.25 |
+| applied-algebra | Algebra | Algebra · Structure and identities | en | Medium | 10 | 20 | 0 |
 | rules-23-0-en | Algebra | Boolean algebra · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-23-0-hi | Algebra | Boolean algebra · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
 | rules-23-0-roman | Algebra | Boolean algebra · Easy · Roman Hindi | roman | Easy | 10 | 20 | 0 |
@@ -243,6 +287,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | rules-23-2-hi | Algebra | Boolean algebra · Hard · हिन्दी | hi | Hard | 10 | 45 | 0.25 |
 | rules-23-2-roman | Algebra | Boolean algebra · Hard · Roman Hindi | roman | Hard | 10 | 45 | 0.25 |
 | wn-algebra-vocabulary-medium-1 | Algebra | Algebra vocabulary · Definitions in context | en | Medium | 11 | 11 | 0 |
+| applied-dsa | Algorithms | Data Structures and Algorithms · Interview cases | en | Medium | 10 | 22 | 0 |
 | decisions | Algorithms | Reasoning about ordered data | en | Easy | 10 | 10 | 0 |
 | invariants | Algorithms | Algorithm claims and counterexamples | en | Medium | 10 | 20 | 0 |
 | js-trace-1 | Algorithms | JavaScript fundamentals · Revision | en | Easy | 30 | 40 | 0.25 |
@@ -264,6 +309,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | rules-24-2-roman | Algorithms | Algorithm traces · Hard · Roman Hindi | roman | Hard | 10 | 45 | 0.25 |
 | select | Algorithms | Algorithms · Select every valid case | en | Medium | 10 | 20 | 0 |
 | terms | Algorithms | Algorithms · Complete the term | en | Easy | 10 | 10 | 0 |
+| applied-apt | Aptitude | Quantitative Aptitude · Placement practice | roman | Medium | 10 | 20 | 0 |
 | wn-measurements-and-units-easy-1 | Aptitude | Measurements and units · Recognition 1 | en | Easy | 40 | 30 | 0 |
 | wn-measurements-and-units-easy-2 | Aptitude | Measurements and units · Recognition 2 | en | Easy | 40 | 30 | 0 |
 | wn-measurements-and-units-easy-3 | Aptitude | Measurements and units · Recognition 3 | en | Easy | 39 | 30 | 0 |
@@ -275,6 +321,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-measurements-and-units-medium-2 | Aptitude | Measurements and units · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
 | wn-measurements-and-units-medium-3 | Aptitude | Measurements and units · Definitions in context 3 | en | Medium | 34 | 34 | 0 |
 | wn-measurements-and-units-medium-4 | Aptitude | Measurements and units · Definitions in context 4 | en | Medium | 34 | 34 | 0 |
+| applied-bank | Banking | Banking · Account reconciliation | en | Medium | 10 | 18 | 0 |
 | wn-finance-and-commerce-easy-1 | Banking | Finance and commerce · Recognition 1 | en | Easy | 37 | 28 | 0 |
 | wn-finance-and-commerce-easy-2 | Banking | Finance and commerce · Recognition 2 | en | Easy | 37 | 28 | 0 |
 | wn-finance-and-commerce-easy-3 | Banking | Finance and commerce · Recognition 3 | en | Easy | 37 | 28 | 0 |
@@ -287,6 +334,14 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-finance-and-commerce-medium-2 | Banking | Finance and commerce · Definitions in context 2 | en | Medium | 40 | 40 | 0 |
 | wn-finance-and-commerce-medium-3 | Banking | Finance and commerce · Definitions in context 3 | en | Medium | 40 | 40 | 0 |
 | wn-finance-and-commerce-medium-4 | Banking | Finance and commerce · Definitions in context 4 | en | Medium | 40 | 40 | 0 |
+| applied-cloud | Computer Science | Cloud Computing · Service design | en | Medium | 10 | 16 | 0 |
+| applied-cs | Computer Science | Computer Science Fundamentals · BCA foundations | en | Medium | 10 | 15 | 0 |
+| applied-iot | Computer Science | IoT and Embedded Systems · Sensors and devices | en | Medium | 10 | 20 | 0 |
+| applied-memory | Computer Science | Computing recall · Memory and spelling | en | Easy | 24 | 12 | 0 |
+| applied-net | Computer Science | Computer Networks · Delivery and routing | en | Medium | 10 | 18 | 0 |
+| applied-os | Computer Science | Operating Systems · Process and memory decisions | en | Medium | 10 | 20 | 0 |
+| applied-security | Computer Science | Cyber Security · Defensive design | en | Medium | 10 | 16 | 0 |
+| applied-sql | Computer Science | DBMS and SQL · SQLite query results | en | Medium | 10 | 25 | 0 |
 | rules-1-0-en | Computer Science | SQL filters · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-1-0-hi | Computer Science | SQL filters · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
 | rules-1-0-roman | Computer Science | SQL filters · Easy · Roman Hindi | roman | Easy | 10 | 20 | 0 |
@@ -303,16 +358,20 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-computing-easy-1 | Computer Science | Computing · Recognition | en | Easy | 15 | 12 | 0 |
 | wn-computing-hard-1 | Computer Science | Computing · Three-way distinctions | en | Hard | 9 | 16 | 0.25 |
 | wn-computing-medium-1 | Computer Science | Computing · Definitions in context | en | Medium | 13 | 13 | 0 |
+| applied-ctet | CTET | CTET · Primary classroom cases | en | Medium | 10 | 18 | 0 |
 | wn-teaching-and-learning-easy-1 | CTET | Teaching and learning · Recognition 1 | en | Easy | 27 | 21 | 0 |
 | wn-teaching-and-learning-easy-2 | CTET | Teaching and learning · Recognition 2 | en | Easy | 26 | 20 | 0 |
 | wn-teaching-and-learning-hard-1 | CTET | Teaching and learning · Three-way distinctions | en | Hard | 33 | 58 | 0.25 |
 | wn-teaching-and-learning-medium-1 | CTET | Teaching and learning · Definitions in context 1 | en | Medium | 24 | 24 | 0 |
 | wn-teaching-and-learning-medium-2 | CTET | Teaching and learning · Definitions in context 2 | en | Medium | 23 | 23 | 0 |
+| applied-cuet | CUET | CUET · Data interpretation | en | Medium | 10 | 18 | 0 |
 | wn-humanities-and-scholarship-easy-1 | CUET | Humanities and scholarship · Recognition 1 | en | Easy | 33 | 25 | 0 |
 | wn-humanities-and-scholarship-easy-2 | CUET | Humanities and scholarship · Recognition 2 | en | Easy | 32 | 24 | 0 |
 | wn-humanities-and-scholarship-hard-1 | CUET | Humanities and scholarship · Three-way distinctions | en | Hard | 40 | 70 | 0.25 |
 | wn-humanities-and-scholarship-medium-1 | CUET | Humanities and scholarship · Definitions in context 1 | en | Medium | 29 | 29 | 0 |
 | wn-humanities-and-scholarship-medium-2 | CUET | Humanities and scholarship · Definitions in context 2 | en | Medium | 28 | 28 | 0 |
+| applied-ds | Data Science | Data Science · Evidence and measurement | en | Medium | 10 | 20 | 0 |
+| applied-warehouse | Data Science | Data Mining and Warehousing · Retail analytics | en | Medium | 10 | 20 | 0 |
 | rules-3-0-en | Data Science | Record selection · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-3-0-hi | Data Science | Record selection · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
 | rules-3-0-roman | Data Science | Record selection · Easy · Roman Hindi | roman | Easy | 10 | 20 | 0 |
@@ -327,6 +386,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-information-management-hard-1 | Data Science | Information management · Three-way distinctions | en | Hard | 38 | 67 | 0.25 |
 | wn-information-management-medium-1 | Data Science | Information management · Definitions in context 1 | en | Medium | 27 | 27 | 0 |
 | wn-information-management-medium-2 | Data Science | Information management · Definitions in context 2 | en | Medium | 26 | 26 | 0 |
+| applied-verbal | English | English and Verbal Ability · Reading and revision | en | Medium | 10 | 16 | 0 |
 | vocab-bilingual-0 | English | हिंदी से अंग्रेज़ी · शब्द अभ्यास · 1 | hi | Easy | 32 | 32 | 0 |
 | vocab-bilingual-32 | English | हिंदी से अंग्रेज़ी · शब्द अभ्यास · 2 | hi | Easy | 32 | 32 | 0 |
 | vocab-english-0 | English | English vocabulary in context · 1 | en | Easy | 32 | 32 | 0 |
@@ -379,6 +439,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-words-and-communication-medium-4 | English | Words and communication · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
 | wn-words-and-communication-medium-5 | English | Words and communication · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
 | wn-words-and-communication-medium-6 | English | Words and communication · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| applied-eq | Equations | Equations · Roots and constraints | en | Medium | 10 | 20 | 0 |
 | rules-27-0-en | Equations | Binary equations · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-27-0-hi | Equations | Binary equations · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
 | rules-27-0-roman | Equations | Binary equations · Easy · Roman Hindi | roman | Easy | 10 | 20 | 0 |
@@ -388,6 +449,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | rules-27-2-en | Equations | Binary equations · Hard · English | en | Hard | 10 | 45 | 0.25 |
 | rules-27-2-hi | Equations | Binary equations · Hard · हिन्दी | hi | Hard | 10 | 45 | 0.25 |
 | rules-27-2-roman | Equations | Binary equations · Hard · Roman Hindi | roman | Hard | 10 | 45 | 0.25 |
+| applied-gate | GATE | GATE · Discrete structures | en | Medium | 10 | 25 | 0 |
 | rules-18-0-en | GATE | Logic gates · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-18-0-hi | GATE | Logic gates · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
 | rules-18-0-roman | GATE | Logic gates · Easy · Roman Hindi | roman | Easy | 10 | 20 | 0 |
@@ -413,6 +475,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-engineering-and-instruments-medium-4 | GATE | Engineering and instruments · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
 | wn-engineering-and-instruments-medium-5 | GATE | Engineering and instruments · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
 | wn-engineering-and-instruments-medium-6 | GATE | Engineering and instruments · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| applied-gk | General Knowledge | General Knowledge · नागरिक जीवन और भूगोल | hi | Medium | 10 | 16 | 0 |
 | wn-architecture-and-design-easy-1 | General Knowledge | Architecture and design · Recognition 1 | en | Easy | 38 | 29 | 0 |
 | wn-architecture-and-design-easy-2 | General Knowledge | Architecture and design · Recognition 2 | en | Easy | 37 | 28 | 0 |
 | wn-architecture-and-design-easy-3 | General Knowledge | Architecture and design · Recognition 3 | en | Easy | 37 | 28 | 0 |
@@ -469,6 +532,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-objects-and-structures-medium-4 | General Knowledge | Objects and structures · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
 | wn-objects-and-structures-medium-5 | General Knowledge | Objects and structures · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
 | wn-objects-and-structures-medium-6 | General Knowledge | Objects and structures · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| applied-geo | Geography | Geography · Maps and landscapes | en | Medium | 10 | 18 | 0 |
 | wn-physical-geography-easy-1 | Geography | Physical geography · Recognition 1 | en | Easy | 40 | 30 | 0 |
 | wn-physical-geography-easy-2 | Geography | Physical geography · Recognition 2 | en | Easy | 40 | 30 | 0 |
 | wn-physical-geography-easy-3 | Geography | Physical geography · Recognition 3 | en | Easy | 40 | 30 | 0 |
@@ -501,11 +565,13 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-places-and-regions-medium-4 | Geography | Places and regions · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
 | wn-places-and-regions-medium-5 | Geography | Places and regions · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
 | wn-places-and-regions-medium-6 | Geography | Places and regions · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| applied-grammar | Grammar | Grammar · Editorial decisions | en | Medium | 10 | 16 | 0 |
 | grammar-easy | Grammar | English grammar · Foundations | en | Easy | 30 | 25 | 0 |
 | grammar-hard | Grammar | English grammar · Formal editing | en | Hard | 30 | 25 | 0 |
 | grammar-medium | Grammar | English grammar · Usage in context | en | Medium | 30 | 25 | 0 |
 | vocab-grammar-0 | Grammar | Parts of speech | en | Easy | 8 | 8 | 0 |
 | wn-grammar-and-syntax-medium-1 | Grammar | Grammar and syntax · Definitions in context | en | Medium | 14 | 14 | 0 |
+| applied-history | History | History · Working with evidence | en | Medium | 10 | 18 | 0 |
 | history-en-easy-0 | History | History of international awards · Fields and recipients · English 1 | en | Easy | 29 | 29 | 0 |
 | history-en-easy-1 | History | History of international awards · Fields and recipients · English 2 | en | Easy | 29 | 29 | 0 |
 | history-en-easy-2 | History | History of international awards · Fields and recipients · English 3 | en | Easy | 30 | 30 | 0 |
@@ -529,17 +595,21 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | history-roman-medium-0 | History | History of international awards · Shared honours and years · Roman Hindi 1 | roman | Medium | 35 | 35 | 0 |
 | history-roman-medium-1 | History | History of international awards · Shared honours and years · Roman Hindi 2 | roman | Medium | 35 | 35 | 0 |
 | wn-historical-periods-and-events-medium-1 | History | Historical periods and events · Definitions in context | en | Medium | 17 | 17 | 0 |
+| applied-linear | Linear equations | Linear equations · Models and consistency | en | Medium | 10 | 18 | 0 |
 | linear-en1 | Linear equations | Linear equations · Everyday quantities | en | Easy | 20 | 20 | 0 |
 | linear-en2 | Linear equations | Linear models · Rates and comparisons | en | Medium | 20 | 32 | 0 |
 | linear-en3 | Linear equations | Linear modelling · Multi-stage constraints | en | Hard | 20 | 50 | 0 |
 | linear-hi1 | Linear equations | रैखिक समीकरण · रोज़मर्रा का गणित | hi | Easy | 20 | 20 | 0 |
 | linear-hi2 | Linear equations | रैखिक समीकरण · अनुपात और दरें | hi | Medium | 20 | 35 | 0 |
+| applied-math | Mathematics | Mathematics · Quantitative foundations | en | Medium | 10 | 22 | 0 |
+| applied-rush | Mathematics | Arithmetic sprint · Mental maths | en | Medium | 12 | 12 | 0 |
 | vocab-math-terms-0 | Mathematics | Geometry and number vocabulary | en | Easy | 16 | 16 | 0 |
 | wn-mathematical-ideas-easy-1 | Mathematics | Mathematical ideas · Recognition 1 | en | Easy | 32 | 24 | 0 |
 | wn-mathematical-ideas-easy-2 | Mathematics | Mathematical ideas · Recognition 2 | en | Easy | 32 | 24 | 0 |
 | wn-mathematical-ideas-hard-1 | Mathematics | Mathematical ideas · Three-way distinctions | en | Hard | 40 | 70 | 0.25 |
 | wn-mathematical-ideas-medium-1 | Mathematics | Mathematical ideas · Definitions in context 1 | en | Medium | 28 | 28 | 0 |
 | wn-mathematical-ideas-medium-2 | Mathematics | Mathematical ideas · Definitions in context 2 | en | Medium | 28 | 28 | 0 |
+| applied-physics | Physics | Physics · Mechanics and waves | en | Medium | 10 | 20 | 0 |
 | wn-physics-easy-1 | Physics | Physics · Recognition 1 | en | Easy | 37 | 28 | 0 |
 | wn-physics-easy-2 | Physics | Physics · Recognition 2 | en | Easy | 37 | 28 | 0 |
 | wn-physics-easy-3 | Physics | Physics · Recognition 3 | en | Easy | 37 | 28 | 0 |
@@ -551,6 +621,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-physics-medium-2 | Physics | Physics · Definitions in context 2 | en | Medium | 32 | 32 | 0 |
 | wn-physics-medium-3 | Physics | Physics · Definitions in context 3 | en | Medium | 32 | 32 | 0 |
 | wn-physics-medium-4 | Physics | Physics · Definitions in context 4 | en | Medium | 32 | 32 | 0 |
+| applied-placement | Placement Preparation | Placement preparation · Mixed mock • aptitude, reasoning and computing | en | Medium | 50 | 75 | 0.25 |
 | cross-easy-en | Placement Preparation | Placement mock · Data, code and logic · Easy · English | en | Easy | 18 | 60 | 0.25 |
 | cross-easy-hi | Placement Preparation | Placement mock · Data, code and logic · Easy · हिंदी | hi | Easy | 18 | 60 | 0.25 |
 | cross-easy-roman | Placement Preparation | Placement mock · Data, code and logic · Easy · Roman Hindi | roman | Easy | 18 | 60 | 0.25 |
@@ -575,6 +646,11 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-work-and-organisations-medium-3 | Placement Preparation | Work and organisations · Definitions in context 3 | en | Medium | 39 | 39 | 0 |
 | wn-work-and-organisations-medium-4 | Placement Preparation | Work and organisations · Definitions in context 4 | en | Medium | 39 | 39 | 0 |
 | wn-work-and-organisations-medium-5 | Placement Preparation | Work and organisations · Definitions in context 5 | en | Medium | 38 | 38 | 0 |
+| applied-c | Programming | C programming · BCA expressions and storage | en | Medium | 10 | 20 | 0 |
+| applied-cpp | Programming | C++ and OOP · Technical interview | en | Medium | 10 | 20 | 0 |
+| applied-java | Programming | Java · MCA language semantics | en | Medium | 10 | 20 | 0 |
+| applied-python | Programming | Python · Trace lab | en | Medium | 10 | 20 | 0 |
+| applied-web | Programming | Web Development · Browser debugging | en | Medium | 10 | 18 | 0 |
 | rules-2-0-en | Programming | JavaScript bitwise operators · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-2-0-hi | Programming | JavaScript bitwise operators · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
 | rules-2-0-roman | Programming | JavaScript bitwise operators · Easy · Roman Hindi | roman | Easy | 10 | 20 | 0 |
@@ -589,6 +665,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-programming-concepts-easy-2 | Programming | Programming concepts · Recognition 2 | en | Easy | 22 | 17 | 0 |
 | wn-programming-concepts-hard-1 | Programming | Programming concepts · Three-way distinctions | en | Hard | 27 | 48 | 0.25 |
 | wn-programming-concepts-medium-1 | Programming | Programming concepts · Definitions in context | en | Medium | 38 | 38 | 0 |
+| applied-rail | Railway | Railway · Timetables and movement | en | Medium | 10 | 20 | 0 |
 | wn-transport-and-machinery-easy-1 | Railway | Transport and machinery · Recognition 1 | en | Easy | 39 | 30 | 0 |
 | wn-transport-and-machinery-easy-2 | Railway | Transport and machinery · Recognition 2 | en | Easy | 39 | 30 | 0 |
 | wn-transport-and-machinery-easy-3 | Railway | Transport and machinery · Recognition 3 | en | Easy | 39 | 30 | 0 |
@@ -605,6 +682,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-transport-and-machinery-medium-4 | Railway | Transport and machinery · Definitions in context 4 | en | Medium | 34 | 34 | 0 |
 | wn-transport-and-machinery-medium-5 | Railway | Transport and machinery · Definitions in context 5 | en | Medium | 33 | 33 | 0 |
 | wn-transport-and-machinery-medium-6 | Railway | Transport and machinery · Definitions in context 6 | en | Medium | 33 | 33 | 0 |
+| applied-reason | Reasoning | Logical Reasoning · तर्क अभ्यास | hi | Medium | 10 | 18 | 0 |
 | rules-11-0-en | Reasoning | Logical constraints · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-11-0-hi | Reasoning | Logical constraints · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
 | rules-11-0-roman | Reasoning | Logical constraints · Easy · Roman Hindi | roman | Easy | 10 | 20 | 0 |
@@ -620,6 +698,8 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-concepts-and-reasoning-hard-2 | Reasoning | Concepts and reasoning · Three-way distinctions 2 | en | Hard | 20 | 35 | 0.25 |
 | wn-concepts-and-reasoning-medium-1 | Reasoning | Concepts and reasoning · Definitions in context 1 | en | Medium | 29 | 29 | 0 |
 | wn-concepts-and-reasoning-medium-2 | Reasoning | Concepts and reasoning · Definitions in context 2 | en | Medium | 28 | 28 | 0 |
+| applied-science | Science | General Science · Roz ke prayog | roman | Medium | 10 | 20 | 0 |
+| applied-truth | Science | Scientific reasoning · True or false | en | Medium | 12 | 12 | 0 |
 | wn-chemistry-and-matter-easy-1 | Science | Chemistry and matter · Recognition 1 | en | Easy | 40 | 30 | 0 |
 | wn-chemistry-and-matter-easy-2 | Science | Chemistry and matter · Recognition 2 | en | Easy | 40 | 30 | 0 |
 | wn-chemistry-and-matter-easy-3 | Science | Chemistry and matter · Recognition 3 | en | Easy | 40 | 30 | 0 |
@@ -668,12 +748,14 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-living-systems-medium-4 | Science | Living systems · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
 | wn-living-systems-medium-5 | Science | Living systems · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
 | wn-living-systems-medium-6 | Science | Living systems · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| applied-ssc | SSC | SSC · Competitive reasoning | en | Medium | 10 | 16 | 0 |
 | aptitude-easy | SSC | SSC aptitude · Working with quantities | en | Easy | 10 | 20 | 0.25 |
 | aptitude-hard | SSC | SSC aptitude · Multi-step reasoning | en | Hard | 10 | 20 | 0.25 |
 | aptitude-medium | SSC | SSC aptitude · Applied arithmetic | en | Medium | 10 | 20 | 0.25 |
 | wn-civics-and-public-institutions-easy-1 | SSC | Civics and public institutions · Recognition | en | Easy | 28 | 21 | 0 |
 | wn-civics-and-public-institutions-hard-1 | SSC | Civics and public institutions · Three-way distinctions | en | Hard | 18 | 32 | 0.25 |
 | wn-civics-and-public-institutions-medium-1 | SSC | Civics and public institutions · Definitions in context | en | Medium | 25 | 25 | 0 |
+| applied-stats | Statistics | Statistics · Inference and sampling | en | Medium | 10 | 20 | 0 |
 | dice-0 | Statistics | Counting outcomes · Joint events | en | Medium | 20 | 35 | 0 |
 | dice-1 | Statistics | Counting outcomes · One event | en | Easy | 20 | 25 | 0 |
 | dice-2 | Statistics | Counting outcomes · Conditioning | en | Hard | 20 | 45 | 0 |
@@ -681,6 +763,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | summaries | Statistics | Reconstructing data and counting outcomes | en | Medium | 10 | 18 | 0 |
 | summary-hi | Statistics | आँकड़ों की पहली जाँच | hi | Easy | 10 | 12 | 0 |
 | wn-statistical-concepts-medium-1 | Statistics | Statistical concepts · Definitions in context | en | Medium | 14 | 14 | 0 |
+| applied-stet | STET | STET · Secondary assessment design | en | Medium | 10 | 18 | 0 |
 | wn-language-studies-easy-1 | STET | Language studies · Recognition 1 | en | Easy | 37 | 28 | 0 |
 | wn-language-studies-easy-2 | STET | Language studies · Recognition 2 | en | Easy | 37 | 28 | 0 |
 | wn-language-studies-easy-3 | STET | Language studies · Recognition 3 | en | Easy | 36 | 27 | 0 |
@@ -689,6 +772,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | wn-language-studies-medium-1 | STET | Language studies · Definitions in context 1 | en | Medium | 32 | 32 | 0 |
 | wn-language-studies-medium-2 | STET | Language studies · Definitions in context 2 | en | Medium | 32 | 32 | 0 |
 | wn-language-studies-medium-3 | STET | Language studies · Definitions in context 3 | en | Medium | 32 | 32 | 0 |
+| applied-civic | UPSC | UPSC · Evidence and public programmes | en | Medium | 10 | 18 | 0 |
 | wn-people-and-environment-easy-1 | UPSC | People and environment · Recognition 1 | en | Easy | 35 | 27 | 0 |
 | wn-people-and-environment-easy-2 | UPSC | People and environment · Recognition 2 | en | Easy | 35 | 27 | 0 |
 | wn-people-and-environment-easy-3 | UPSC | People and environment · Recognition 3 | en | Easy | 35 | 27 | 0 |

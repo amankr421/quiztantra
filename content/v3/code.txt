@@ -1,0 +1,55 @@
+#python|Python|2|en|20|Trace lab
+E slicing|What does this Python slice print?|bd;bc;ace|Start at index one and advance by two, stopping before five.|print("abcde"[1:5:2])
+E division|Which integer does Python print here?|-3;-2;2|Floor division rounds down towards negative infinity.|print(-7 // 3)
+E sets|How many values survive this conversion?|3;4;2|A set keeps just one copy of each equal value.|print(len(set([2, 1, 2, 9])))
+E dictionaries|Predict the fallback lookup result.|0;None;KeyError|The key is absent, so get returns the supplied default.|print({"a": 7}.get("b", 0))
+M aliasing|Which element is visible through b?|9;1;IndexError|Assignment shares a list. Mutation through a changes that same list.|a = [1]~b = a~a[0] = 9~print(b[0])
+M unpacking|What length does the starred target receive?|2;4;3|The first and last values bind separately, leaving two in mid.|a, *mid, b = range(4)~print(len(mid))
+M generators|What sum remains after the first read?|13;14;9|The first square is consumed. Only four and nine remain.|g = (x*x for x in (1,2,3))~next(g)~print(sum(g))
+H closures|Which value is looked up when the first function runs?|2;0;1|All functions share the comprehension variable. Its final binding is two.|fs = [lambda: i for i in range(3)]~print(fs[0]())
+H defaults|What is the length on the second call?|2;1;0|The default list is constructed once. Both calls append to it.|def add(xs=[]):~    xs.append(1)~    return len(xs)~add()~print(add())
+H nested copy|After copying the outer list what does the inner list contain at index one?|8;IndexError;3|A shallow slice preserves inner references. Appending affects the shared row.|a = [[3]]~b = a[:]~b[0].append(8)~print(a[0][1])
+#c|C programming|2|en|20|BCA expressions and storage
+E remainder|What does this C remainder expression print?|2;3;0|Three full groups of five leave two.|printf("%d", 17 % 5);
+E character|Which character is read from the array?|a;d;t|Index one names the second character, counting from zero.|char s[]="data"; printf("%c",s[1]);
+E loop|How many additions reach the accumulator in C?|4;5;3|The body runs with i equal to eight, six, four and two.|int n=0; for(int i=8;i>0;i-=2)n++; printf("%d",n);
+E address|What value does the pointer write leave in x?|7;4;3|Dereferencing p names x itself, so the compound update adds three.|int x=4; int *p=&x; *p+=3; printf("%d",x);
+M short circuit|Will the increment execute, and what prints?|0;1;2|A false left operand completes logical AND without evaluating the right operand.|int x=0; if(x && ++x) x++; printf("%d",x);
+M storage|How many bytes does this character array occupy?|4;3;5|The compiler stores a terminating zero after the three characters.|char s[]="cat"; printf("%zu",sizeof s);
+M cast|What whole number survives the conversion to double and back?|2;3;5|Both operands of division are integers. The fraction disappears before conversion.|double d=5/2; printf("%d",(int)(d*1.1));
+H pointer distance|What difference does C compute in array elements?|3;12;4|Subtracting pointers into one array counts elements between their positions.|int a[6]; printf("%td",&a[5]-&a[2]);
+H unevaluated operand|Does sizeof advance this counter? Predict the final print.|6;7;4|The operand has ordinary int type, so sizeof does not evaluate the increment.|int x=6; (void)sizeof(x++); printf("%d",x);
+H initializers|Which value fills the omitted middle slot?|0;7;Undefined|A partial aggregate initializer zero-initializes unspecified elements.|int a[4]={[3]=7}; printf("%d",a[2]);
+#cpp|C++ and OOP|2|en|20|Technical interview
+E references|What does changing this C++ reference print through x?|6;2;3|A reference aliases the original integer and triples it.|int x=2; int& r=x; r*=3; cout<<x;
+E vector|What is the last element after removal?|5;6;4|Removing the tail leaves four followed by five.|vector<int> a{4,5,6}; a.pop_back(); cout<<a.back();
+E string|Which substring is printed in C++?|amp;am;mpl|The second parameter is a count of three characters beginning at index one.|cout<<string("sample").substr(1,3);
+E value loop|What remains in the first slot after the range loop?|1;2;3|Each iteration increments a local copy of an element.|vector<int> a{1,2}; for(auto x:a)++x; cout<<a[0];
+M overload|Which constructor form creates three elements here?|3;2;7|Parentheses select the count and value constructor, producing three sevens.|vector<int> a(3,7); cout<<a.size();
+M capture|Which binding does this C++ closure read?|4;9;0|The capture by value stores a copy when the lambda is created.|int n=4; auto f=[n]{return n;}; n=9; cout<<f();
+M map|How many keys exist after the lookup?|1;0;2|Subscript inserts a missing key with a value-initialized mapped integer.|map<int,int> m; (void)m[7]; cout<<m.size();
+H dispatch|Which implementation supplies the printed result?|2;1;0|The method is virtual and the reference still refers to the derived object.|struct B{virtual int f(){return 1;}}; struct D:B{int f() override{return 2;}}; D d; B& b=d; cout<<b.f();
+H slicing|What does copying this derived instance into a base object print?|3;8;11|The new object contains only the base subobject. The hidden derived member is lost.|struct B{int x=3;}; struct D:B{int x=8;}; D d; B b=d; cout<<b.x;
+H lifetime|Which digit sequence shows the destruction order?|21;12;11|Automatic objects in one block are destroyed in reverse construction order.|struct T{int n; ~T(){cout<<n;}}; {T a{1},b{2};}
+#java|Java|2|en|20|MCA language semantics
+E concatenation|Which characters appear after Java combines these operands?|34;124;7|Addition is left associative. The numeric sum three is concatenated with four.|System.out.print(1+2+"4");
+E indexing|What is the Java array length after allocation?|5;0;4|Allocation reserves five positions regardless of their initial values.|System.out.print(new int[5].length);
+E strings|What does the original String contain after concat?|tea;teapot;pot|Strings are immutable and the new result is discarded.|String s="tea"; s.concat("pot"); System.out.print(s);
+E condition|Which branch supplies the printed number?|1;2;3|The condition is true for an even input, selecting the first expression.|int n=8; System.out.print(n%2==0?1:2);
+M equality|Do the two Java references compare equal with ==?|false;true;null|Separate allocations create distinct objects even with identical contents.|System.out.print(new String("A")==new String("A"));
+M promotion|What integer results from adding one to this digit character?|50;2;49|Arithmetic promotes the character with code 49 to int before addition.|System.out.print('1'+1);
+M exceptions|What does the finally block append to the output?|ab;a;b|The try block finishes normally, then finally runs before control leaves.|try{System.out.print("a");}finally{System.out.print("b");}
+H compound assignment|Which signed byte results after narrowing?|-128;128;127|Compound assignment converts the integer sum back to an eight-bit signed byte.|byte b=127; b+=1; System.out.print(b);
+H shift|What distance does Java effectively use and what result prints?|2;0;8589934592|For an int the low five bits specify the shift. Thirty-three acts as one.|System.out.print(1<<33);
+H labels|How many increments execute before the labelled break?|3;6;2|The first inner loop contributes two and the second contributes one before both loops end.|int n=0; outer: for(int i=0;i<3;i++)for(int j=0;j<2;j++){if(i+j==2)break outer;n++;} System.out.print(n);
+#sql|DBMS and SQL|1|en|25|SQLite query results
+E count|What does COUNT of a nullable column return here?|2;3;1|COUNT with a column ignores NULL but keeps repeated non-null rows.|WITH t(x) AS (VALUES(1),(NULL),(1)) SELECT count(x) FROM t
+E distinct|How many distinct non-null prices are present?|3;4;2|The duplicate four contributes once alongside five and six.|WITH t(p) AS (VALUES(4),(4),(5),(6)) SELECT count(DISTINCT p) FROM t
+E predicate|How many rows satisfy this inclusive filter?|2;0;1|BETWEEN includes both the lower and upper endpoints.|WITH t(x) AS (VALUES(1),(3),(5)) SELECT count(*) FROM t WHERE x BETWEEN 1 AND 3
+E coalesce|Which fallback does this query choose?|7;0;NULL|COALESCE stops at the first non-null argument.|SELECT coalesce(NULL,7,0)
+M grouping|How many groups survive the aggregate condition?|1;2;3|Only the pair of twos has a group sum exceeding three.|WITH t(x) AS (VALUES(2),(2),(3)) SELECT count(*) FROM (SELECT x FROM t GROUP BY x HAVING sum(x)>3)
+M join|What row count follows this left join?|3;2;4|Key one matches twice and key two contributes one unmatched row.|WITH a(k) AS (VALUES(1),(2)), b(k) AS (VALUES(1),(1)) SELECT count(*) FROM a LEFT JOIN b USING(k)
+M union|How many rows remain after the compound query?|2;3;1|UNION eliminates duplicate rows across both operands.|SELECT count(*) FROM (SELECT 1 UNION SELECT 1 UNION SELECT 2)
+H unknown|How many records survive NOT IN when the inner set includes NULL?|0;1;2|One is excluded by equality. For two the comparison with NULL gives unknown, which WHERE discards.|WITH t(x) AS (VALUES(1),(2)) SELECT count(*) FROM t WHERE x NOT IN (1,NULL)
+H ranking|What rank does the highest value receive with ties below it?|3;2;1|Two rows share rank one. RANK skips the occupied second position.|WITH t(x) AS (VALUES(1),(1),(8)) SELECT max(r) FROM (SELECT rank() OVER(ORDER BY x) r FROM t)
+H correlation|How many outer values have a strictly smaller neighbour in this table?|2;3;1|Both five and eight find at least one smaller row. The minimum finds none.|WITH t(x) AS (VALUES(2),(5),(8)) SELECT count(*) FROM t a WHERE EXISTS(SELECT 1 FROM t b WHERE b.x<a.x)

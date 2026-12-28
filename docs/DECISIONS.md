@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 10.2 · Applied assessments
+
+Preserve immutable content IDs and use the existing 28 categories. Subject and subtopic tags distinguish courses. The Worker matches the complete subject tag with a bound argument. The applied pack family allows different item levels inside one test while legacy validation retains same-level enforcement. The release uses the paper level. Report question distributions from row metadata. Isolate ambiguous legacy packs with server-enforced editorial holds and retain their owner previews. The local compiler and runtime checks process only authored sources. No executable code is received from students.
+
 ## Phase 10 · Version 2 language, provenance and publication
 
 Keep tag-compatible language metadata on the question, with an indexed generated column for official bank queries. Discovery matches a specific language only when all linked items match. Mixed means unrestricted, including legacy items with unknown language. Use the question category for direct counts even inside a cross-topic mock. Keep the pack category for publication and bulk selection.

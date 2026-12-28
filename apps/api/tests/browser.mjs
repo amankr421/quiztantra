@@ -461,6 +461,20 @@ try {
   for (const s of expanded ? bundle() : compile()) await sql(s).run();
   await go("/admin?view=bank");
   await page.getByText(/Official coverage ·/).click();
+  if (expanded) {
+    await page
+      .getByLabel("Staged test")
+      .selectOption("wn-programming-concepts-easy-1");
+    await page.getByText(/Editorial hold · Entertainment/).waitFor();
+    await expect(
+      page.getByRole("button", {
+        name: "Approve and publish test",
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    await page.getByLabel("Staged test").selectOption("applied-python");
+    await page.getByText("What does this Python slice print?").waitFor();
+  }
   await page.getByLabel("Staged test").selectOption("linear-hi1");
   await page
     .getByText(/एक दर्जन केले/)
@@ -495,6 +509,14 @@ try {
     const chooser = await page.context().newPage();
     await chooser.goto(origin + "/practice/new");
     await chooser.getByLabel("Question source").selectOption("Official");
+    await chooser.getByLabel("Study subject").selectOption("Python");
+    await chooser.getByLabel("Study subject").selectOption("");
+    await chooser
+      .getByRole("combobox", { name: "Questions", exact: true })
+      .selectOption("100");
+    await chooser
+      .getByRole("combobox", { name: "Questions", exact: true })
+      .selectOption("10");
     await chooser
       .getByLabel("Category or topic", { exact: true })
       .selectOption("4");

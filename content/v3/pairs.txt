@@ -1,0 +1,51 @@
+#memory|Computing recall|1|en|12|Memory and spelling|Easy
+E buffer|Temporary holding area between a producer and a slower consumer (6 letters)|@buffer|A buffer absorbs short bursts while the slower side catches up.
+E commit|SQL command to make a transaction permanent (6 letters)|@commit|Commit finalizes the current transaction so its changes persist.
+E rollback|SQL command to undo an uncommitted transaction (8 letters)|@rollback|Rollback discards changes since the transaction began.
+E cursor|Database position used to fetch result rows in sequence (6 letters)|@cursor|A cursor tracks where the next fetch should continue.
+E compiler|Translator from source to target code before execution (8 letters)|@compiler|A compiler produces another representation of the program.
+E parser|Component that builds syntax structure from tokens (6 letters)|@parser|A parser checks grammar and organizes the token sequence.
+E mutex|Lock for mutual exclusion (5 letters)|@mutex|A mutex lets one owner hold the critical section at a time.
+E kernel|Core of the operating system managing hardware resources (6 letters)|@kernel|The kernel mediates resource access and manages execution.
+E cache|Fast store for likely reuse of fetched data (5 letters)|@cache|A cache keeps copies nearby to reduce repeated fetch costs.
+E socket|Communication endpoint used by a network process (6 letters)|@socket|A socket exposes an endpoint through which a program sends or receives data.
+M schema|Named logical structure defining tables and relationships (6 letters)|@schema|A schema describes how a database organizes its objects.
+M shard|One horizontal partition of a distributed dataset (5 letters)|@shard|A shard owns a subset of rows chosen by a partition rule.
+M index|Structure that speeds lookup by maintaining search keys (5 letters)|@index|An index trades storage and update cost for faster retrieval.
+M trie|Tree whose paths encode shared string prefixes (4 letters)|@trie|Each prefix follows a path common to every key starting that way.
+M heap|Complete binary tree with parent priority ordering (4 letters)|@heap|The heap property makes an extreme priority available at the root.
+M deque|Double-ended queue abbreviated in five letters|@deque|A deque supports insertion and removal at both ends.
+M token|Unit emitted by a lexical analyser (5 letters)|@token|A lexer groups characters into tokens such as names and operators.
+M closure|Function together with its captured lexical environment (7 letters)|@closure|A closure can retain bindings even after an outer call finishes.
+H semaphore|Counting synchronization primitive with wait and signal (9 letters)|@semaphore|A counting semaphore limits simultaneous use through permits.
+H livelock|Tasks keep reacting to one another without progress (8 letters)|@livelock|Unlike blocked tasks, these tasks remain active but cannot advance.
+H starvation|Indefinite denial of service to one ready task by scheduling (10 letters)|@starvation|Repeated preference for other tasks can leave this task waiting indefinitely.
+H checkpoint|Saved recovery position that limits replay after a crash (10 letters)|@checkpoint|A checkpoint records progress so recovery can begin from a known state.
+H invariant|Property preserved across every completed loop iteration (9 letters)|@invariant|A loop invariant holds initially and is maintained by the body.
+H deadlock|Tasks permanently blocked waiting on each other in a cycle (8 letters)|@deadlock|No participant can release what another needs in this permanent wait.
+#rush|Arithmetic sprint|5|en|12|Mental maths
+E change|A ₹200 note pays for ₹137. How much is returned?|63;73;67|Subtract 100 and then 37 from 200.
+E parts|How many minutes make three quarters of an hour?|45;40;35|Each quarter has fifteen minutes. Three quarters total forty-five.
+E product|What is 25 times 16?|400;350;450|Group sixteen into four fours. Each group contributes one hundred.
+E median|What is the median of 2, 8, 4?|4;8;2|Sort the numbers as two, four, eight and select the middle.
+M unit price|Three notebooks cost ₹75. What do seven cost at the same rate?|175;150;180|A notebook costs 25. Seven cost 175.
+M ratio|A map uses 2 cm for 15 km. What distance in kilometres does 6 cm represent?|45;30;90|Six centimetres cover three copies of the stated distance.
+M remainder|How many sweets remain after 94 are shared equally as whole sweets among 8 children?|6;4;8|Eleven per child uses 88 and leaves six sweets.
+M scale|A square doubles its side. By what factor does its perimeter grow?|2;4;8|Every edge doubles, so the sum doubles too.
+H fractions|What is two thirds of three fifths of 90?|36;54;60|Three fifths gives 54 and two thirds of that gives 36.
+H cycles|Two lights flash together and repeat every 12 and 18 seconds. After how many seconds do they next coincide?|36;24;72|The least common multiple is 36, reached after three and two periods.
+H digits|A two-digit number has tens digit twice its units digit. The digits sum to nine. Find it.|63;36;81|Three equal parts make nine, so the units digit is three and the tens digit six.
+H reverse|A number is tripled then reduced by 8 to make 40. What was it?|16;14;12|Add eight back first and divide forty-eight by three.
+#truth|Scientific reasoning|7|en|12|True or false
+E shadow|An opaque object can cast a shadow by blocking light.|True|A region behind it receives less direct light from the source.
+E magnet|Every metal is strongly attracted to an ordinary magnet.|False|Copper is a counterexample. Strong attraction is characteristic of only some materials.
+E mass|Moving an object to the Moon leaves its mass unchanged if no material is lost.|True|Mass is unchanged while the smaller local gravitational acceleration reduces weight.
+E gases|A gas has a fixed shape independent of its container.|False|A gas spreads to occupy the available container.
+M reflection|The angle of reflection is measured from the normal in the usual law of reflection.|True|Both angles use the line perpendicular to the surface.
+M evaporation|Water can evaporate only when it boils.|False|Molecules can escape from the surface below the boiling point.
+M momentum|Two equal masses moving with equal speeds in opposite directions have zero total momentum.|True|Momentum has direction, so the equal opposing vectors cancel.
+M density|Cutting a uniform copper block in half halves its density at unchanged temperature.|False|Mass and volume both halve. Their ratio remains constant.
+H acceleration|An object in uniform circular motion has nonzero acceleration.|True|Speed is constant but velocity changes direction continuously.
+H work|A force perpendicular to displacement throughout the motion does positive mechanical work.|False|The component along the displacement is zero at every step.
+H resistance|Adding a positive finite resistor in parallel with a positive resistor decreases equivalent resistance.|True|The conductances add, so their reciprocal decreases.
+H phase|During melting of pure ice at fixed pressure in equilibrium all absorbed heat raises temperature.|False|Energy is required for the change of phase while the equilibrium temperature stays fixed.

@@ -1,0 +1,66 @@
+#apt|Quantitative Aptitude|10|roman|20|Placement practice
+E discount|₹500 ki shirt par 20% chhoot hai. Kitne rupaye dene honge?|=400|500 ka paanchva hissa 100 hai. Daam se 100 ghatao, 400 bachte hain.
+E shares|₹840 ko 3 aur 4 ke anupaat mein baanto. Chhota hissa kitna hai?|=360|Kul saat hisse hain. Ek hissa 120 ka hai, isliye teen hisse 360 ke hain.
+E cost|Ek dozen pen ₹96 ke hain. Paanch pen kitne rupaye ke honge?|=40|Pehle 96 ko 12 se baanto. Ek pen 8 ka hai, to paanch ka daam 40 hai.
+E time|Bus 9 bajkar 35 minute par chali aur usi subah 11 bajkar 10 minute par pahunchi. Safar kitne minute ka tha?|=95|Das baje tak 25 minute aur uske baad 70 minute. Dono jodo.
+M mixture|2 litre sharbat mein 25% ras hai. 3 litre paani aur daalne par ras kitne pratishat hoga?|=10|Ras aadha litre hi hai. Ab kul paanch litre mein aadha litre yaani 10 pratishat ras hai.
+M margin|₹900 mein bechne par laagat par 20% munaafa hua. Laagat kitne rupaye thi?|=750|Bikri ka daam laagat ka 120 pratishat hai. 900 ko 1.2 se baanto.
+M workers|A akela kaam 12 din mein karta hai aur B 6 din mein. Dono saath kitne din lenge agar raftaar ek jaisi bani rahe?|=4|Roz ka kaam 1/12 aur 2/12 jodkar 3/12 hai. Poora kaam chaar din mein hoga.
+M averages|Paanch parikshaon ka ausat 68 hai. Chhah ka ausat 70 karne ke liye agli baar kitne ank chahiye?|=80|Abhi kul 340 ank hain. Lakshya 420 ka hai, isliye 80 aur chahiye.
+H relative speed|150 metre aur 100 metre ki do trainen ek hi disha mein 72 aur 54 km prati ghanta se chalti hain. Tez train ko peeche se poori tarah aage nikalne mein kitne second lagenge?|=50|Raftaar ka antar 18 km prati ghanta yaani 5 metre prati second hai. Dono ki kul lambai 250 metre ko 5 se baanto.
+H compound|Kisi vastu ka daam pehle 25% badha. Naye daam mein kitne pratishat ki kami se puraana daam lautega?|=20|100 ko 125 samjho. Ab 25 ki kami ko 125 se baantna hai, 100 se nahi.
+#reason|Logical Reasoning|11|hi|18|तर्क अभ्यास
+E ordering|नील, रीना से लंबा है। रीना, जय से लंबी है। सबसे छोटा कौन है?|जय;नील;रीना|ऊँचाई के घटते क्रम में नील, रीना और फिर जय आते हैं।
+E direction|आप उत्तर की ओर देखकर पहले दाएँ और फिर दो बार बाएँ मुड़ते हैं। हर मोड़ 90 अंश का है। अंतिम दिशा क्या है?|पश्चिम;पूर्व;दक्षिण|पहले पूर्व, फिर उत्तर और अंत में पश्चिम दिशा आती है।
+E calendar|सोमवार के ठीक 17 दिन बाद कौन सा दिन होगा?|गुरुवार;बुधवार;शुक्रवार|दो पूरे सप्ताह के बाद सोमवार ही होगा। तीन दिन आगे गुरुवार आता है।
+E analogy|पुस्तक और उसके अध्याय जैसा संबंध किस जोड़ी में है?|नाटक और उसके अंक;लेखक और कलम;सड़क और बस|अध्याय पुस्तक का हिस्सा है। उसी तरह अंक नाटक का हिस्सा है।
+M inference|हर कवि पाठक है। कुछ पाठक गायक हैं। क्या किसी कवि का गायक होना निश्चित है?|निश्चित नहीं;हाँ, सभी कवि गायक हैं;कोई कवि गायक नहीं है|गायक पाठक और कवि पाठक अलग भी हो सकते हैं और उनमें कुछ व्यक्ति समान भी हो सकते हैं।
+M ranking|कतार में मीना आगे से सातवीं और पीछे से नौवीं है। कुल कितने लोग हैं?|=15|सात और नौ जोड़ने पर मीना दो बार गिनी जाती है। एक घटाने पर पंद्रह मिलते हैं।
+M necessary|प्रवेश के लिए टिकट जरूरी है लेकिन सीट भी खाली होनी चाहिए। टिकट मिलने से क्या निष्कर्ष निकलेगा?|एक जरूरी शर्त पूरी हुई;प्रवेश तय है;सीट अवश्य खाली है|टिकट होने से सीट की उपलब्धता की जानकारी नहीं मिलती।
+M exclusion|तीन अलग रंग लाल, नीला और हरा तीन डिब्बों में एक-एक हैं। पहला लाल है और दूसरा हरा नहीं है। तीसरे में क्या है?|हरा;लाल;नीला|लाल पहले में है। दूसरे में केवल नीला संभव है, इसलिए तीसरे में हरा है।
+H truth|केवल एक कथन सही है। पहला कहता है कि चाबी दराज में है। दूसरा कहता है कि चाबी दराज या बैग में है। चाबी कहाँ है?|बैग में;दराज में;दोनों के बाहर|दराज में होने से दोनों सही और बाहर होने से दोनों गलत होंगे। बैग में होने पर सिर्फ दूसरा सही है।
+H sets|40 छात्रों में 25 क्रिकेट और 22 हॉकी खेलते हैं। 5 कोई भी खेल नहीं खेलते। दोनों खेल कितने छात्र खेलते हैं?|=12|कम से कम एक खेल खेलने वाले 35 हैं। दोनों सूचियों का योग 47 है। अंतर 12 दो बार गिने गए छात्रों का है।
+#math|Mathematics|5|en|22|Quantitative foundations
+E signed sum|Temperature rises from minus 6 to 9 degrees. Find the rise in degrees.|=15|Six degrees reach zero and another nine reach the final temperature.
+E fraction|What fraction of an hour is 21 minutes, as a decimal?|=0.35|Divide twenty-one by sixty to obtain thirty-five hundredths.
+E area|A rectangle has area 54 and width 6. Find its length.|=9|Area is length times width. Divide 54 by six.
+E powers|If two to the power n equals 128, find n.|=7|Successive doubling from one reaches 128 in seven steps.
+M quadratic|Find the larger root of x² minus 7x plus 12 equal to zero.|=4|The factors are x minus three and x minus four. The larger zero is four.
+M coordinate|Find the slope through the points (2,7) and (6,1).|=-1.5|Divide the vertical change of minus six by the horizontal change of four.
+M progression|Find the sum of the first ten positive odd integers.|=100|Pair the ends to form five pairs each summing to twenty.
+M probability|Two independent fair coins are tossed. What is the probability of at least one head, as a decimal?|=0.75|Only two tails fail. Their probability is one quarter, leaving three quarters.
+H combinatorics|How many distinct arrangements are there of the letters in LEVEL?|=30|Divide five factorial by two factorial twice for the two repeated pairs.
+H optimization|A rectangular enclosure uses 40 metres of fencing on all four sides. What maximum area in square metres is possible?|=100|With sides x and 20 minus x the area equals 100 minus the square of x minus ten. Equal sides maximize it.
+#verbal|English and Verbal Ability|8|en|16|Reading and revision
+E clarity|Which revision makes the actor explicit in “The samples were labelled”?|Nila labelled the samples.;The samples were labelled carefully.;Labelling was completed.|The active subject names the person doing the work.
+E contrast|The route was short. ___, repairs made it slow. Choose a connector showing contrast.|However;Therefore;Similarly|The slow trip runs against the expectation created by a short route.
+E tone|Which request best fits a polite formal reminder?|Could you send the invoice by Friday?;Where is my invoice already?;Send it right now!|The modal softens the request while the deadline stays clear.
+E context|The editor cut two paragraphs to meet the limit. What does cut mean here?|Removed;Illustrated;Translated|A word limit explains why the editor shortened the text.
+M ambiguity|Ravi called Dev after he arrived. Which revision makes Dev the person who arrived?|After Dev arrived, Ravi called him.;Ravi arrived and called Dev.;He arrived before Ravi called Dev.|Naming Dev as the subject of arrived resolves the pronoun ambiguity.
+M evidence|A report says 60 of 80 respondents prefer online forms. Which claim is supported?|Most respondents preferred online forms.;Most residents prefer online forms.;All respondents can use online forms.|The sample majority is established. The report gives no basis for extending it to every resident.
+M scope|Which sentence says that Maya reviewed the budget and nothing else?|Maya reviewed only the budget.;Only Maya reviewed the budget.;Maya also reviewed the budget.|Placing only immediately before the object restricts what was reviewed.
+M parallelism|Choose the parallel list after “The role involves”.|planning, writing and editing;planning, to write and editing;to plan, writing and edits|All three activities use the same grammatical form in the balanced list.
+H assumption|A library expects longer hours to increase attendance because students finish class after closing. Which assumption connects the two claims?|Some students would visit during the extra hours.;All books are new.;Every visitor studies science.|A schedule change can raise attendance only if someone makes use of the added time.
+H qualification|“The pilot suggests savings, although the sample was small.” Which summary preserves the qualification?|Savings are possible but evidence is limited.;Savings are guaranteed.;The pilot ruled out savings.|Suggests expresses uncertainty and the small sample limits the strength of the evidence.
+#gk|General Knowledge|9|hi|16|नागरिक जीवन और भूगोल
+E map|मानचित्र के संकेतों का अर्थ समझने के लिए कौन सा भाग देखेंगे?|संकेत सूची;पृष्ठ संख्या;प्रकाशन वर्ष|संकेत सूची में हर चिह्न के सामने उसका अर्थ दिया जाता है।
+E globe|पृथ्वी को उत्तरी और दक्षिणी गोलार्ध में कौन सी काल्पनिक रेखा बाँटती है?|भूमध्य रेखा;प्रधान मध्याह्न रेखा;कर्क रेखा|शून्य अक्षांश की भूमध्य रेखा दोनों ध्रुवों से बराबर दूरी पर है।
+E democracy|गुप्त मतदान का सीधा उद्देश्य क्या है?|मतदाता की पसंद निजी रखना;मतगणना रोकना;उम्मीदवार का नाम छिपाना|मतदाता अपनी पसंद दूसरों को बताए बिना मत दे सकता है।
+E trade|देश के बाहर से माल खरीदकर लाना क्या कहलाता है?|आयात;निर्यात;स्थानीय बिक्री|आयात में माल दूसरे देश से आता है। निर्यात में बाहर जाता है।
+M inflation|आय समान रहे और रोजमर्रा की सभी वस्तुओं के दाम बढ़ें तो क्रय शक्ति पर क्या असर होगा?|घटेगी;बढ़ेगी;समान रहेगी|उतनी ही राशि में अब पहले से कम वस्तुएँ खरीदी जा सकेंगी।
+M evidence|किसी पुराने समझौते के मूल शब्द जानने का सबसे सीधा स्रोत क्या है?|हस्ताक्षरित मूल प्रति;बाद की कहानी;फिल्म का दृश्य|मूल दस्तावेज में उस समय स्वीकार की गई भाषा सीधे मिलती है।
+M scale|मानचित्र पर एक सेंटीमीटर चार किलोमीटर दर्शाता है। साढ़े तीन सेंटीमीटर कितने किलोमीटर दर्शाएँगे?|=14|तीन सेंटीमीटर के बारह और आधे के दो किलोमीटर जोड़ें।
+M density|दो जिलों की आबादी बराबर है। पहले का क्षेत्रफल दूसरे का आधा है। पहले का जनघनत्व कितने गुना है?|=2|समान जनसंख्या को आधे क्षेत्रफल से भाग देने पर घनत्व दोगुना होता है।
+H budget|किसी नगर का व्यय 120 लाख और उधार छोड़कर कुल प्राप्तियाँ 95 लाख हैं। अंतर भरने के लिए कितने लाख चाहिए?|=25|कुल व्यय में से उपलब्ध प्राप्तियाँ घटाएँ। 120 और 95 का अंतर 25 है।
+H comparison|दो शहरों के कुल कचरे से प्रति व्यक्ति कचरे की तुलना करनी है। कौन सा अतिरिक्त आँकड़ा जरूरी है?|उसी अवधि की जनसंख्या;शहर की ऊँचाई;वार्डों के नाम|कुल मात्रा को संबंधित आबादी से भाग देने पर ही अलग आकार के शहरों की तुलना होगी।
+#science|General Science|7|roman|20|Roz ke prayog
+E heat|Dhoop mein geela kapda sookhne par paani kis roop mein hawa mein milta hai?|Bhaap;Baraf;Dhool|Paani satah se ud kar gas ban jaata hai. Ise vaashpikaran kehte hain.
+E force|Ruki hui gend ko dhakka dene par uski chaal kyun badalti hai?|Net bal lagta hai;Dravyamaan gayab hota hai;Samay rukta hai|Jab kul bal shoonya na ho to gend ke veg mein badlaav aata hai.
+E plants|Paudhe roshni ki madad se bhojan banaate waqt hawa se kaunsi gas lete hain?|Carbon dioxide;Helium;Hydrogen|Prakash sanshleshan mein carbon dioxide aur paani se sharkara banti hai.
+E separation|Paani se bina ghuli ret alag karne ke liye kya chunoge?|Filter;Chumbak;Aur paani|Filter ke chhote chhed se paani nikal sakta hai lekin ret ke bade kan ruk jaate hain.
+M pressure|Utne hi bal se dabaane par nukili keel aasaani se kyun ghusti hai?|Kam kshetrafal par zyada dabaav;Zyada kshetrafal par zyada dabaav;Bal gayab ho jaata hai|Dabaav nikaalne ke liye bal ko kshetrafal se baantte hain. Chhoti nok par dabaav badhta hai.
+M control|Khaad ka asar jaanchne ke liye do ek jaise paudhon mein sirf kya badalna chahiye?|Khaad ki maatra;Paani aur khaad dono;Dhoop aur mitti dono|Ek hi cheez badalne se farq ka kaaran samajhna aasaan hota hai.
+M sound|Nirvaat mein do ghantiyon ke beech awaaz kyun nahi jaati?|Kampan le jaane ke liye kan nahi hain;Roshni bahut tez hai;Gurutva nahi hai|Dhwani ko aage badhne ke liye hawa jaise maadhyam ki zaroorat hoti hai.
+M circuits|6 volt ko 3 ohm ke ek pratirodhak par lagaaya. Dhaara kitne ampere hai?|=2|Ohm ke niyam se voltage ko pratirodh se baanto. Chhah ko teen se baantne par do milta hai.
+H buoyancy|Lakdi ka ghanatva paani ka 0.6 guna hai. Tairte waqt kitne pratishat aayatan paani ke andar hoga?|=60|Santulan mein hataaye gaye paani ka bhaar lakdi ke baraabar hai. Isliye 0.6 hissa doobega.
+H energy|Dravyamaan wahi rahe aur chaal teen guni ho jaaye to gatij oorja kitni guni hogi?|=9|Gatij oorja chaal ke varg ke saath badalti hai. Teen ka varg nau hai.

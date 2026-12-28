@@ -6,6 +6,7 @@ import { api, client, useSession } from "@/lib/session";
 import { Run } from "@/studio/Controls";
 import type { Question } from "@/studio/shared";
 type Pack = {
+  hold?: string;
   name: string;
   category: number;
   revision: string;
@@ -19,6 +20,7 @@ type Pack = {
 };
 type Report = {
   staged: {
+    origin: string;
     category: number;
     difficulty: string;
     language: string;
@@ -42,6 +44,8 @@ export default function Packs() {
   const user = useSession();
   const [selected, select] = useState<Pack>(),
     [release, show] = useState("");
+  const [family, setFamily] = useState("");
+  const [failures, setFailures] = useState<Record<string, string>>({});
   const [language, setLanguage] = useState("");
   const [category, filter] = useState(""),
     [checked, choose] = useState<string[]>([]),
@@ -66,6 +70,10 @@ export default function Packs() {
   if (!data) return <p>{report.error?.message ?? "Checking coverage…"}</p>;
   const scope = data.queue.filter(
     (p) =>
+      (!family ||
+        (family === "applied"
+          ? p.id.startsWith("applied-") && p.id !== "applied-memory"
+          : p.id.startsWith(family))) &&
       (!category || String(p.category) === category) &&
       (!language || p.language === language),
   );
@@ -88,7 +96,12 @@ export default function Packs() {
         try {
           await validate(p);
           passed += p.n;
+          setFailures((previous) => ({ ...previous, [p.id]: "" }));
         } catch (e) {
+          setFailures((previous) => ({
+            ...previous,
+            [p.id]: (e as Error).message,
+          }));
           invalid.push(p.title + " — " + (e as Error).message);
         }
       }
@@ -171,6 +184,7 @@ export default function Packs() {
       <p>
         {total} active questions · {total - published} unpublished ·{" "}
         {data.queue.length} staged packs ·{" "}
+        {data.queue.filter((p) => p.hold).length} on editorial hold ·{" "}
         {data.queue.reduce((s, p) => s + p.n, 0)} pending questions
       </p>
       <details>
@@ -213,6 +227,9 @@ export default function Packs() {
         {Array.from(new Set(data.counts.map((t) => t.id))).map((id) => {
           const rows = data.counts.filter((t) => t.id === id);
           const waiting = data.staged.filter((p) => p.category === id);
+          const rejected = data.queue.filter(
+            (p) => p.category === id && failures[p.id],
+          );
           const live = rows.reduce((n, t) => n + (t.published ?? 0), 0);
           const absent = [
             ...["Easy", "Medium", "Hard"].filter(
@@ -227,10 +244,38 @@ export default function Packs() {
               <strong>{rows[0]?.name}</strong> · {live} published{" "}
               {live < 100 ? "(below 100)" : ""} ·{" "}
               {waiting.reduce((n, p) => n + p.n, 0)} staged.{" "}
+              {["Authored", "Variations", "Terminology", "Award facts"].map(
+                (origin) => (
+                  <span key={origin}>
+                    {origin}{" "}
+                    {waiting
+                      .filter((p) => p.origin === origin)
+                      .reduce((s, p) => s + p.n, 0)}{" "}
+                    ·{" "}
+                  </span>
+                ),
+              )}{" "}
+              {rejected.length > 0 && (
+                <strong>
+                  Failed checks this session:{" "}
+                  {rejected
+                    .map((p) => p.title + " — " + failures[p.id])
+                    .join(" · ")}
+                </strong>
+              )}
               {waiting.length > 0 && (
                 <small>
                   {waiting
-                    .map((t) => t.language + " " + t.difficulty + " " + t.n)
+                    .map(
+                      (t) =>
+                        t.origin +
+                        " " +
+                        t.language +
+                        " " +
+                        t.difficulty +
+                        " " +
+                        t.n,
+                    )
                     .join(" · ")}
                   .{" "}
                 </small>
@@ -254,6 +299,25 @@ export default function Packs() {
                 select(undefined);
               }}
             />
+            <label>
+              Review collection
+              <select
+                style={{ maxWidth: "100%" }}
+                value={family}
+                onChange={(event) => {
+                  setFamily(event.target.value);
+                  choose([]);
+                  select(undefined);
+                }}
+              >
+                <option value="">All packs</option>
+                <option value="applied">Applied papers and drills</option>
+                <option value="applied-memory">Computing recall</option>
+                <option value="wn-">WordNet terminology</option>
+                <option value="history-">Awards</option>
+                <option value="rules-">Rule exercises</option>
+              </select>
+            </label>
             <label>
               Review category
               <select
@@ -287,7 +351,9 @@ export default function Packs() {
             </p>
             <button
               type="button"
-              onClick={() => choose(scope.map((p) => p.id))}
+              onClick={() =>
+                choose(scope.filter((p) => !p.hold).map((p) => p.id))
+              }
             >
               Select visible packs
             </button>{" "}
@@ -300,6 +366,7 @@ export default function Packs() {
                   <label>
                     <input
                       type="checkbox"
+                      disabled={!!p.hold}
                       checked={checked.includes(p.id)}
                       onChange={(e) =>
                         choose(
@@ -309,7 +376,8 @@ export default function Packs() {
                         )
                       }
                     />
-                    {p.title} · {p.language} · {p.n}
+                    {p.title} · {p.language} · {p.n}{" "}
+                    {p.hold && <strong>On hold · {p.hold}</strong>}
                   </label>{" "}
                   <button type="button" onClick={() => select(p)}>
                     Preview
@@ -408,46 +476,52 @@ export default function Packs() {
                     <p>{q.options.join(" · ")}</p>
                     <p>Answer · {q.answers.join(", ")}</p>
                     <p>{q.explanation}</p>
-                    <small>{q.source}</small>
+                    <small>
+                      {q.difficulty} · {q.tags} · {q.source}
+                    </small>
                   </li>
                 ))}
               </ol>
-              <Run
-                primary
-                run={async () => {
-                  const reason = prompt(
-                    "Review reason and source checks (4–300 characters)",
-                  );
-                  if (
-                    !reason ||
-                    !confirm(
-                      "I verified every answer, explanation and right to publish. Approve these " +
-                        selected.n +
-                        " questions and publish this test?",
+              {selected.hold ? (
+                <p>Editorial hold · {selected.hold}</p>
+              ) : (
+                <Run
+                  primary
+                  run={async () => {
+                    const reason = prompt(
+                      "Review reason and source checks (4–300 characters)",
+                    );
+                    if (
+                      !reason ||
+                      !confirm(
+                        "I verified every answer, explanation and right to publish. Approve these " +
+                          selected.n +
+                          " questions and publish this test?",
+                      )
                     )
-                  )
-                    return;
-                  const { rows, revision } = preview.data!;
-                  const result = await api<{ release: string }>(
-                    "official/review",
-                    {
-                      action: "publish",
-                      pack: { id: selected.id, revision },
-                      title: selected.title,
-                      items: rows.map((r) => ({ id: r.id, version: 1 })),
-                      reason,
-                      confirm: true,
-                    },
-                  );
-                  select(undefined);
-                  show(result.release);
-                  await client.invalidateQueries({
-                    predicate: (query) => query.queryKey[0] !== "pack",
-                  });
-                }}
-              >
-                Approve and publish test
-              </Run>
+                      return;
+                    const { rows, revision } = preview.data!;
+                    const result = await api<{ release: string }>(
+                      "official/review",
+                      {
+                        action: "publish",
+                        pack: { id: selected.id, revision },
+                        title: selected.title,
+                        items: rows.map((r) => ({ id: r.id, version: 1 })),
+                        reason,
+                        confirm: true,
+                      },
+                    );
+                    select(undefined);
+                    show(result.release);
+                    await client.invalidateQueries({
+                      predicate: (query) => query.queryKey[0] !== "pack",
+                    });
+                  }}
+                >
+                  Approve and publish test
+                </Run>
+              )}
             </>
           )}
         </>

@@ -8,13 +8,13 @@ const files = readdirSync(folder).filter((f) =>
 if (files.length !== 1) throw Error("Expected exactly one local D1 binding");
 const db = new DatabaseSync(folder + files[0], { readOnly: true });
 const one = (q) => db.prepare(q).get();
-const staged = `WITH staged AS (SELECT t.id category,t.name,p.language,p.difficulty,json_extract(j.value,'$.id') id,json_extract(j.value,'$.doc.type') format,
+const staged = `WITH staged AS (SELECT t.id category,t.name,p.language,json_extract(j.value,'$.doc.difficulty') difficulty,json_extract(j.value,'$.id') id,json_extract(j.value,'$.doc.type') format,
 json_extract(j.value,'$.fingerprint') fingerprint,
 json_extract(j.value,'$.doc.code')<>'' coding,
 instr(','||json_extract(j.value,'$.doc.tags')||',',',math,')>0 math,
 json_extract(j.value,'$.doc.answers[0]') answer,
 json_extract(j.value,'$.doc.tags') tags,
-CASE WHEN p.id LIKE 'wn-%' THEN 'WordNet terms' WHEN p.id LIKE 'history-%' THEN 'Award records' WHEN p.id LIKE 'js-trace-%' OR p.id LIKE 'rules-%' OR p.id LIKE 'cross-%' OR p.id LIKE 'dice-%' THEN 'Generated exercises' WHEN p.id LIKE 'vocab-%' THEN 'Shared vocabulary' ELSE 'Authored problems' END origin
+CASE WHEN p.id LIKE 'wn-%' THEN 'WordNet terms' WHEN p.id LIKE 'history-%' THEN 'Award records' WHEN p.id LIKE 'js-trace-%' OR p.id LIKE 'rules-%' OR p.id LIKE 'cross-%' OR p.id LIKE 'dice-%' THEN 'Generated exercises' WHEN p.id='applied-memory' THEN 'Computing recall' WHEN p.id LIKE 'vocab-%' THEN 'Shared vocabulary' ELSE 'Authored problems' END origin
 FROM content_packs p JOIN json_each(p.payload) j JOIN taxonomy t ON t.id=json_extract(j.value,'$.doc.category') WHERE published_work IS NULL) `;
 const result = {
   bytes:
@@ -56,7 +56,7 @@ FROM staged`,
 );
 if (process.argv.includes("--ledger")) {
   const lines = [
-    "# Official content inventory · v2",
+    "# Official content inventory · v3",
     "",
     "Aggregate snapshot from local D1. No applicant, account or personal content is included. Run `npm run content:ledger` after staging. Numbers describe pending rows unless marked otherwise. A distinct fingerprint does not establish educational independence.",
     "",

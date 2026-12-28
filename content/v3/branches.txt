@@ -1,0 +1,66 @@
+#physics|Physics|25|en|20|Mechanics and waves
+E speed|A runner covers 400 metres in 80 seconds. What is average speed in metres per second?|5;4;8|Divide distance by duration. Each second accounts for five metres on average.
+E velocity|After one complete lap of a circular track, what is the magnitude of the average velocity?|Zero;The running speed;The track circumference|The finishing point equals the starting point, so displacement is zero.
+E units|Which product has units of momentum?|Mass times velocity;Mass times acceleration;Force times distance|Momentum combines kilograms with metres per second.
+E waves|A wave completes 12 cycles in 3 seconds. What is its frequency in hertz?|4;36;9|Hertz counts cycles per second. Divide twelve by three.
+M impulse|A constant net force of 8 N acts for 0.25 seconds. Find the magnitude of the momentum change in kg m/s.|2;32;8|Impulse is force multiplied by time. A quarter of eight is two.
+M spring|A spring extends 0.04 m under 8 N in its linear range. What is the force constant in N/m?|200;0.32;32|Divide the applied force by the extension in metres.
+M wavelength|A wave travels at 330 m/s with frequency 110 Hz. Wavelength in metres?|3;30;440|During one period the wave travels speed divided by frequency.
+M power|A motor does 900 joules of work in 15 seconds. What is its average power in watts?|60;15;13500|A watt is a joule per second. Divide work by elapsed time.
+H collision|A 2 kg cart moving at 6 m/s joins a stationary 1 kg cart. With negligible external impulse find their common speed in m/s.|4;3;6|Initial momentum is twelve. The combined mass is three, so the speed is four.
+H lift|A 50 kg load accelerates vertically upward at 2 m/s² on a cable. Use g equal to 10 m/s². Find tension in newtons.|600;500;400|Tension must balance 500 newtons of weight and supply a further 100 for acceleration.
+#stats|Statistics|6|en|20|Inference and sampling
+E spread|Which statistic uses just the smallest and largest observations?|Range;Mean;Median|Subtracting the minimum from the maximum gives the range.
+E variable|Blood group labels are most naturally treated as what kind of scale?|Nominal;Ordinal;Ratio|The labels distinguish categories with no intrinsic ordering.
+E mode|Which value is modal in 2, 2, 3, 5, 5, 5, 9?|5;2;3|Five appears three times, more often than any other value.
+E census|A researcher records every member of the defined population. What design is this?|Census;Convenience sample;Cluster sample|A census attempts complete coverage of the defined group.
+M transformation|Add seven to every observation. What happens to the standard deviation?|Unchanged;Increases by seven;Multiplies by seven|The mean moves by the same amount so each deviation stays constant.
+M variance|What is the population variance of 2, 4 and 6?|8/3;4;2|The squared deviations from four sum to eight. Divide by three for a population.
+M selection|A random sample is drawn separately within each year of a degree course. Which design is used?|Stratified sampling;Volunteer sampling;Complete enumeration|Year groups form strata and each contributes its own random sample.
+M paired|The same students take a test before and after a course. What preserves the pairing?|Analyse each student's score change;Shuffle the second scores first;Discard all identifiers before matching|Subtracting within each matched pair accounts for person-specific starting levels.
+H precision|For independent observations with fixed variance, a sample grows from 25 to 100. What happens to the standard error of the mean?|It halves.;It quarters.;It doubles.|The standard error varies inversely with the square root of sample size.
+H dependence|Two events each have positive probability and cannot occur together. Are they independent?|False|Their joint probability is zero but the product of their probabilities is positive.
+#algebra|Algebra|23|en|20|Structure and identities
+E terms|Which term can combine with 3xy by addition of coefficients?|5yx;5x²;5y|Multiplication commutes, so yx and xy have the same variables and powers.
+E coefficient|What is the coefficient of x in 4 minus 7x plus x squared?|-7;7;1|Include the negative sign of the linear term.
+E substitution|Evaluate a squared minus b for a equal to minus three and b equal to five.|4;-14;14|Squaring minus three gives nine. Subtract five.
+E distribution|Expand 3(x minus 2).|3x minus 6;3x minus 2;x minus 6|Multiply both terms inside the brackets by three.
+M factorization|Which expression equals x squared minus 25 for every real x?|(x-5)(x+5);(x-5)²;(x+5)²|A difference of squares factors into the product of the sum and difference.
+M powers|For nonzero real x, simplify x to the seventh divided by x cubed.|x⁴;x¹⁰;x²¹|Cancel three common factors, leaving four factors of x.
+M sign|If a is less than b, which relation holds after multiplying both sides by minus two?|-2a is greater than -2b;-2a is less than -2b;Both products are equal|Multiplication by a negative reverses the order.
+M identity|If x plus y is 9 and xy is 14, find x squared plus y squared.|53;67;81|Square the sum to get 81 and subtract twice the product, or 28.
+H remainder|Find the remainder when x cubed minus twice x plus one is divided by x minus two.|5;1;3|The remainder theorem evaluates the polynomial at two, giving eight minus four plus one.
+H symmetric|Nonzero x satisfies x plus its reciprocal equal to 4. Find x squared plus its reciprocal squared.|14;16;18|Squaring the original relation introduces a cross term of two. Subtract it from sixteen.
+#eq|Equations|27|en|20|Roots and constraints
+E square|How many distinct real roots satisfy x squared equal to 9?|2;1;0|Both three and negative three square to nine.
+E absolute|Which values solve the absolute value of x equal to 5? Select all.|5+*-5;0;25|Both signs have distance five from zero.
+E reciprocal|Which input is forbidden in 1 divided by (x minus 2)?|2;0;-2|At two the denominator vanishes and division is undefined.
+E cubic|Which real value satisfies x cubed equal to minus 27?|-3;3;-9|Three factors of negative three produce negative twenty-seven.
+M discriminant|How many distinct real solutions does x squared plus 6x plus 9 equal to zero have?|1;2;0|The left side is a perfect square of x plus three. The repeated root counts once.
+M product|For real x, x times (x minus 4) equals zero. Dividing by x immediately loses which solution?|0;4;-4|The division assumes x is nonzero and removes the root from the first factor.
+M logarithm|If log base 2 of x equals 5, find x.|32;10;25|The logarithm names the exponent. Raise two to the fifth power.
+M substitution|For the system y equals x squared and y equals 4, how many intersection points exist?|2;4;1|Both negative two and positive two pair with y equal to four.
+H extraneous|Solve the square root of (x plus 2) equal to x over the reals.|2 only;Both 2 and -1;-1 only|Squaring gives candidates two and negative one. A principal square root cannot equal negative one.
+H parameter|For which real k does x squared minus 4x plus k equal zero have no real solution?|k greater than 4;k equal to 4;k less than 4|The minimum of the left side is k minus four. It must stay strictly positive.
+#linear|Linear equations|28|en|18|Models and consistency
+E translate|A fixed fee of 30 plus 8 per kilometre totals 94. Let d be kilometres. Which equation models this?|30+8d=94;30d+8=94;38d=94|Only the distance-dependent charge multiplies d.
+E balance|Which operation preserves all solutions of an equation over the reals?|Add 4 to both sides;Multiply both sides by zero;Square both sides|Adding four has an inverse on every real number. The other operations can introduce solutions.
+E intercept|The line y equals 3x minus 5 meets the vertical axis at which y value?|-5;3;5|The vertical axis has x equal to zero, leaving the constant term.
+E checking|Which ordered pair satisfies x plus twice y equal to 11?|(3,4);(4,3);(1,4)|Three plus twice four equals eleven. The alternatives give ten and nine.
+M coincidence|Compare x plus y equal to 4 with twice x plus twice y equal to 8. How many common points?|Infinitely many;Exactly one;None|The second equation is a nonzero multiple of the first, describing the same line.
+M parallel|What happens to the system x minus y equals 1 and twice x minus twice y equals 5?|No solution;Unique solution;Infinitely many solutions|Doubling the first equation forces the second left side to equal two, contradicting five.
+M error|A student expands minus (x minus 3) as minus x minus 3. Which term needs correction?|The constant becomes positive three.;The x term becomes positive.;Neither term changes.|Distribute the negative sign to both terms. The double negative makes three positive.
+M break even|Plan A costs 100 plus 2 per unit. Plan B costs 40 plus 5 per unit. At how many units are costs equal?|20;12;30|The fixed gap is sixty and the variable gap is three per unit. Divide sixty by three.
+H parameters|For which a does ax plus 3 equal 2x plus 3 for every real x?|2;3;0|Subtract the common constant. Matching slopes makes the equality an identity.
+H constraints|Find the nonnegative integer solutions of 2x plus 3y equal to 7.|Only (2,1);Only (1,2);Both (2,1) and (1,2)|The possible y values are zero, one and two. Only one leaves a nonnegative even remainder.
+#grammar|Grammar|26|en|16|Editorial decisions
+E possessive|One teacher owns the desk. Choose the possessive phrase.|the teacher's desk;the teachers' desk;the teachers desk|A singular noun takes apostrophe and s for this possessive.
+E pronoun|Choose the standard object form in “The coach thanked Rina and ___.”|me;I;my|The pronoun is part of the object of thanked.
+E comparison|Complete “This path is ___ than the old one” with the standard comparative of narrow.|narrower;narrowest;most narrow|Than signals a comparison between two paths.
+E tense|Choose the simple past form in “Yesterday the wind ___ hard.”|blew;blows;blown|Blew is the finite simple past. Blown requires an auxiliary here.
+M count|Choose the standard count comparison in “We received ___ applications this year.”|fewer;much;little|Applications are individual countable items, so fewer expresses a smaller number.
+M reported speech|Which version uses statement order inside an indirect question?|I wonder where she lives.;I wonder where does she live.;I wonder where lives she.|An embedded question normally places the subject before the verb.
+M punctuation|Which version links two independent clauses without a comma splice?|It rained, so we waited.;It rained, we waited.;It rained we waited.|The coordinating conjunction so joins the clauses after the comma.
+M passive|Which passive keeps the tense of “The team has finished the audit”?|The audit has been finished by the team.;The audit was finished by the team.;The audit is finished by the team.|Present perfect passive uses has been followed by the past participle.
+H conditional|Which sentence expresses an unreal past condition with a present result?|If I had slept, I would feel better now.;If I sleep, I will feel better.;If I slept, I would have felt better yesterday.|The past perfect places the unreal condition earlier and would feel describes its effect now.
+H inversion|Choose formal inversion after a fronted negative adverb.|Never have I seen such rain.;Never I have seen such rain.;Never seen I have such rain.|With initial never, the auxiliary precedes the subject in standard formal English.

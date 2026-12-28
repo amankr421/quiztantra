@@ -1,0 +1,66 @@
+#ds|Data Science|3|en|20|Evidence and measurement
+E center|Which summary resists one enormous outlier in a long list of salaries?|Median;Mean;Range|A single extreme magnitude barely changes the middle rank.
+E missing|An unanswered age field is replaced with zero. What problem follows?|Missing becomes a measured value;The sample doubles;All ages become missing|Zero is a possible age and lowers the mean if used for missing values.
+E chart|Choose a plot for the association of two continuous measurements on paired observations.|Scatter plot;Pie chart;Single box plot|A point retains the two measurements from one observation together.
+E sampling|A survey invites only app users to estimate offline demand. Which concern comes first?|Coverage bias;Rounding error;Too many responses|People who cannot use the app are absent from the sampling frame.
+M weights|Two groups of sizes 20 and 80 average 90 and 60. Find the combined mean.|=66|Weight each score by its group size, giving 6600 points across 100 observations.
+M standardization|A value of 48 has mean 40 and positive standard deviation 4. Find its z score.|=2|Subtract the mean and divide the eight-unit gap by four.
+M correlation|Ice cream sales and swimming both rise in summer. What should be considered before inferring causation?|Temperature as a common cause;A change of units;More decimal places|Warm weather can independently raise both activities.
+M joins|A customer appears once per order after a join. How can you estimate average age per customer among buyers?|Reduce to one row per buyer;Average every joined row;Keep only the largest order overall|Otherwise frequent buyers receive more weight than occasional buyers.
+H rates|A test flags 90 of 100 positives and 90 of 900 negatives. What percentage of flagged cases are positive?|=50|There are 180 flags, exactly half of which are true positives.
+H design|A feature is assigned to entire schools. Treating every pupil as independently randomized can understate uncertainty.|True|Shared assignment and school conditions induce clusters. Account for the unit of randomization.
+#ai|AI and ML theory|4|en|20|Model evaluation
+E regression|A task predicts next month's electricity use in kWh. Which problem type fits?|Regression;Clustering;Topic labelling|The response is a numeric quantity on a continuous scale.
+E labels|Training examples pair images with known species. What learning setup is described?|Supervised;Unsupervised;Random sampling only|Each image has a target label that guides the task.
+E clusters|A shop groups similar baskets without a known class. Which task fits?|Clustering;Binary classification;Forecasting|The groups must be discovered from similarity without labelled targets.
+E generalization|Does a perfect training score guarantee perfect performance on new examples?|False|A model may memorize training cases and fail on different inputs.
+M split|Repeated visits by the same person occur in a dataset. For new-person evaluation how should the split be made?|By person;By individual row at random;By alternating visits|Holding each person in one partition prevents identity overlap.
+M baseline|A classifier always predicts the majority class on 970 normal and 30 rare cases. How many rare cases are detected?|=0|The majority prediction is always normal, so every rare case is missed.
+M leakage|Which steps should normally be fitted only on the training fold before applying to validation?|Mean imputation+*Feature scaling;Counting validation examples;Reporting validation loss|Both transformations estimate parameters from data and can leak validation information.
+M recall|Of 80 relevant documents a system returns 60 and also 40 irrelevant ones. What is recall as a percentage?|=75|Recall divides retrieved relevant documents by all relevant documents, giving 60 over 80.
+H threshold|A fixed score classifier selects scores at least t. Lowering t can decrease which metric on a fixed labelled set with both classes?|Specificity;Recall;Number predicted positive|More negatives can become false positives. Existing positive predictions cannot disappear.
+H selection|Hundreds of settings were ranked on the test set. How can the chosen result be estimated without this selection bias?|Use a fresh untouched evaluation sample;Report the maximum;Reorder the same test cases|Selection has adapted to noise in those examples. A separate sample restores independence.
+#warehouse|Data Mining and Warehousing|3|en|20|Retail analytics
+E grain|One fact row records a single product line on a receipt. What is the grain?|Receipt line;Whole store;Calendar month|The grain names the event represented by one fact row.
+E star|Which table stores the descriptive brand and colour used to group sales?|Product dimension;Sales measure;Transaction log only|Descriptive product attributes belong together for filtering and grouping measures.
+E aggregation|Moving from monthly totals to yearly totals is which operation?|Roll up;Drill down;Row insertion|The new level combines multiple finer periods.
+E ingestion|Currency conversion before loading belongs to which ETL stage?|Transform;Extract;Load|The values change representation between reading and writing.
+M history|Which technique preserves a customer's old region for reports on earlier purchases?|Version dimension rows;Overwrite the region;Delete prior sales|A new version with its own key lets facts keep their original context.
+M balances|Can daily closing balances be summed across dates to obtain the final balance?|False|Snapshots include earlier changes. The final date already reflects those changes.
+M support|In 200 baskets, 30 contain both rice and oil. Find joint support as a percentage.|=15|Divide the joint count by the number of all baskets, then multiply by 100.
+M confidence|Of 60 tea baskets, 45 include milk. What is confidence of tea implying milk as a percentage?|=75|Condition on tea and divide 45 by 60.
+H lift|Rule confidence is 0.6 and the consequent occurs in 0.4 of all baskets. Find lift.|=1.5|Divide conditional frequency by baseline frequency. The consequent is half again as frequent.
+H pruning|An item pair occurs below minimum support. Can adding another item produce a frequent superset under the same threshold?|False|Every basket with the larger set also contains the pair. Support cannot increase.
+#cloud|Cloud Computing|1|en|16|Service design
+E scaling|A service adds replicas instead of larger machines. What kind of scaling is this?|Horizontal;Vertical;Compression|Capacity increases through more instances at the same tier.
+E storage|Independent photo files are retrieved by key without shared disk semantics. Which storage model fits?|Object storage;CPU cache;Process memory|The application needs persistent named objects accessible independently.
+E availability|Two replicas share one power supply. Are they independent against failure of that supply?|False|One failed component can disable both replicas simultaneously.
+E elasticity|A batch fleet stays idle overnight. What directly reduces idle compute time?|Scale workers down;Increase instance size;Retain every worker|Removing unused capacity eliminates worker hours when no jobs exist.
+M queue|Orders arrive faster than workers during a brief sale. What buffers the burst durably?|Persistent queue;Shorter client timeout;Smaller worker memory|A queue decouples acceptance from processing while the backlog drains.
+M state|Requests reach arbitrary replicas. Where should shared session state live if a replica can disappear?|Shared durable store;One process variable;Local temporary file|Each surviving replica needs access after a restart or routing change.
+M retries|A payment request times out after possibly succeeding. What makes repeating the same operation safe?|Persist an idempotency key with the result;Generate a different order each time;Disable all records|A stable operation identity lets the server return the previous result.
+M capacity|Each worker handles 12 jobs per minute. How many workers are needed for at least 50 per minute?|=5|Four workers deliver only 48. Round the required count up to five.
+H recovery|Backups are taken every six hours with no other recovery log. What is the upper bound on hours of changes lost just before a backup?|=6|The latest successful snapshot can be nearly one full interval old.
+H backlog|A queue holds 900 jobs, arrivals continue at 20 per minute and service is 50 per minute. Minutes until empty?|=30|Net drainage is thirty jobs per minute. Divide nine hundred by thirty.
+#security|Cyber Security|1|en|16|Defensive design
+E ownership|A student asks to view a saved result. Where should ownership be checked?|Server handling the request;Only in the menu;Only in the browser theme|The server controls access to the stored result on every request.
+E minimization|A public ranking needs only a display name and score. What should its response contain?|Those two fields;Full student profiles;All account settings|Limiting returned data reduces unnecessary exposure.
+E privilege|A reporting job only reads summaries. Which grant fits?|Read the summary view;Database owner;Write all tables|Least privilege grants just the operations the job requires.
+E identity|Does verifying identity alone establish permission to edit every course?|False|Authorization separately determines the resources and actions available.
+M logs|Select appropriate diagnostics for an ordinary request log.|Request id+*Status code;Session cookie;Password|Identifiers and status support troubleshooting without logging credentials.
+M recovery|What best demonstrates that an offline backup is usable?|Restore into an isolated environment;Check the filename;Count scheduled jobs|An actual restore checks that the data can be read and used.
+M offboarding|A colleague changes departments. What should happen to permissions from the old role?|Review and remove obsolete grants;Keep all previous grants;Share a department account|Removing unnecessary privileges prevents access accumulating over time.
+M audit|Which design improves accountability for administrative edits?|Individual accounts and protected audit records;Shared owner password;Editable local notes|Separate identities and protected history connect changes to authorized actors.
+H separation|An author must never approve their own submission even with two roles. What must the approval check compare?|Actor identity against author identity;Role labels alone;Browser language|Two roles can belong to one person. The object and actor must be checked together.
+H consistency|A role can be revoked while a sensitive update is queued. What should the worker do when committing?|Check current permission atomically with the change;Trust the original screen;Assume queue membership is authority|The earlier decision may be stale. A conditional write enforces current authorization.
+#iot|IoT and Embedded Systems|1|en|20|Sensors and devices
+E sensing|Which component converts physical temperature into a measurable signal?|Sensor;Relay output;Display|A sensor transduces a physical property into a signal.
+E actuation|A controller decides to open a valve. Which part turns that command into motion?|Actuator;Data logger;Clock|An actuator converts the control signal into a physical action.
+E sampling|A device records one reading every quarter second. How many readings per second?|=4|A second contains four quarter-second intervals.
+E power|Which change reduces idle energy for a device waking once per hour?|Sleep between readings;Poll continuously;Keep the display lit|Sleep lowers power during the long inactive interval.
+M resolution|How many digital codes can a 10-bit unsigned converter represent?|=1024|Each bit doubles the number of patterns, giving two to the tenth power.
+M debounce|One mechanical press registers several quick changes. Which response helps?|Require a stable state interval;Count every edge;Increase display brightness|Physical contacts can bounce before settling, producing extra transitions.
+M hysteresis|A fan chatters near 30 degrees. Which policy helps?|Start above 31 and stop below 29;Switch at exactly 30 both ways;Poll twice as fast|Separate thresholds avoid repeated switching under small fluctuations.
+M buffering|Telemetry must survive network outages and device restarts. Which design fits?|Persistent local queue;Volatile variable;Discard every failed send|Persistent storage retains unsent readings across loss of power.
+H duty cycle|A sensor uses 20 mA for 1 second then 2 mA for 9 seconds. Average current in mA?|=3.8|Sum 20 and 18 milliampere-seconds and divide by ten seconds.
+H rollover|An unsigned timer wraps every 256 ticks. It reads 250 then 9 with exactly one wrap. Elapsed ticks?|=15|Six ticks reach zero and another nine reach the final reading.

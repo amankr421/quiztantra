@@ -1,6 +1,10 @@
 # Official content · Phase 10
 
-## Version 2 · Owner review pending
+## Version 3 · Phase 10.2 private review
+
+Read the [quality audit and subject gaps](PHASE_10_2.md) and [current inventory](CONTENT_INVENTORY.md) first. The 522 staged papers include 42 new papers with question-specific levels. Eight older packs have editorial holds. Only the owner may inspect answer previews and publication remains explicit. The subject target is 10,100 across 22 subjects. The launch gate is open. Counts and performance measurements below are historical except for the current install commands.
+
+## Version 2 · Historical staging snapshot
 
 Use the [current aggregate inventory](CONTENT_INVENTORY.md). The v1 figures below are historical. The revised target is approximately 40% Easy, 35% Medium and 25% Hard. The local release candidate has 5,572 / 4,839 / 3,519 staged entries across 480 private packs. The updated local database is 15,319,040 logical bytes and passed quick and foreign-key checks. The public cache contains no staging SQL. The source repository itself contains answer material and must be treated accordingly before any future push.
 
@@ -114,7 +118,7 @@ The default UTC daily Arithmetic deck uses five expression families. A 365-day l
 ## Build, check and stage locally
 
 1. Use the locked dependencies and Node with native TypeScript stripping and node:sqlite. Run `npm ci` on a new checkout. Back up existing state before migration. Stop the local app, privately copy the entire .wrangler/state directory including SQLite sidecars, then verify a copy offline. Never commit backups.
-2. Run `npm run db:migrate`, `npm run content:build` and `npm run content:verify` from the repository root. The private SQL output is .cache/official-v2.sql. Treat it as answer material. A failed build invalidates any previous output for that run.
+2. Run `npm run db:migrate`, `npm run content:build` and `npm run content:verify` from the repository root. The private SQL output is .cache/official-v3.sql. Treat it as answer material. A failed build invalidates any previous output for that run.
 3. Run `npm run content:stage` then `npm run content:report`. Staging always targets the local binding. Reporting expects exactly one local SQLite file and returns aggregates only. Repeating this install preserves IDs, prior publications and row counts. Start the integrated app with `npm run dev`.
 4. For small editorial updates use the existing official bank templates, CSV/XLSX/JSON import preview and row validation. Do not reuse a staged pack ID with revised content. Version new batches and check for overlap before staging. The SQL build uses trusted repository code only. Never run uploaded code or accept uploaded SQL.
 
@@ -142,7 +146,7 @@ npm run content:build
 if ($LASTEXITCODE) { throw "Content validation failed" }
 npm run content:verify
 if ($LASTEXITCODE) { throw "Pack checks failed" }
-Get-FileHash .cache/official-v2.sql -Algorithm SHA256
+Get-FileHash .cache/official-v3.sql -Algorithm SHA256
 npx --no-install wrangler d1 export $binding --config $productionConfig --remote --output $privateBackup
 ```
 
@@ -151,7 +155,7 @@ Stop on any error. Verify the artifact hash against the rehearsal and inspect th
 ```powershell
 npx --no-install wrangler d1 migrations apply $binding --config $productionConfig --remote
 if ($LASTEXITCODE) { throw "Migration failed" }
-npx --no-install wrangler d1 execute $binding --config $productionConfig --remote --file .cache/official-v2.sql
+npx --no-install wrangler d1 execute $binding --config $productionConfig --remote --file .cache/official-v3.sql
 if ($LASTEXITCODE) { throw "Inspect staging before retry" }
 npx --no-install wrangler d1 execute $binding --config $productionConfig --remote --command "SELECT count(*) packs,sum(json_array_length(payload)) items FROM content_packs WHERE published_work IS NULL"
 ```

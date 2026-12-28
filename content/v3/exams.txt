@@ -1,0 +1,55 @@
+#bank|Banking|15|en|18|Account reconciliation
+E ledger|A statement starts at 900, records a credit of 250 and a withdrawal of 400. What is the closing balance?|750;1050;1550|Add the incoming credit and subtract the withdrawal.
+E matching|Two deposits have equal amounts on the same day. Which detail most directly distinguishes them?|Unique transaction reference;Account currency;Opening balance|A unique identifier lets each entry match its own receipt.
+E budget|An account has 600 available and a planned payment of 850. Find the shortfall.|250;1450;150|The required payment exceeds available funds by 850 minus 600.
+E flow|Which entry represents a cash inflow to a shop?|Customer payment received;Rent paid;Equipment purchased for cash|Only the receipt brings cash into the business.
+M reconciliation|A cheque is recorded as paid in a business book but has not cleared. With no other differences which balance is higher?|Bank statement;Business book;Both equal|The book includes the reduction while the bank has yet to debit it.
+M fee|A bank charge appears on the statement but is absent from the book. Which correction aligns the book?|Record an expense and reduce bank balance;Add a sale;Increase the opening balance|The charge consumes funds and is an expense in the book.
+M interest|At 6% simple annual interest on 8000, what interest accrues in nine months?|360;480;540|Multiply 8000 by 0.06 and by nine twelfths of a year.
+M transfer|₹700 moves between two accounts owned by one business with no fee. What happens to their combined balance?|Unchanged;Increases by 700;Decreases by 700|The debit to one account equals the credit to the other.
+H duplicates|A receipt for 240 was entered twice and a payment of 90 omitted. By how much is the book balance overstated?|330;150;240|Removing the duplicate reduces it by 240. Recording the payment reduces it by another 90.
+H installments|A loan of 1000 adds 10% interest to its outstanding balance each year before a 400 payment. Balance after two annual payments?|370;400;300|The first payment leaves 700. The next interest is 70, then subtract 400.
+#rail|Railway|16|en|20|Timetables and movement
+E duration|A train leaves at 23:45 and arrives at 01:10 the next day in the same time zone. How many minutes elapse?|85;75;95|There are fifteen minutes before midnight and seventy after it.
+E delay|An arrival scheduled for 16:20 is 35 minutes late. What clock time is that?|16:55;17:05;15:45|Adding thirty-five minutes to twenty minutes gives fifty-five.
+E stops|A service calls at eight stations including the origin and destination. How many consecutive travel legs does it have?|7;8;6|Each station after the first completes one leg.
+E seats|Five coaches each have 72 seats. Twelve seats are unavailable. How many remain?|348;360;288|Five times seventy-two is 360. Subtract twelve once.
+M connection|A trip arrives at 12:48. Changing platforms requires 14 minutes. Which is the earliest feasible departure among these?|13:05;12:59;13:00|The earliest possible time is 13:02, so the first two earlier times are too soon.
+M platform|A 120 m train clears a 180 m platform at 15 metres per second. How many seconds from entry until its rear leaves?|20;12;8|The front travels both lengths, 300 metres in total.
+M dwell|A journey lasts 150 minutes including three stops of ten minutes each. Distance is 144 km. Moving average in km per hour?|72;57.6;48|The moving time is two hours after subtracting thirty minutes of stops.
+M crossing|Two trains approach at 36 and 54 km per hour. How fast does the gap close in metres per second?|25;5;90|Opposite directions add speeds to 90 km per hour. Divide by 3.6.
+H spacing|Two services leave the same point at 08:00 and 08:30 at 40 and 60 km per hour respectively. When does the second catch up?|09:30;09:00;10:00|The lead is 20 km. A 20 km per hour advantage closes it one hour after 08:30.
+H route|A 270 km journey has a 15-minute stop. To arrive within four hours after travelling the first 90 km in 90 minutes, what minimum speed is needed for the remaining distance in km per hour?|80;72;90|After travel and stop, 2.25 hours remain for 180 km. Divide distance by time.
+#ssc|SSC|14|en|16|Competitive reasoning
+E letters|Replace each letter with its immediate successor. How does CAT appear?|DBU;CBU;DBT|C becomes D, A becomes B and T becomes U.
+E odd one|Which integer is not divisible by three?|125;123;126|The digit sum of 125 is eight. The other sums are multiples of three.
+E ordering|Arrange 3/5, 2/3 and 1/2 in increasing order. Which is in the middle?|3/5;2/3;1/2|Over a denominator of thirty the numerators are eighteen, twenty and fifteen.
+E mirror|An arrow points north-east. Reflection in a vertical mirror on the page reverses east and west. Where does it point?|North-west;South-east;South-west|The horizontal component reverses while the vertical component remains north.
+M directions|Walk 6 km east, 8 north and 6 west. Where are you relative to the start?|8 km north;20 km north;8 km east|East and west cancel. The remaining displacement is north.
+M relations|Leela has exactly one sibling, her brother. His daughter is Leela's what?|Niece;Sister;Aunt|The daughter of a sibling is a niece.
+M ordering rule|Sort absolute values ascending, breaking ties by smaller signed value. Which comes second among -3, 2, -2 and 5?|2;-2;-3|The two values of magnitude two come first, with the negative preceding the positive.
+M boxes|All green files are signed and no signed file is pending. Can a green file be pending?|False|Membership in the green group implies signed status, which excludes pending status.
+H constraints|A, B and C have different ranks. A is above C and B is not first. Who must be first?|A;B;C|C cannot be first since A is above it. B is excluded by the second clue.
+H counting|How many numbers from 1 through 60 are divisible by 4 or 6 but not both?|15;20;25|Fifteen multiples of four and ten of six include the five common multiples twice. Remove both copies.
+#civic|UPSC|17|en|18|Evidence and public programmes
+E output|A reading programme distributes books. Which measure is a learning outcome?|Change in comprehension scores;Number of copies delivered;Transport expenditure|Comprehension describes a change in learning. Deliveries measure activity.
+E per capita|Two districts have different populations. Which measure compares library provision per resident?|Libraries per 10000 residents;Total shelves alone;Year founded|A common population denominator accounts for different district sizes.
+E sources|Which record directly shows the allocation authorized in a budget?|Approved budget schedule;Opinion survey;Attendance register|The approved schedule records the amount authorized for each purpose.
+E access|Only households with internet can answer a scheme survey. Which residents are systematically excluded?|Offline households;All adults;All urban residents|The response channel itself rules out anyone without internet.
+M trends|Spending doubled while prices doubled and service mix stayed constant. What happened to real purchasing capacity?|Stayed constant;Doubled;Halved|Dividing the nominal spending factor by the price factor gives one.
+M baseline|An area reports higher literacy after an intervention. Which additional evidence helps assess whether the programme caused the rise?|Trends in similar untreated areas;Length of the announcement;Number of posters printed|A comparison trend helps estimate changes that might have happened anyway.
+M denominator|Vaccination coverage uses doses as the numerator for people receiving at least one dose. What error arises when some people receive two?|Overcounting people;Missing every first dose;Changing the target population automatically|Distinct recipients must be counted once for this indicator.
+M public goods|Which characteristic makes charging each beneficiary of street lighting difficult?|People passing through benefit together;Electricity is free;The road has a name|Excluding individual passers-by from the light is difficult.
+H composition|Average test scores improve within both groups but the overall average falls. What can explain this?|The lower-scoring group gained population share;Both groups kept fixed weights;Each group had the same unchanged size|The overall average depends on group weights as well as scores.
+H targeting|Some eligible families are omitted while some ineligible families receive aid. Which errors coexist?|Exclusion and inclusion;Only exclusion;Only inclusion|Missing eligible people is exclusion. Admitting ineligible people is inclusion.
+#gate|GATE|18|en|25|Discrete structures
+E degree|A simple undirected graph has degree sum 18. How many edges?|9;18;36|Each undirected edge contributes two to the degree sum.
+E subsets|How many subsets does a three-element set have including the empty set?|8;6;7|Each element independently belongs or does not belong, giving two cubed.
+E negation|Negate the assertion that every process terminates.|Some process does not terminate.;Every process fails to terminate.;No process starts.|One counterexample is sufficient to negate a universal statement.
+E relations|Which property requires every element to relate to itself?|Reflexivity;Symmetry;Transitivity|Reflexivity requires all diagonal pairs in the relation.
+M functions|How many functions map three labelled inputs to two possible outputs?|8;6;9|Each input has two independent choices. Multiply three factors of two.
+M edges|How many edges does the complete undirected graph on six vertices have?|15;30;12|Choose two distinct endpoints without regard to order, giving six times five divided by two.
+M recurrence|T(1)=1 and T(n)=2T(n/2)+1 for powers of two. Find T(8).|15;8;7|The successive values are three, seven and fifteen.
+M logic|Which formula is equivalent to P implies Q?|Not P or Q;P and Q;P or not Q|The implication fails only for true P and false Q, just like the first expression.
+H onto|How many functions from a four-element set onto a two-element set exist?|14;16;12|All sixteen functions except the two constant ones use both outputs.
+H spanning|A simple connected graph has 12 vertices and 17 edges. How many edges must be removed to leave a spanning tree?|6;5;7|Every spanning tree has eleven edges. Keep a spanning tree and remove the other six.

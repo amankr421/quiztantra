@@ -1,3 +1,4 @@
+import { subjects } from "./subjects";
 import { ContentLanguage } from "@/components/ContentLanguage";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -279,9 +280,17 @@ function Setup() {
   const [category, filterCategory] = useState("0"),
     [level, filterLevel] = useState(""),
     [language, setLanguage] = useState(""),
+    [subjectFilter, setSubjectFilter] = useState(""),
     [draw, setDraw] = useState("10");
   const filters =
-    "&category=" + category + "&level=" + level + "&language=" + language;
+    "&category=" +
+    category +
+    "&level=" +
+    level +
+    "&language=" +
+    language +
+    "&subject=" +
+    encodeURIComponent(subjectFilter);
   const resetSelection = () => {
     pick([]);
     go(1);
@@ -440,6 +449,22 @@ function Setup() {
                         ))}
                     </select>
                   </label>
+                  <label style={{ minWidth: 0 }}>
+                    Study subject
+                    <select
+                      style={{ maxWidth: "100%" }}
+                      value={subjectFilter}
+                      onChange={(e) => {
+                        setSubjectFilter(e.target.value);
+                        resetSelection();
+                      }}
+                    >
+                      <option value="">All subjects</option>
+                      {subjects.map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </select>
+                  </label>
                   <label>
                     Difficulty
                     <select
@@ -469,7 +494,7 @@ function Setup() {
                       value={draw}
                       onChange={(e) => setDraw(e.target.value)}
                     >
-                      {[10, 20, 30, 50].map((n) => (
+                      {[10, 20, 30, 50, 100].map((n) => (
                         <option key={n}>{n}</option>
                       ))}
                     </select>

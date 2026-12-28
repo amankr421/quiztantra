@@ -1,5 +1,9 @@
 # Phase record
 
+## Phase 10.2 · Educational quality, open
+
+[Subject gaps and verification](PHASE_10_2.md) · [local inventory](CONTENT_INVENTORY.md). Added 478 private rows across 42 packs, covering all 28 direct nodes. These include 454 authored exercises and 24 computing pairs. Mixed papers retain individual difficulty. The bank holds 522 private packs, 14,408 distinct fingerprints and no official publications. Eight v2 packs are on editorial hold. All 22 priority subjects have a ten-item standalone assessment. Curriculum depth, language parity, longer mocks and expert verification remain incomplete. Use new immutable packs for future additions. Resume with the gap table, not the raw row count. No ML, production or Phase 11. Local commits only.
+
 ## Phase 10 · Continuation, pending editorial acceptance
 
 The first milestone was accepted. Version 2 now stages 480 tests with 13,930 distinct item IDs, including 11,605 terminology exercises. All 28 direct taxonomy nodes have 100 or more staged items spanning three levels. See [live database snapshot](CONTENT_INVENTORY.md) for the direct counts, topic gaps, source families, game eligibility estimates and test lengths. These are candidates. No validated count of genuinely independent concepts, owner approval or live test total can be inferred from IDs. No production changes or GitHub push.

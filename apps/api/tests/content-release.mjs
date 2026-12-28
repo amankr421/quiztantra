@@ -107,7 +107,9 @@ for (const {
     ids.add(item.id);
     fps.add(item.fingerprint);
     assert(
-      q.source && q.explanation.length >= 12 && q.difficulty === difficulty,
+      q.source &&
+        q.explanation.length >= 12 &&
+        (q.difficulty === difficulty || id.startsWith("applied-")),
     );
     assert(q.tags.split(",").includes("lang:" + language));
     assert(q.category === category || id.startsWith("cross-"));

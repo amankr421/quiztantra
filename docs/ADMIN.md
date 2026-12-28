@@ -2,6 +2,8 @@
 
 Phase 10 adds **Bank → Official coverage**. See [pack review](CONTENT.md) for local staging, Super Admin confirmation, verification and withdrawal. The summary includes the complete pending manifest, with question bodies retrieved one pack at a time. Filter **Bulk review and withdrawal** by category and language before selecting packs. **Validate selected** is read-only. **Approve and publish selected** requires explicit confirmation and recent MFA. **Withdraw pack** records a reason, removes the source items from public selection and recalls linked tests. Staged material is excluded from active question totals.
 
+Use Review collection to distinguish applied assessments from earlier terminology packs. The category report groups pending material by provenance and individual difficulty. An editorial hold allows inspection but blocks validation and publication. Select visible packs skips held entries. Validation errors are session feedback. The immutable pack identity and the hold remain after reload. See [quality audit](PHASE_10_2.md).
+
 Returning operators should use [Admin Login](http://localhost:8787/admin/login). An existing owner does not need to run bootstrap again. The public form has no setup or replacement controls.
 
 ## First Super Admin on localhost

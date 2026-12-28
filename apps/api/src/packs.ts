@@ -13,6 +13,29 @@ import {
 import { digest } from "./security";
 import { fp, validTerms } from "./studio";
 import { question } from "../../../packages/validation/studio";
+// Immutable v2 identities. Keep the original preview for editorial remediation.
+const holds = new Map([
+  [
+    "wn-programming-concepts-easy-1",
+    "Entertainment billing and dated search services under programming",
+  ],
+  [
+    "wn-information-management-easy-1",
+    "Calendar and appraisal meanings need subject review",
+  ],
+  ["wn-concepts-and-reasoning-easy-1", "Atomic structure under reasoning"],
+  ["wn-measurements-and-units-easy-1", "Financial reserves under units"],
+  ["wn-civics-and-public-institutions-easy-1", "Laws of motion under civics"],
+  ["wn-civics-and-public-institutions-hard-1", "Laws of motion under civics"],
+  [
+    "wn-work-and-organisations-easy-1",
+    "Family circumstances under workplace studies",
+  ],
+  [
+    "wn-people-and-environment-easy-1",
+    "Particle physics under people and environment",
+  ],
+]);
 const app = new Hono<App>();
 const authorize = (c: C) => {
   const u = requireUser(c, "operations.read");
@@ -41,20 +64,25 @@ app.get("/coverage", async (c) => {
     ),
     sql(
       c,
-      `SELECT json_extract(j.value,'$.doc.category') category,p.difficulty,p.language,count(*) n
- FROM content_packs p JOIN json_each(p.payload) j WHERE p.published_work IS NULL GROUP BY 1,2,3`,
+      `SELECT json_extract(j.value,'$.doc.category') category,json_extract(j.value,'$.doc.difficulty') difficulty,p.language,count(*) n, CASE WHEN p.id LIKE 'wn-%' OR p.id LIKE 'vocab-%' OR p.id='applied-memory' THEN 'Terminology' WHEN p.id LIKE 'history-%' THEN 'Award facts' WHEN p.id LIKE 'rules-%' OR p.id LIKE 'js-trace-%' OR p.id LIKE 'cross-%' OR p.id LIKE 'dice-%' THEN 'Variations' ELSE 'Authored' END origin
+ FROM content_packs p JOIN json_each(p.payload) j WHERE p.published_work IS NULL GROUP BY 1,2,3,5`,
     ),
   ]);
   return ok(c, {
     staged: staged!.results,
     live: live!.results,
     counts: counts!.results,
-    queue: queue!.results,
+    queue: (queue!.results as { id: string }[]).map((p) => ({
+      ...p,
+      hold: holds.get(p.id),
+    })),
     tests: (tests!.results[0] as { n: number }).n,
   });
 });
-export async function pack(c: C, id: string) {
+export async function pack(c: C, id: string, preview = false) {
   authorize(c);
+  const hold = holds.get(id);
+  if (hold && !preview) refuse(409, "Editorial hold. " + hold);
   const p = await sql(
     c,
     "SELECT * FROM content_packs WHERE id=? AND published_work IS NULL",
@@ -102,7 +130,7 @@ export async function pack(c: C, id: string) {
       keys.has(r.fingerprint) ||
       (r.doc.category !== p.category &&
         !(p.category === 22 && p.id.startsWith("cross-"))) ||
-      r.doc.difficulty !== p.difficulty ||
+      (r.doc.difficulty !== p.difficulty && !p.id.startsWith("applied-")) ||
       r.doc.explanation.trim().length < 12 ||
       !r.doc.source.trim() ||
       r.doc.answers.some(
@@ -134,7 +162,7 @@ app.get("/validate", async (c) => {
   });
 });
 app.get("/preview", async (c) => {
-  const p = await pack(c, c.req.query("id") ?? "");
+  const p = await pack(c, c.req.query("id") ?? "", true);
   return ok(c, {
     revision: p.revision,
     rows: p.rows.map((r) => ({ id: r.id, doc: r.doc })),

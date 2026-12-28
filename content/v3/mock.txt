@@ -1,0 +1,51 @@
+#placement|Placement preparation|22|en|75|Mixed mock • aptitude, reasoning and computing
+E tickets|Each ticket costs ₹45. How much change from ₹500 for eight tickets?|=140|Eight tickets cost 360. Subtract from 500.
+E attendance|Of 48 invited people 36 attend. What percentage attended?|=75|Three of every four attended, equivalent to 75 percent.
+E batches|A carton fits six boxes. How many cartons are needed to ship 43 boxes?|=8|Seven cartons hold 42 boxes. One extra carton is necessary.
+E distance|At 18 kilometres per hour how far in kilometres does a cyclist travel in 20 minutes?|=6|Twenty minutes is one third of an hour. Take one third of eighteen.
+E sequence|Starting at 3, double and subtract one at each step. What follows 3,5,9,17?|=33|Twice seventeen is thirty-four. Subtract one.
+E comparison|Which is greatest?|0.72;7/10;69%|Convert to percentages to compare 72, 70 and 69.
+E time zone|A virtual meeting begins at 14:00 UTC. What time is that at UTC plus 5 hours 30 minutes?|19:30;08:30;20:00|Add the offset to UTC. Fourteen plus five hours and thirty minutes is 19:30.
+E vocabulary|A meeting is deferred until May. What happened?|It was postponed.;It was cancelled permanently.;It ended early.|Until May gives the later time to which the event moved.
+E register|Which response confirms both receipt and a deadline?|I received the file and will reply by noon.;Thanks for writing.;I may see it later.|The first clause acknowledges the file and the second commits to a time.
+E subjects|Choose the verb in “Each of the reports ___ a summary.”|has;have;are|Each is the singular head of the subject.
+E spreadsheets|Which entry keeps both coordinates fixed when a spreadsheet formula is copied?|$A$1;A$1;$A1|Each dollar sign locks the coordinate immediately after it.
+E database|What prevents duplicate employee identifiers in a non-null id column?|Unique constraint;Descending order;Text formatting|Uniqueness is enforced on writes rather than by display order.
+E flow|A loop must process an unknown number of readings until a stop value arrives. Which condition fits?|Continue while the reading differs from the sentinel;Repeat exactly ten times;Stop on every valid reading|The sentinel determines when processing should end.
+E files|A team needs to exchange plain tabular text with commas in fields. Which CSV technique keeps the commas as data?|Quote affected fields;Remove every delimiter;Insert a new row at each comma|Quoted fields can contain a comma without starting another column.
+E testing|Which case exercises the lower accepted boundary of ages 18 through 60?|18;17;19|Eighteen is the smallest value that the stated rule accepts.
+E indexing|Which index names the last slot of a zero-based array of length 12?|=11|Starting from zero gives indices zero through eleven.
+E queue|A FIFO queue receives P, Q and R. Two removals occur. Which letter remains?|R;P;Q|P leaves first and Q leaves next.
+E complexity|A complete scan of n records compares each record once. How many comparisons for n equal to 350?|=350|Each record contributes exactly one comparison.
+E sorting|A list must show the most recent appointment first. Which order fits the full timestamps?|Descending;Ascending;Random|Later timestamps have greater values and appear first in descending order.
+E unit|How many bytes are in 3 KiB?|=3072|The binary prefix denotes 1024 bytes per KiB. Multiply by three.
+M commission|A seller receives 5% only on sales above ₹10000. Find commission on ₹16400.|=320|Only 6400 qualifies. Five percent of 6400 is 320.
+M weighted price|A shop buys 4 kg at ₹80 per kg and 6 kg at ₹100 per kg. Average rupees per kg?|=92|The total cost is 320 plus 600. Divide by ten kilograms.
+M train|A 180 metre train clears a pole in 12 seconds. Find speed in kilometres per hour.|=54|Fifteen metres per second multiplied by 3.6 gives 54.
+M ratios|Boys and girls are in ratio 5 to 3. Adding 8 girls makes their counts equal. How many boys are there?|=20|Two ratio units correspond to eight, so each unit is four. Five units make twenty.
+M reasoning|If a build passes then tests ran. Tests ran. Does this prove the build passed?|False|A failed build could also have executed the tests.
+M scheduling|P precedes Q, R follows Q and S precedes P. Which task is second in this four-task schedule?|P;Q;R;S|The constraints give the single order S, P, Q, R.
+M parity|Three consecutive integers sum to 72. What is the greatest?|=25|The middle integer is the mean 24. Add one.
+M logic table|Two Boolean inputs are chosen independently and uniformly from true and false values, allowing equal values. What is the probability exactly one is true?|=0.5|Two of four equally likely ordered outcomes have one true value.
+M verbal inference|Only shortlisted applicants are interviewed. Ria was interviewed. Which conclusion follows?|Ria was shortlisted.;Every shortlisted person was interviewed.;Ria was hired.|Interview implies shortlist membership. The reverse and the hiring outcome are unspecified.
+M editing|Which sentence avoids a dangling modifier after “After reading the report,”?|I revised the estimate.;the estimate changed.;a delay seemed likely.|The person reading must be the subject of the main clause.
+M sql filter|Which SQL clause filters individual orders before grouping by customer?|WHERE;HAVING;ORDER BY|WHERE removes input rows before aggregation. HAVING tests groups.
+M dictionaries|A lookup must distinguish a missing key from a stored zero. What should be checked?|Key membership;Truthiness of the numeric result;Whether the table is empty|Zero is a legitimate value, so its truthiness cannot establish absence.
+M termination|A loop starts at 1 and adds 2 each time. Will equality with 10 terminate it under unbounded integer arithmetic?|False|Every value remains odd, so the even target is unreachable.
+M complexity loop|For i from 1 to 8 inclusive an inner body runs i times. How many executions?|=36|The triangular sum is eight times nine divided by two.
+M testing edge|An implementation accepts scores strictly below 100 but the specification includes 100. Which test exposes the mismatch?|100;99;101|The boundary value is permitted by the requirement and rejected by the code.
+M consistency|A transfer debits one account and credits another. What avoids a partial result on failure?|One atomic transaction;Independent writes with no recovery;Two separate client screens|Both writes must commit together or both be rolled back.
+M network rates|A 24 MB download uses an 8 Mbps link. Ignore overhead and use decimal units. How many seconds?|=24|Multiply megabytes by eight for megabits and divide by eight per second.
+M job allocation|Six identical machines take 15 hours for a divisible job. How many hours for ten at the same rate?|=9|The job needs ninety machine hours. Divide by ten.
+H work rates|A tank fills in 4 hours and empties in 12 through a leak. Both are active. Hours to fill from empty?|=6|The net rate is a quarter minus a twelfth, which is a sixth per hour.
+H reverse percentage|Two equal percentage discounts leave 64% of the original price. What is each discount as a percentage?|=20|The retained fraction squared is 0.64. Its positive square root is 0.8, leaving a discount of 20 percent.
+H combinations|Choose a committee of three from four engineers and two designers with exactly one designer. How many choices?|=12|Choose two engineers in six ways and one designer in two ways. Multiply.
+H probability sampling|A bag has three red and two black balls. Draw twice without replacement. What is the probability of different colours as a decimal?|=0.6|Add red then black and black then red. Each order contributes six twentieths.
+H average speed|Travel equal distances at 40 and 60 km per hour. What is the average speed in km per hour?|=48|For 120 km each way the times are three and two hours. Divide 240 by five.
+H clocks|At 3:30 what is the smaller angle in degrees between the hands of an analogue clock?|=75|The minute hand is at 180 degrees and the hour hand advances to 105 degrees.
+H recursion tree|A full binary tree has 31 internal nodes each with two children. How many leaves?|=32|There are 62 edges and therefore 63 nodes. Remove 31 internal nodes.
+H intersection|Of 100 applicants 72 know Python and 55 know SQL. Find the minimum possible count knowing both.|=27|At most 100 people can be in the union. Subtract that from 127 memberships.
+H pipelines|A pipeline has three independent sequential stages lasting 2, 5 and 3 minutes. Each stage serves one item at a time and has its own worker. Earliest completion of four items in minutes?|=25|The first item takes ten minutes. The bottleneck releases each further item five minutes later.
+H graph paths|A robot moves only right or up from (0,0) to (3,2). How many shortest paths avoid (1,1)?|=4|Ten paths exist. Two ways reach the blocked point and three ways leave it, excluding six.
+H intervals|Two meetings may touch at endpoints. From [1,4], [2,3], [3,5], [5,7] what maximum number fit one room?|=3|Choose the last three in sequence. The first overlaps the second, ruling out four.
+H storage estimate|A table holds 1024 rows each with 60 bytes and 4 bytes of overhead. How many KiB in total?|=64|Each row occupies 64 bytes. The factor 1024 cancels when converting to KiB.

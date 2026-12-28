@@ -1,6 +1,6 @@
 # Private practice and mock tests
 
-Under Official, filter by category or descendant topic, difficulty and search. Choose a fresh set of 10, 20, 30 or 50 to replace the current selection. A session start records exposure. A shortage requires a smaller count or broader filter. Manually select individual items for shorter sessions. Only published questions are available. See [current coverage](CONTENT.md).
+Under Official, filter by category or descendant topic, study subject, difficulty, language and search. A subject matches an entire tag, so C++ and C are distinct. Choose a fresh set of 10, 20, 30, 50 or 100 to replace the current selection. A session start records exposure. A shortage requires a smaller count or broader filter. Manually select individual items for shorter sessions. Only published questions are available. See [current coverage](CONTENT.md).
 
 In New practice session, choose **Official** to search published official prompts and select up to 100 across pages. The server rechecks publication before copying the questions into private practice. See [publication rules](ADMIN.md).
 

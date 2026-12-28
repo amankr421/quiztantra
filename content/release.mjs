@@ -1,3 +1,4 @@
+import { applied } from "./applied.mjs";
 import { courses } from "./courses.mjs";
 import { initial, compile } from "./index.mjs";
 import { awards } from "./awards.mjs";
@@ -41,6 +42,7 @@ export function release() {
     ...rules,
     ...combined,
     ...concepts(),
+    ...applied(),
   ];
 }
 export const bundle = () => compile(release());

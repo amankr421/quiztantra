@@ -2,7 +2,7 @@
 
 ## Current gate
 
-Phase 9 and 9.1 approved on main at b9ff4f6. Phase 10 is official content expansion. ML implementation is deferred to future scope. No production or Phase 11. Hold local commits for manual approval before pushing.
+Phase 9 and 9.1 approved on main at b9ff4f6. Phase 10 is official content expansion. Phase 10.2 is in private review with [open curriculum targets](PHASE_10_2.md). ML implementation is deferred to future scope. No production or Phase 11. Hold local commits for manual approval before pushing.
 
 Paper Lab is approved. Each increment prioritizes reliable working journeys, accurate content and secure data handling. Keep components separate from assessment, identity and ML rules. Test mobile, accessibility and performance continuously. Schedule dedicated cross-product UI/UX refinement in Phase 14 after major functionality, before final regression and release checks. Sprint styling is reserved for optional game modes.
 

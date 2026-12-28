@@ -1,0 +1,55 @@
+#cs|Computer Science Fundamentals|1|en|15|BCA foundations
+E storage|Which medium retains a saved document through a power loss?|SSD;CPU register;DRAM|Flash cells store information without continuous power.
+E representation|How many bits encode exactly 16 equally sized symbols using the shortest fixed width?|=4|Four bits give two to the fourth power or 16 patterns.
+E architecture|Which unit directly performs an integer subtraction?|ALU;Instruction register;Network adapter|The arithmetic and logic unit executes arithmetic operations.
+E encoding|Which encoding can preserve both Hindi text and ASCII in a single file?|UTF-8;US-ASCII;Latin-1|UTF-8 represents Unicode including Devanagari and uses single bytes for ASCII.
+M locality|Why can row-wise access beat column-wise access in a large row-major matrix?|Nearby elements share cache lines;Rows require no address calculations;Columns cannot be cached|A fetched cache line covers adjacent elements of a row, so more bytes are reused.
+M image|How many bytes store 32 by 16 pixels at 24 bits per pixel without padding?|=1536|Multiply 512 pixels by three bytes each.
+M overflow|What happens to 255 plus 2 stored modulo 256?|=1|Remove one full cycle of 256 from 257.
+M logic|Select the gates that output one on inputs zero and one.|OR+*XOR;AND;NOR|OR needs at least one high input and XOR needs exactly one.
+H speedup|A job spends 80% of time in a stage made four times faster. What is total speedup?|=2.5|The new fraction of runtime is 0.2 plus 0.8 divided by four, giving 0.4. Invert it.
+H addressing|A byte-addressed cache uses 64-byte blocks and 128 sets. How many tag bits remain from 32 address bits?|=19|Six offset bits and seven set bits leave nineteen for the tag.
+#os|Operating Systems|1|en|20|Process and memory decisions
+E scheduling|A process waits for a disk read. What state fits while that request is outstanding?|Blocked;Running;Ready|It cannot use the CPU until the requested data arrives.
+E isolation|Two unrelated processes use the same virtual address. Must they share data?|False|Each process can map that address to a different physical page.
+E threads|Which resources normally belong to individual threads in one process?|Stack+*Register context;Heap;Global variables|Each execution path keeps its own calls and registers while sharing the address space.
+E preemption|Which event lets an OS regain control from a CPU-bound task at the end of a time slice?|Timer interrupt;Disk completion only;Explicit exit only|A hardware timer can interrupt a task that never voluntarily yields.
+M deadlock|All threads acquire numbered locks in ascending order. Which necessary condition is directly prevented?|Circular wait;Mutual exclusion;Hold and wait|A cycle would require an acquisition that goes back down the order.
+M paging|How many 4 KiB pages cover a 17 KiB allocation beginning at a page boundary?|=5|Four full pages cover 16 KiB and the remaining KiB needs another.
+M race|Two increments both read 10 before either writes. Both then store their local sum. What remains?|=11|Both writers compute eleven, so the later store loses an increment.
+M thrashing|Page faults dominate after starting more jobs. What directly reduces pressure on physical frames?|Suspend some jobs;Shorten every time slice;Double the ready queue|Fewer active working sets need to fit in memory together.
+H round robin|A and B arrive together in that order with bursts 5 and 3. Quantum is 2 with no overhead. When does B finish?|=7|The slices are A2, B2, A2, B1. Seven units have elapsed.
+H replacement|Three empty frames use LRU. How many faults occur for 1,2,3,1,4,2?|=5|Load three pages, refresh one, evict two for four, then fault again on two.
+#net|Computer Networks|1|en|18|Delivery and routing
+E naming|Which service maps a domain name to an IP address for a browser?|DNS;DHCP;NTP|A DNS address lookup retrieves address records for that name.
+E routing|Which device forwards packets between IP networks using a routing table?|Router;Repeater;Passive hub|A router selects a next hop according to the destination prefix.
+E transport|Which transport provides an ordered byte stream to an application?|TCP;UDP;IP|TCP sequences and retransmits data to present bytes in order.
+E endpoint|Can two clients connect to the same server TCP port simultaneously?|True|The endpoints include client addresses and ports as well as the server endpoint.
+M prefix|A destination matches both /16 and /24 routes. With ordinary longest-prefix forwarding which wins?|/24;/16;The older entry|The longer prefix identifies a more specific destination range.
+M subnet|How many total IPv4 addresses are in a /27 block including reserved ones?|=32|Five host bits remain, providing 32 combinations.
+M propagation|A 1000 km fibre link carries signals at 200000 km per second. Find one-way propagation in milliseconds.|=5|Distance divided by speed gives 0.005 seconds. Multiply by one thousand.
+M layering|Which field normally changes at each routed hop even without NAT?|IPv4 TTL;Destination TCP port;Source IP|Routers decrement the lifetime to limit forwarding loops.
+H window|With a 64000-byte window and a 40 ms round trip, what is the ideal window-limited rate in decimal megabits per second?|=12.8|Send 512000 bits per 0.04 seconds. Divide by a million for megabits.
+H serialization|One 12000-bit packet crosses two store-and-forward links of 6 and 3 Mbps. Ignore other delays. Total milliseconds?|=6|The second hop waits for the whole packet. Add two milliseconds and four milliseconds.
+#web|Web Development|2|en|18|Browser debugging
+E label|Which connection lets clicking a separate label focus its text field?|Label for matches input id;Both share a class;Input name matches label text|The for attribute identifies the labelled control by its unique id.
+E layout|Which CSS property adds space inside the border around content?|padding;margin;outline|Padding separates the content from its border. Margin lies outside.
+E semantics|Which element gives keyboard activation for a page action without custom key handlers?|button;span;div|A native button already supports focus and activation by keyboard.
+E routes|A form button should open help without submitting. Which explicit type is appropriate?|button;submit;reset|The button type avoids both submission and resetting entered values.
+M events|New rows are added after load. How can one click listener handle all their delete buttons?|Delegate from the parent;Bind only to the initial rows;Listen for page load on each row|Bubbling lets a stable parent inspect the target of later clicks.
+M state|In a sortable list which key preserves state with its record?|Stable record id;Current array index;Random value each render|An identity that survives movement lets the renderer associate the correct component.
+M requests|A search for an old phrase completes last. How should the UI prevent stale results?|Accept only the latest request id;Always render the last response;Clear the input on each response|Completion order may differ from issue order. Compare against the current search.
+M box model|An element has width 200px, padding 10px on both sides, 2px borders and content-box sizing. Outer width excluding margin?|=224|Add twenty pixels of padding and four of border to the content width.
+H promises|What is the console order in a browser task?|A C B;A B C;B A C|Synchronous logging finishes before the promise reaction runs in the microtask checkpoint.|console.log("A"); Promise.resolve().then(()=>console.log("B")); console.log("C")
+H cascade|In one author layer a class rule is important and a later ID rule is normal. Which wins for the same property without transitions?|Important class;Later ID;Inherited value|Importance is considered before selector specificity within this case.
+#dsa|Data Structures and Algorithms|24|en|22|Interview cases
+E undo|Which structure removes the latest edit first?|Stack;FIFO queue;Min heap by time|Undo reverses insertion order, matching last in first out.
+E traversal|Which search gives shortest edge counts from a source in an unweighted graph?|BFS;Arbitrary DFS;Inorder traversal|Breadth-first search visits vertices in increasing distance layers.
+E array|What prerequisite allows ordinary binary search by score?|Sorted scores;Unique scores;Even length|Sorted order makes one half impossible after each comparison.
+E priority|A scheduler repeatedly extracts the smallest deadline. Which structure supports both insertion and extraction in logarithmic worst-case time with reserved capacity?|Binary min heap;Unsorted array;FIFO queue|Heap repair follows at most one root-to-leaf path.
+M collision|Two unequal keys hash to the same bucket. What preserves both in separate chaining?|Keep both entries and compare keys;Overwrite the first;Reject every collision|The bucket stores several entries and equality selects the desired key.
+M recursion|A recursive call halves a positive power of two until it reaches one. Starting at 64 how many calls include both endpoints?|=7|The sequence is 64, 32, 16, 8, 4, 2, 1.
+M stability|A list sorted by name is then stably sorted by city. What order remains within each city?|Name order;Reverse name order;Arbitrary permutation|Stable sorting preserves the earlier order of records with equal city keys.
+M graph|Which property prevents any topological ordering of a directed graph?|Directed cycle;Disconnected components;Several sources|Every vertex on a cycle would need a predecessor earlier in that same cycle.
+H amortization|An empty vector starts with capacity one and doubles only when full. How many old elements are copied during nine appends?|=15|Growth at insertions two, three, five and nine copies 1+2+4+8 elements.
+H greedy|Coins are 1, 3 and 4. How many extra coins does largest-first use for 6 compared with an optimum?|=1|Greedy takes four and two ones. Two threes suffice, saving one coin.
