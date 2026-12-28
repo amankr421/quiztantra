@@ -1,3 +1,4 @@
+import Packs from "./Packs";
 import { lazy, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -576,6 +577,7 @@ function CatalogTools({ area }: { area: string }) {
         Other administrators need an independent review. Published items are
         reusable in practice and compatible games.
       </p>
+      <Packs />
       <Bank official terms={terms.data} />
     </>
   ) : (

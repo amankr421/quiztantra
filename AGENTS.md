@@ -1,5 +1,11 @@
 # QuizTantra working agreement
 
+## Phase 10 content gate
+
+- Phase 9.1 is approved. Phase 10 covers official educational content and launch readiness. ML training and serving are deferred. No Phase 11, production access or GitHub push until explicit approval.
+- Read docs/CONTENT.md. Keep deterministic exercises, authored concepts, translations and game variations separately counted. Preserve provenance, quarantine uncertain items and require explicit authenticated Super Admin review before publication. No private source material or keys in public assets.
+- Work in versioned batches. Record actual coverage and outstanding gaps. Do not claim launch readiness before the approved targets and verification are met.
+
 ## Phase 3 content boundaries
 
 - Phase 2 is approved. Stop after Phase 3 until the owner approves the examination engine. Keep authoring, public preview and future attempt execution separate.

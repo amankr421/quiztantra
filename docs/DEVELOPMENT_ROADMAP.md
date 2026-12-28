@@ -2,7 +2,7 @@
 
 ## Current gate
 
-Phase 8.1 approved at 4634b9b. The owner's Phase 9 brief moves administration and moderation forward from 13. Training and inference formerly numbered 9 and 10 remain deferred. The owner reserves Phase 10 for content expansion, subject to separate approval. No classroom scheduling, ML Studio, paid processing, public redesign, push or deployment in Phase 9.
+Phase 9 and 9.1 approved on main at b9ff4f6. Phase 10 is official content expansion. ML implementation is deferred to future scope. No production or Phase 11. Hold local commits for manual approval before pushing.
 
 Paper Lab is approved. Each increment prioritizes reliable working journeys, accurate content and secure data handling. Keep components separate from assessment, identity and ML rules. Test mobile, accessibility and performance continuously. Schedule dedicated cross-product UI/UX refinement in Phase 14 after major functionality, before final regression and release checks. Sprint styling is reserved for optional game modes.
 
@@ -24,7 +24,7 @@ Numbers are delivery phases. M covers the controlled MVP through 6. E expands th
 |9.1 · 9|Dedicated admin sign-in and single-owner publication|Email-authorized bootstrap, TOTP, trust, recovery and official test snapshots|Local verification and manual owner approval before push|
 |ML training deferred · data approval and research|Train eligible custom models, compare baselines and register runs|Reproduce actual results and document deferred targets|Seed replay, grouped validation, subgroup error|Artifact and notebook privacy checks|Model cards reviewed. No promotion without evidence|
 |ML serving deferred · approved research|Portable inference, monitoring, activation and rollback|Parity and budget gates met or explicit baseline retained|Python/TS fixtures, CPU, drift and rollback drill|Digest verification and approval grants|Serving runbook and recorded go/no-go per model|
-|10 proposed · 9|Reviewed educational content expansion|Await owner brief|Content QA|Rights and provenance|Separate approval required|
+|10 E · 9.1|Official Question Bank, educational content expansion and launch readiness|10,000 distinct verified questions, 150 official tests, substantial bilingual and eight-mode coverage|Import, accuracy, distribution, discovery, exams, practice, Arena, 365 days, regression|Owner publication, key isolation, rights, preservation|[Coverage](CONTENT.md), controlled batches and manual verification before push|
 |11 E · 4, approved ML scope|Dashboard, revision, goals and adaptive practice|Recommendations respect access and opt-out. Official rules remain fixed|Cold start, metric denominators, timezone and streak edges|Cross-user analytics isolation|Metric glossary and learner review pass|
 |12 moved to 8|Gaming Arena delivered in the revised sequence|See 8|See 8|See 8|Further modes require approval|
 |13 E · 2–12 as enabled|Remaining ML Studio, classroom scheduling and CMS|Teacher sees own roster. Admin can revert published settings|Timezone, assignment cutoff, restore, feature flags and moderation|Least privilege, export audit and CMS sanitization|Operator handbook and permission review complete|

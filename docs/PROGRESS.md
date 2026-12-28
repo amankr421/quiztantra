@@ -1,5 +1,11 @@
 # Phase record
 
+## Phase 10 · First content batches, in progress
+
+Phase 9.1 was approved and pushed at b9ff4f6. ML is deferred. [Content audit, counts and installation](CONTENT.md) cover migration 0014 and local staged material. 530 distinct exercise IDs in 28 private packs span eight direct taxonomy nodes. This includes 200 generated trace inputs. Zero owner-reviewed releases so far. The reviewed launch inventory and 150-test goals are outstanding.
+
+The local build, 35 web unit tests, integration, type checking, lint and formatting passed. All 60 public browser checks passed across Chromium, Firefox and WebKit. Chrome covered owner review, Hindi practice, account recovery, shared networking, private practice, examinations, integrity, AI with an isolated provider, multiplayer and all eight game modes. The live local app was checked as a guest. Publication and credential flows used disposable databases only. No production changes. Hold push for owner verification.
+
 ## Phase 9.1 · Admin authentication follow-up
 
 The owner confirmed initial enrollment. Public login now leads to staff-specific password recovery. Invited enrollment and ordinary authenticator rotation are session-bound. Lost-device recovery requires email, password, a one-time recovery code and verification of the new authenticator. Administrative writes require recent MFA. No migration or re-enrollment of existing staff. Awaiting manual verification before GitHub push.

@@ -1,0 +1,44 @@
+# decisions|Reasoning about ordered data|24|Easy|boolean
+In [5, 2, 8], a left-to-right search for 2 can stop after two comparisons.|True|The first comparison rejects 5 and the second matches 2.
+Sorting [1, 9, 3] in ascending order places 9 at index 1 when indexing starts at zero.|False|Sorting yields [1, 3, 9]. The last index is 2.
+If a stack receives A, B, C in that order, its first pop returns C.|True|The last entry placed on the stack is the first one removed.
+A first-in, first-out queue holding R then S serves S before R.|False|R arrived first, so R leaves first.
+Reversing an array twice always restores the original order.|True|Each index moves to its mirror and then back again.
+A list with five entries must contain five distinct values.|False|Repeated entries are allowed. For example, five zeros give just one distinct value.
+A list sorted in nondecreasing order may contain adjacent equal entries.|True|Nondecreasing permits equality as well as an increase.
+A single left-to-right pass swapping adjacent out-of-order values fully sorts [3, 2, 1] into ascending order.|False|The swaps give [2, 3, 1] and then [2, 1, 3]. The first pair still needs a swap.
+The middle element of [7, 8, 0, 1, 2] is necessarily the median of its values.|False|The middle entry is 0. Sorting gives [0, 1, 2, 7, 8], whose median is 2.
+Inserting 4 between 3 and 5 in [1, 3, 5, 7] preserves ascending order.|True|Both new adjacent pairs are increasing, and all other pairs retain their order.
+# invariants|Algorithm claims and counterexamples|24|Medium|boolean
+Binary search for 5 in [5, 9, 2], using the middle element first and the usual ascending-order rules, will find 5.|True|Although the input is unsorted, this particular target lies to the left of 9, where the next comparison finds it.
+If two integer lists have equal length and equal sum, sorting both must give the same list.|False|The pairs [1, 4] and [2, 3] have equal sums but different sorted values.
+For any nonempty list of distinct numbers, reversing the list preserves the number of inversions.|False|The list [1, 2] has zero inversions. Its reversal has one.
+Swapping two adjacent unequal entries in a sorted ascending array of distinct integers introduces exactly one inversion.|True|Only the swapped pair changes relative order.
+With coins of values 1, 3 and 4, always taking the largest affordable coin minimizes the number of coins for a total of 6.|False|Greedy takes 4, 1, 1. Two coins of value 3 suffice.
+A path of three edges joining four distinct vertices can be coloured with two colours so that neighbours differ.|True|Colour successive vertices red, green, red, green.
+In a connected undirected tree, removing any single edge disconnects the graph.|True|If its endpoints still had a path, that path plus the removed edge would have made a cycle.
+Every directed graph with fewer edges than vertices is acyclic.|False|Use three vertices in a directed cycle and add a fourth isolated vertex.
+In a sorted list, two equal values can have a strictly smaller value between them.|False|Nondecreasing order would be broken immediately after the first equal value or before the smaller value. Nonincreasing order fails on returning to the equal value.
+For an integer sequence, two equal prefix sums at distinct positions guarantee a nonempty zero-sum segment.|True|Subtract the earlier prefix from the later one. The intervening entries sum to zero.
+# select|Algorithms · Select every valid case|24|Medium|multiple
+Which arrays are nondecreasing? Select all that apply.|1, 1, 3;−2, 0, 4;5, 3, 1;2, 4, 3|0,1|Compare adjacent values. Equal neighbours are allowed, but a downward step is not.
+Which inputs have at least one inversion? Count earlier entries strictly larger than later ones.|1, 2, 3;3, 1, 2;4, 4, 4;1, 5, 2|1,3|The pair 3 and 1 is inverted, as is 5 and 2. Equal entries never form inversions.
+Which strings are unchanged by character reversal?|LEVEL;LEVER;RADAR;ABBA|0,2,3|Compare positions equidistant from opposite ends. LEVER begins and ends with different letters.
+Which sequences could result from pushing 1, 2, 3 in order onto a stack and interleaving pops?|3, 1, 2;2, 1, 3;3, 2, 1;1, 3, 2|1,2,3|To pop 3 first, all three must be pushed. Then 2 lies above 1. The other sequences follow by popping after one or two pushes or waiting until the end.
+Which amounts can be made using only coins worth 4 or 7, with unlimited supply?|9;11;14;17|1,2|11 is 4 plus 7 and 14 is twice 7. For 9 and 17, subtracting any feasible number of sevens leaves a nonmultiple of four.
+Which vertices are reachable from A via at least one directed edge if the only edges are A→B, C→B, B→D and D→E?|B;C;D;E|0,2,3|Follow the chain from A through B and D to E. The edge from C points into B, not out of B.
+For a binary search tree with distinct keys and root 20, which keys must be in the left subtree if present?|8;21;19;30|0,2|The left subtree contains keys strictly below the root.
+Which pairs of distinct positions in [3, 5, 7, 5] give a sum of 10? Use zero-based indices.|0 and 2;0 and 3;1 and 3;2 and 3|0,2|The first and third values sum to ten. The two separate occurrences of five also form a pair.
+Which operations preserve the multiset of array elements for every input?|Reverse the array;Delete duplicates;Rotate left once if nonempty;Sort ascending|0,2,3|Reordering preserves each value and its frequency. Deduplication changes frequencies whenever repeats occur.
+Which inputs make the loop while n > 1, replace n by floor(n/2), execute exactly three times?|7;8;15;16|1,2|Values from 8 through 15 pass through three halvings before reaching one. Seven takes two and sixteen takes four.
+# terms|Algorithms · Complete the term|24|Easy|short
+Complete the data structure name for a last-in, first-out collection. A push adds to the top of a ___.|stack|The next pop removes that same top entry.
+Complete the name for a first-in, first-out collection. Enqueue adds to the rear of a ___.|queue|Dequeue removes the oldest waiting entry from the front.
+Fill the blank in the standard name for searching a sorted range by halving it. ___ search.|binary|A comparison with the middle item discards one side or finds the key.
+A function that calls itself directly uses which technique? Give the noun beginning with R.|recursion|Each call tackles another instance until a base case ends the chain.
+What is the one-word name beginning with P for text such as ROTOR that reads the same backwards?|palindrome|The first and last characters match, as do the inner pair.
+Supply the standard four-letter name of a connected undirected graph without cycles.|tree|A tree has a unique simple path between any two vertices.
+Complete the standard name of the algorithm that repeatedly swaps adjacent out-of-order entries in full passes. ___ sort.|bubble|Each pass moves a large element toward the end, like a bubble rising.
+Complete the standard name for sorting by taking each next element and inserting it into an ordered prefix. ___ sort.|insertion|The sorted prefix grows one element at a time.
+What is the standard name beginning with I for a pair of indices i < j with array values a[i] > a[j]?|inversion|The two elements occur in the opposite order from ascending order.
+Which four-letter word completes the standard structure name for a tree with every parent at least as large as its children and levels filled left to right? Max-___.|heap|The maximum value is at the root. Sibling keys need not be ordered.

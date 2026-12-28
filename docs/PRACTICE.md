@@ -1,5 +1,7 @@
 # Private practice and mock tests
 
+Under Official, filter by category or descendant topic, difficulty and search. Choose a fresh set of 10, 20, 30 or 50 to replace the current selection. A session start records exposure. A shortage requires a smaller count or broader filter. Manually select individual items for shorter sessions. Only published questions are available. See [current coverage](CONTENT.md).
+
 In New practice session, choose **Official** to search published official prompts and select up to 100 across pages. The server rechecks publication before copying the questions into private practice. See [publication rules](ADMIN.md).
 
 Open [Practice Studio](http://localhost:8787/practice) after signing in. The local setup is unchanged. Run `npm run ai:setup` for the optional CPU model, then `npm run dev`. See [AI Studio](AI_STUDIO.md) for limits and document privacy.

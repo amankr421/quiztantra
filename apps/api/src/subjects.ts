@@ -14,6 +14,7 @@ import {
 } from "../../../packages/validation/arcade";
 import { deck } from "./arena-bank";
 import { refuse } from "./core";
+import { words } from "./word-packs";
 const glossary: Record<string, string> = {
   "Programming|Languages":
     "Loop:Repeats a block of instructions;Variable:Named storage for a value;Function:Callable unit of code;String:Sequence of characters;Compiler:Translates source into target code;Recursion:Solving a problem through smaller calls to itself;Exception:Signal interrupting normal control flow;Closure:Function retaining its lexical environment",
@@ -33,6 +34,7 @@ const glossary: Record<string, string> = {
     "India:Rupee;Japan:Yen;Mexico:Peso;Thailand:Baht;Bangladesh:Taka;Poland:Złoty;Hungary:Forint;Türkiye:Lira",
   "Mathematics|Formulas":
     "Square area (side a):a²;Rectangle perimeter:2(l + w);Circle area:πr²;Circle circumference:2πr;Cube volume:a³;Triangle area:bh / 2;Sphere surface area:4πr²;Sphere volume:4πr³ / 3",
+  ...words,
 };
 const maths = [
   "Add and subtract",
@@ -44,6 +46,8 @@ const maths = [
   "Algebra",
   "Number systems",
   "Mental maths",
+  "Averages",
+  "Profit and loss",
 ];
 const languages = [
   "Python",
@@ -146,6 +150,22 @@ function compute(topic: string, n: number) {
       "Calculate " + n + " × 99",
       99 * n,
       "Multiply by 100 and subtract the original value.",
+    ],
+    [
+      "Find the mean of " + n + ", " + (n + b) + " and " + (n + 2 * b) + ".",
+      n + b,
+      "Add the three values and divide by three. Equally spaced values have their middle value as the mean.",
+    ],
+    [
+      "A trader buys for ₹" +
+        10 * n +
+        " and sells for ₹" +
+        (10 * n + (n % 2 === 0 ? 1 : -1) * b) +
+        ". Find " +
+        (n % 2 === 0 ? "profit" : "loss") +
+        " in rupees.",
+      b,
+      "Take the positive difference between selling price and cost.",
     ],
     [
       "Continue the arithmetic sequence " +
@@ -600,9 +620,13 @@ export async function library(s: Settings) {
   if (mode === word)
     shuffle(qs).sort((a, b) => a.answers[0]!.length - b.answers[0]!.length);
   else if (mode !== survival) shuffle(qs);
+  const verdicts =
+    mode === truth
+      ? shuffle(Array.from({ length: count }, (_, i) => i % 2 === 0))
+      : [];
   return qs.slice(0, count).map((q, i) => {
     if (mode === truth) {
-      const yes = !!(crypto.getRandomValues(new Uint8Array(1))[0]! % 2);
+      const yes = verdicts[i];
       q = {
         ...q,
         type: "boolean",

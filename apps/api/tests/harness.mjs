@@ -57,6 +57,7 @@ export async function setup(
     "0011_arcade.sql",
     "0012_operations.sql",
     "0013_staff_auth.sql",
+    "0014_content.sql",
   ]) {
     const migration = readFileSync("database/migrations/" + file, "utf8");
     const statements = migration

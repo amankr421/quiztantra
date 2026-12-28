@@ -1,4 +1,5 @@
 // Synthetic identities, disposable workerd database only.
+import { compile } from "../../../content/index.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 export async function operations({
@@ -290,6 +291,113 @@ export async function operations({
   assert.equal(
     (await root("admin/table?section=audit&filter=settings")).rows.length,
     2,
+  );
+  const statements = compile();
+  for (const statement of [...statements, ...statements])
+    await sql(statement).run();
+  await guest("official/packs/coverage", undefined, 401);
+  await a("official/packs/preview?id=linear-en1", undefined, 403);
+  await m("official/packs/preview?id=linear-en1", undefined, 403);
+  const queue = (await root("official/packs/coverage")).queue;
+  assert.equal(queue.length, statements.length);
+  let published = 0;
+  for (const { id, title, n } of queue) {
+    const preview = await root("official/packs/preview?id=" + id);
+    const cmd = {
+      action: "publish",
+      title,
+      reason,
+      confirm: true,
+      pack: { id, revision: preview.revision },
+      items: preview.rows.map((r) => ({ id: r.id, version: 1 })),
+    };
+    if (!published)
+      await root("official/review", { ...cmd, items: cmd.items.slice(1) }, 409);
+    const release = await root("official/review", cmd);
+    if (!published) await root("official/review", cmd, 409);
+    assert.equal((await guest("open", release)).title, title);
+    published += n;
+  }
+  assert.equal(
+    await sql("SELECT count(*) n FROM official_bank WHERE published=1").first(
+      "n",
+    ),
+    published,
+  );
+  assert(
+    (await guest("catalog?collection=Official&category=5&level=Easy")).rows
+      .length > 0,
+  );
+  for (const path of [
+    "official?page=10",
+    "official?q=a&page=2",
+    "official?draw=50&category=1",
+  ]) {
+    const times = [];
+    for (let i = 0; i < 10; i++) {
+      const start = performance.now();
+      const result = await a(path);
+      times.push(performance.now() - start);
+      assert.equal((result.ids ?? result.rows).length, result.ids ? 50 : 10);
+    }
+    times.sort((a, b) => a - b);
+    console.log(
+      path,
+      "10 samples median/max ms",
+      ((times[4] + times[5]) / 2).toFixed(1),
+      times[9].toFixed(1),
+    );
+  }
+  const js = await a("official?draw=50&category=1&level=Medium");
+  assert.equal(new Set(js.ids).size, 50);
+  await a("practice/start", {
+    id: randomUUID(),
+    source: { kind: "Official", ids: js.ids },
+    settings: {
+      title: "Trace practice",
+      subject: "Algorithms",
+      topic: "",
+      unit: "",
+      subtopics: "",
+      mode: "Learning",
+      marks: 1,
+      penalty: 0,
+      pass: null,
+      minutes: 0,
+      forward: false,
+      instant: true,
+      shuffle: false,
+      mix: true,
+    },
+  });
+  const pool50 = await a("official?draw=50&category=28");
+  assert.equal(new Set(pool50.ids).size, 50);
+  await a("practice/start", {
+    id: randomUUID(),
+    source: { kind: "Official", ids: pool50.ids },
+    settings: {
+      title: "Exam practice",
+      subject: "Math",
+      topic: "",
+      unit: "",
+      subtopics: "",
+      mode: "Mock test",
+      marks: 1,
+      penalty: 0.25,
+      pass: null,
+      minutes: 60,
+      forward: false,
+      instant: false,
+      shuffle: true,
+      mix: true,
+    },
+  });
+  const fresh = await a("official?draw=50&category=28");
+  assert(!fresh.ids.some((id) => pool50.ids.includes(id)));
+  await a("official?draw=50&category=28&level=Hard", undefined, 400);
+  console.log(
+    "Staging, repeat installs, protected review, publication and fresh 50-question draws",
+    published,
   );
   console.log(
     "Operations permissions, final super, directories, official import, quality review, moderation, closure, rankings, notices, settings and audit passed",

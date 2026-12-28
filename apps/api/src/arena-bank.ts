@@ -16,12 +16,21 @@ export async function deck(r: Rules, seed: string) {
     return a;
   }
   const level = ["Easy", "Medium", "Hard"].indexOf(r.difficulty);
+  // The UTC daily deck cycles through all 73 × 5 operand pairs in each of five expression families.
+  const day =
+    r.topic === "Arithmetic" &&
+    r.count === 5 &&
+    /^\d{4}-\d{2}-\d{2}$/.test(seed)
+      ? Math.floor(Date.parse(seed) / 86400000)
+      : null;
   return shuffle(
     Array.from({ length: 60 }, (_, i) => i + 4 + [0, 64, 192][level]!),
   )
     .slice(0, r.count)
     .map((n, index) => {
-      const b = (n % 8) + 2,
+      const pair = day === null ? null : (day * 37 + index * 71) % 365;
+      if (pair !== null) n = 4 + (pair % 73) + [0, 73, 146][level]!;
+      const b = pair === null ? (n % 8) + 2 : 2 + Math.floor(pair / 73),
         k = [2, 4, 8][level]!;
       let title: string, answer: number, explanation: string;
       switch (r.topic) {
@@ -106,7 +115,7 @@ export async function deck(r: Rules, seed: string) {
         }
       }
       return question.parse({
-        ...blankQuestion(r.category === "Computing" ? 1 : 4),
+        ...blankQuestion(r.category === "Computing" ? 1 : 5),
         title,
         explanation,
         answers: [String(answer)],

@@ -220,6 +220,8 @@ try {
           Algebra: (c + b) / a,
           "Number systems": parseInt(q.title.split(" ")[2], 16),
           "Mental maths": a * b,
+          Averages: (a + b + c) / 3,
+          "Profit and loss": Math.abs(a - b),
         };
         assert.equal(+q.answers[0], +expected[t.topic].toFixed(2), t.topic);
       }

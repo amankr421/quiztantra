@@ -10,7 +10,7 @@ import {
 import { api, isAdmin, linkSecret, useSession } from "@/lib/session";
 import { Loading, Notice } from "@/components/ui/common";
 import { Button } from "@/components/ui/button";
-import { Field, Run, Select } from "../studio/Controls";
+import { Field, Run, Select, termName } from "../studio/Controls";
 import { QuestionForm } from "../studio/Question";
 import {
   blankQuestion,
@@ -275,14 +275,33 @@ function Setup() {
     queryKey: ["terms"],
     queryFn: () => call<Term[]>("terms"),
   });
+  const [category, filterCategory] = useState("0"),
+    [level, filterLevel] = useState(""),
+    [draw, setDraw] = useState("10");
+  const filters = "&category=" + category + "&level=" + level;
+  const resetSelection = () => {
+    pick([]);
+    go(1);
+  };
   const works = useQuery({
-    queryKey: ["practice-material", kind, page, search, useLocation().key],
+    queryKey: [
+      "practice-material",
+      kind,
+      page,
+      search,
+      filters,
+      useLocation().key,
+    ],
     enabled: kind === "Quiz" || kind === "Bank" || kind === "Official",
     gcTime: 0,
     queryFn: () =>
       kind === "Official"
         ? api<{ rows: { id: string; doc: Question }[]; more: boolean }>(
-            "official?page=" + page + "&q=" + encodeURIComponent(search),
+            "official?page=" +
+              page +
+              "&q=" +
+              encodeURIComponent(search) +
+              filters,
           )
         : call<{ rows: { id: string; doc: Question | Quiz }[]; more: boolean }>(
             "works?kind=" +
@@ -395,6 +414,75 @@ function Setup() {
                   go(1);
                 }}
               />
+              {kind === "Official" && (
+                <div className="tools">
+                  <label style={{ minWidth: 0, maxWidth: "100%" }}>
+                    Category or topic
+                    <select
+                      aria-label="Category or topic"
+                      style={{ minWidth: 0, width: "100%" }}
+                      value={category}
+                      onChange={(e) => {
+                        filterCategory(e.target.value);
+                        resetSelection();
+                      }}
+                    >
+                      <option value="0">All categories</option>
+                      {terms.data
+                        ?.filter((t) => !t.retired)
+                        .map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {termName(terms.data, t.id)}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <label>
+                    Difficulty
+                    <select
+                      aria-label="Difficulty"
+                      value={level}
+                      onChange={(e) => {
+                        filterLevel(e.target.value);
+                        resetSelection();
+                      }}
+                    >
+                      <option value="">Mixed</option>
+                      {["Easy", "Medium", "Hard"].map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Questions
+                    <select
+                      value={draw}
+                      onChange={(e) => setDraw(e.target.value)}
+                    >
+                      {[10, 20, 30, 50].map((n) => (
+                        <option key={n}>{n}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <Run
+                    run={async () => {
+                      const r = await api<{ ids: string[] }>(
+                        "official?draw=" +
+                          draw +
+                          filters +
+                          "&q=" +
+                          encodeURIComponent(search),
+                      );
+                      pick(r.ids);
+                    }}
+                  >
+                    Choose a fresh set
+                  </Run>
+                  <small>
+                    Replaces your selection. Unseen questions come first.
+                  </small>
+                </div>
+              )}
               {works.error && <Notice urgent>{works.error.message}</Notice>}
               {works.data?.rows.map((r) => (
                 <label className="tick" key={r.id}>

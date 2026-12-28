@@ -63,6 +63,23 @@
   padding: 4px 0 60px;
   max-width: none;
 }
+.pack-review {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 16px;
+  padding: 10px;
+  border: 1px solid var(--line);
+}
+.pack-review label {
+  display: block;
+  min-width: 0;
+  margin-block: 12px;
+}
+.pack-review li {
+  border-bottom: 1px solid var(--line);
+  padding-block: 8px;
+}
 .op-main h1 {
   font-size: 2rem;
   margin: 4px 0 18px;

@@ -1,5 +1,7 @@
 # Educational games and Custom Game Creator
 
+See [Phase 10 inventory](CONTENT.md) for the eleven Math Rush families, bilingual glossary, true/false distribution, default daily deck and remaining coverage gaps.
+
 ## Manual testing
 
 Run `npm run dev` at the root, then sign into [Gaming Arena](http://localhost:8787/arena). Use independent Chrome profiles with different verified accounts. Expand Gaming profile for a name and avatar. Names use 3–20 ASCII letters, digits and underscores, starting with a letter. Reserved names and common variants are blocked. Keep the anonymous alias by leaving the profile unchanged.

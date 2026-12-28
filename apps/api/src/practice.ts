@@ -232,7 +232,7 @@ app.post("/start", async (c) => {
     bookmarks: qs.map(() => false),
     revealed: qs.map(() => false),
   };
-  await sql(
+  const create = sql(
     c,
     "INSERT OR IGNORE INTO practice(id,owner,settings,questions,progress,updated) VALUES(?,?,?,?,?,?)",
     p.id,
@@ -241,7 +241,19 @@ app.post("/start", async (c) => {
     docs,
     JSON.stringify(s),
     now,
-  ).run();
+  );
+  if (p.source.kind === "Official")
+    await c.env.DB.batch([
+      create,
+      sql(
+        c,
+        "INSERT OR REPLACE INTO practice_seen(owner,question,seen) SELECT ?,value,? FROM json_each(?) WHERE changes()>0",
+        owner(c),
+        now,
+        JSON.stringify(p.source.ids),
+      ),
+    ]);
+  else await create.run();
   const d = await read(c, p.id);
   await schedule(c, d.s, d.cfg);
   return ok(c, { id: p.id });

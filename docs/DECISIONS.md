@@ -1,5 +1,11 @@
 # Architecture decision log
 
+## Phase 10 · Staged content and learner selection
+
+Keep versioned test packs in private D1 staging. A deterministic build validates the payload and assigns stable IDs. The Worker checks the digest, live taxonomy, existing bank overlap, explicit confirmation and current owner MFA before writing approvals, the audit and immutable release together. Preserve ordinary moderator separation. Treat public game inputs, generated trace variations and independently reviewed bank concepts as different measures. The [ledger](CONTENT.md) records limits and rollback.
+
+Record exposure only when an official practice session starts. Draw without replacement, prioritize unseen items then oldest exposure and reject shortages. Return only identifiers for selection. Public pages receive bounded, sanitized prompts. The default arithmetic daily deck spreads five forms across a 365-day permutation while preserving the existing UTC and scoring rules.
+
 ## Phase 9.1 · Restricted enrollment and recovery
 
 Separate invitations, authenticated rotation and lost-device recovery. Restrict setup to an authorized signed-in user. Bind short-lived setup tickets to purpose and, for enrollment and rotation, session identity. Require a current password and a fresh TOTP for rotation. Recovery requires the password plus independent email and backup-code proofs. Verify replacement before changing factors. Reuse existing credential epochs and audit tables, preserving passwords and active factors without a migration.

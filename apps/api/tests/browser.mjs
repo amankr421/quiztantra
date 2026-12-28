@@ -1,3 +1,4 @@
+import { compile } from "../../../content/index.mjs";
 import { staffGrant } from "../../../scripts/staff-grant.mjs";
 import { TOTP } from "otpauth";
 import { author, moderate } from "./studio-browser.mjs";
@@ -42,6 +43,21 @@ async function check(screen) {
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
+      if (
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        )
+      )
+        console.log(
+          screen,
+          width,
+          await page.evaluate(() =>
+            [...document.querySelectorAll("main *")]
+              .filter((el) => el.getBoundingClientRect().right > innerWidth)
+              .slice(0, 6)
+              .map((el) => el.tagName + "." + el.className),
+          ),
+        );
       assert.equal(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -433,6 +449,35 @@ try {
     ).first("n"),
     4,
   );
+  for (const s of compile()) await sql(s).run();
+  await go("/admin?view=bank");
+  await page.getByText(/Official coverage ·/).click();
+  await page.getByLabel("Staged test").selectOption("linear-hi1");
+  await page
+    .getByText(/एक दर्जन केले/)
+    .first()
+    .waitFor();
+  await check("pack-review");
+  const approve = async (d) => {
+    await d.accept(
+      d.type() === "prompt" ? "Synthetic workflow verification" : "",
+    );
+  };
+  page.on("dialog", approve);
+  await click("Approve and publish test");
+  await page.getByRole("link", { name: "Open published test" }).waitFor();
+  page.off("dialog", approve);
+  await go("/practice/new");
+  await page.getByLabel("Question source").selectOption("Official");
+  await page
+    .getByLabel("Category or topic", { exact: true })
+    .selectOption("28");
+  await page.getByLabel("Difficulty", { exact: true }).selectOption("Easy");
+  await click("Choose a fresh set");
+  await page.getByText("10 / 100 selected").waitFor();
+  await check("official-practice");
+  await click("Start Practice");
+  await page.waitForURL("**/practice/session/*");
   await go("/dashboard");
   await click("Log out");
   await heading("Welcome back");
@@ -459,6 +504,7 @@ try {
   await enroll(recovery);
   await publicLogin();
   await page.getByRole("link", { name: "Forgot password?" }).click();
+  await heading("Administrator recovery");
   await fill("Email address", email);
   await click("Request reset link");
   await page.getByText(/If this address/).waitFor();
