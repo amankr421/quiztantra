@@ -1,3 +1,4 @@
+import { adminPasswordIssue } from "../../../packages/validation/password";
 import { existingPassword } from "./core";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -48,7 +49,7 @@ me.get("/", (c) => {
 });
 me.use("*", async (c, next) => {
   const u = requireUser(c);
-  if (staff(u.role) && !u.mfa) refuse(403, "Verify your passkey first.");
+  if (staff(u.role) && !u.mfa) refuse(403, "Use Admin Login first.");
   await next();
 });
 me.post("/profile", async (c) => {
@@ -105,6 +106,8 @@ me.post("/password", async (c) => {
     c,
     z.strictObject({ current, ...changes }).refine(same),
   );
+  if (staff(u.role) && adminPasswordIssue(data.password))
+    refuse(400, adminPasswordIssue(data.password));
   const old = await reauth(c, data.current);
   const encoded = await hashes(c).encode(data.password);
   const changed = await sql(

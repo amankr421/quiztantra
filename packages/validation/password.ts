@@ -62,4 +62,10 @@ export function passwordIssue(value: string): string {
     return "Choose a less common password. Avoid sequences and repeated patterns.";
   return "";
 }
+export function adminPasswordIssue(value: string) {
+  if (Array.from(value).length < 12) return "Use at least 12 characters.";
+  if (!/[A-Z]/.test(value)) return "Add an uppercase letter.";
+  if (!/[a-z]/.test(value)) return "Add a lowercase letter.";
+  return passwordIssue(value);
+}
 export const mismatch = "Passwords do not match.";

@@ -15,6 +15,7 @@ export type Env = {
   MAIL_KEY?: string;
   BREVO_KEY?: string;
   FROM_EMAIL?: string;
+  TOTP_KEY?: string;
   RATE_SECRET: string;
   LOCAL_MAIL?: Fetcher;
   LOCAL_AI?: Fetcher;
@@ -31,6 +32,7 @@ export type User = {
   theme: string;
   epoch: number;
   session: string;
+  strong_at: number;
   mfa: number;
   enrolled: number;
   permissions: string;
@@ -156,7 +158,7 @@ export async function lookup(c: C): Promise<User | null> {
   if (!raw || !/^[0-9a-f]{64}$/.test(raw)) return null;
   const u = await sql(
     c,
-    `SELECT u.id,u.email,u.verified_at verified,u.epoch,p.name,t.theme,r.role,s.id session,s.mfa,s.remembered,s.last_seen,
+    `SELECT u.id,u.email,u.verified_at verified,u.epoch,p.name,t.theme,r.role,s.id session,s.strong_at,s.mfa,s.remembered,s.last_seen,
  EXISTS(SELECT 1 FROM passkeys WHERE user_id=u.id) enrolled,
  (SELECT group_concat(permission) FROM role_permissions WHERE role=r.role) permissions
  FROM sessions s JOIN users u ON u.id=s.user_id JOIN profiles p ON p.user_id=u.id
@@ -236,6 +238,11 @@ export async function issue(
 }
 export async function reauth(c: C, current: string) {
   const u = requireUser(c);
+  if (staff(u.role) && (!u.mfa || u.strong_at < stamp() - 600))
+    refuse(
+      403,
+      "Sign in again at Admin Login with a current authenticator code, then retry within 10 minutes.",
+    );
   await limit(c, "reauth", u.id, 8);
   const stored = await sql(
     c,

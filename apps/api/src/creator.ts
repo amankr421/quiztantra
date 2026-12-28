@@ -61,7 +61,7 @@ app.get("/catalog", async (c) => {
   await limit(c, "game-catalog", uid, 90, 60);
   const sources = await sql(
     c,
-    `SELECT CASE kind WHEN 'quiz' THEN 'Quiz' ELSE 'Bank' END kind,id,json_extract(doc,'$.title') title,1 version,1 size FROM works WHERE owner=? AND deleted=0 AND archived=0 UNION ALL SELECT 'AI',id,json_extract(settings,'$.title'),version,json_array_length(items) FROM ai_drafts WHERE owner=? AND json_array_length(items)>0`,
+    `SELECT CASE kind WHEN 'quiz' THEN 'Quiz' ELSE 'Bank' END kind,id,json_extract(doc,'$.title') title,1 version,1 size FROM works WHERE owner=? AND NOT EXISTS(SELECT 1 FROM official_tests WHERE work=works.id) AND deleted=0 AND archived=0 UNION ALL SELECT 'AI',id,json_extract(settings,'$.title'),version,json_array_length(items) FROM ai_drafts WHERE owner=? AND json_array_length(items)>0`,
     uid,
     uid,
   ).all();

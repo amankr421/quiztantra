@@ -65,9 +65,9 @@ Only the unlisted digest is persisted. The browser consumes the fragment on firs
 
 ## Review and correct
 
-Use a second account with a passkey and the documented [local bootstrap procedure](LOCAL_DEVELOPMENT.md). After completing MFA, open Administration and [Review content and taxonomy](http://localhost:8787/moderation). Create or rename category, subject, topic and subtopic entries. Retire unused entries from the leaves up. Taxonomy IDs remain stable.
+Use a separate reviewer with [staff authenticator enrollment](ADMIN.md). After completing MFA, open Administration and [Review content and taxonomy](http://localhost:8787/moderation). Create or rename category, subject, topic and subtopic entries. Retire unused entries from the leaves up. Taxonomy IDs remain stable.
 
-Reviewers can inspect submitted public snapshots. They cannot browse other users' private bank drafts. For a private or unlisted report, review is limited to the reported positions. Check the sources, independently solve the questions, inspect the answer key and accessibility and provide a decision reason. Designate official material only after checking rights, attribution and quality. Ordinary approvals are community publications. Authors cannot approve their own content.
+Reviewers can inspect submitted public snapshots. They cannot browse other users' private bank drafts. For a private or unlisted report, review is limited to the reported positions. Check the sources, independently solve the questions, inspect the answer key and accessibility and provide a decision reason. Designate official material only after checking rights, attribution and quality. Ordinary approvals are community publications. Authors cannot approve their own personal submissions. Only the separate official bank allows Super Admin self-review.
 
 Signed-in readers can report individual questions from the shared preview. Review reported releases, dismiss unfounded reports or return the release with correction instructions. Returning it removes access. The owner sees the reason in their library, changes the draft and resubmits it. Moderation and taxonomy decisions are written to the existing admin audit log.
 

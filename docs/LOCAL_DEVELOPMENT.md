@@ -26,9 +26,7 @@ Use Node 24 and npm 11 from this repository root. No Docker, paid subscription, 
 
 ## First Super Administrator
 
-Only the operator with local database access can bootstrap. Use a verified disposable account on localhost, open Settings, enter its current password under Register a passkey and complete device verification. Copy its own account UUID. Run `npm run admin:bootstrap -- ACCOUNT_UUID` at the root, replacing ACCOUNT_UUID. The command validates UUID syntax and sends a conditional INSERT to local D1. An audit trigger promotes only an active verified account with a passkey when no super_admin exists. Check the returned target ID. No returned target means no promotion. Existing sessions are revoked. Sign in again, verify the passkey and open /admin.
-
-Subsequent staff promotions require a Super Administrator and an enrolled target. Keep a second individually verified Super Administrator before relying on this workspace. Passkey replacement and recovery are not implemented. No admin password, recovery override or public bootstrap endpoint exists. Hosted bootstrap requires a separate approved operator process.
+Run `npm.cmd run admin:bootstrap` in a second terminal. Enter only an active verified account's email. Follow the [operator handbook](ADMIN.md) for enrollment, recovery and migration. Local startup adds an independent random TOTP_KEY to ignored .dev.vars if absent. Preserve it securely alongside local state. Never replace it for an enrolled database.
 
 ## Verification and reset
 

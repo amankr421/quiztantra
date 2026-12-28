@@ -1,5 +1,11 @@
 # Proposed HTTP and socket contracts
 
+## Implemented in 9.1 under /api/v1
+
+The same origin, request header, CSRF, no-store and session checks apply. POST staff/begin requires the existing password and either operator authorization or a fresh factor/recovery proof. POST staff/finish consumes a ten-minute enrollment ticket after TOTP and password validation. Never capture enrollment payloads. POST staff/login sets independent session and optional trust cookies. GET staff/browsers and POST staff/forget manage the caller's trust records. POST auth/reset-policy uses a reset token to choose the correct password form.
+
+GET official?page=1&q= lists up to ten published prompts without keys. POST official/review accepts an action (approve, publish or withdraw), a reason, explicit confirmation, one to ten distinct ID/version pairs and a title to publish. The release uses the existing public exam API. POST practice/start supports the Official source with published IDs. See [operator guide](ADMIN.md).
+
 ## Phase 9
 
 All paths use `/api/v1/`. Existing session, origin, JSON, CSRF, body limits, no-store and response envelopes apply. See the [permission matrix](ADMIN.md).

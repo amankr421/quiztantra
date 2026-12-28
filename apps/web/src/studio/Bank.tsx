@@ -190,6 +190,8 @@ export function Bank({
     [target, choose] = useState<Target>(),
     [history, view] = useState(""),
     [notice, say] = useState("");
+  const [selection, select] = useState<string[]>([]);
+  const [published, showRelease] = useState("");
   const [filters, filter] = useState({
     q: "",
     difficulty: "All levels",
@@ -269,6 +271,50 @@ export function Bank({
         />
       </Suspense>
     );
+  const rows = list.data?.rows ?? [];
+  const picked = rows.filter((w) => selection.includes(w.id));
+  const superUser = session.data?.role === "super_admin";
+  const review = async (
+    items: Work[],
+    action: "approve" | "publish" | "withdraw",
+  ) => {
+    const title =
+      action === "publish"
+        ? prompt("Title for this public official test")?.trim()
+        : undefined;
+    if (action === "publish" && !title) return;
+    const reason = prompt(
+      "Review reason or source verification (4–300 characters)",
+    );
+    if (
+      !reason ||
+      !confirm(
+        "I checked accuracy, rights and solutions. Confirm " +
+          action +
+          " for " +
+          items.length +
+          " question(s)?",
+      )
+    )
+      return;
+    const result = await api<{ release: string | null }>("official/review", {
+      items: items.map(({ id, version }) => ({ id, version })),
+      reason,
+      action,
+      title,
+      confirm: true,
+    });
+    select([]);
+    showRelease(result.release ?? "");
+    say(
+      action === "approve"
+        ? "Review recorded."
+        : action === "publish"
+          ? "Official test published."
+          : "Selection withdrawn.",
+    );
+    await list.refetch();
+  };
   const first = category || terms.find((t) => !t.retired)?.id || 1;
   return (
     <>
@@ -305,6 +351,47 @@ export function Bank({
           </button>
         )}
       </div>
+      {official && !archived && rows.length > 0 && (
+        <div className="tools">
+          <button
+            onClick={() =>
+              select(picked.length === rows.length ? [] : rows.map((r) => r.id))
+            }
+          >
+            {picked.length === rows.length ? "Clear selection" : "Select page"}
+          </button>
+          <span>{picked.length} selected</span>
+          <Run
+            disabled={
+              !picked.length ||
+              picked.some(
+                (w) =>
+                  !!w.reviewer || (!superUser && w.editor === session.data?.id),
+              )
+            }
+            run={() => review(picked, "approve")}
+          >
+            Approve selected
+          </Run>
+          {superUser && (
+            <Run
+              primary
+              disabled={
+                !picked.length ||
+                picked.some((w) => !w.reviewer || !!w.published)
+              }
+              run={() => review(picked, "publish")}
+            >
+              Publish selected
+            </Run>
+          )}
+        </div>
+      )}
+      {official && published && (
+        <Link className="underline" to={"/share/" + published}>
+          Open official test
+        </Link>
+      )}
       {official && list.data?.rows.length ? (
         <Run
           run={async () => {
@@ -400,6 +487,22 @@ export function Bank({
             };
             return (
               <article className="work-row" key={w.id}>
+                {official && !archived && (
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={selection.includes(w.id)}
+                      onChange={(e) =>
+                        select(
+                          e.target.checked
+                            ? [...selection, w.id]
+                            : selection.filter((id) => id !== w.id),
+                        )
+                      }
+                    />
+                    Select question
+                  </label>
+                )}
                 <small>
                   {termName(terms, d.category)} · {d.difficulty} ·{" "}
                   {"items" in d
@@ -466,30 +569,30 @@ export function Bank({
                       )}
                       {official ? (
                         <>
-                          {w.reviewer ? "Reviewed" : "Pending quality review"}
+                          {w.published
+                            ? "Published"
+                            : w.reviewer
+                              ? "Reviewed"
+                              : "Pending quality review"}
                           {!archived &&
                             !w.reviewer &&
-                            session.data?.id !== w.editor && (
-                              <Run
-                                run={async () => {
-                                  const reason = prompt(
-                                    "Confirm rights, accuracy and suitability. Give a review reason.",
-                                  );
-                                  if (reason) {
-                                    await api("admin/content", {
-                                      id: w.id,
-                                      version: w.version,
-                                      kind: "official",
-                                      action: "approve",
-                                      reason,
-                                    });
-                                    await list.refetch();
-                                  }
-                                }}
-                              >
+                            (superUser || session.data?.id !== w.editor) && (
+                              <Run run={() => review([w], "approve")}>
                                 Approve quality
                               </Run>
                             )}
+                          {!archived && w.reviewer && superUser && (
+                            <Run
+                              run={() =>
+                                review(
+                                  [w],
+                                  w.published ? "withdraw" : "publish",
+                                )
+                              }
+                            >
+                              {w.published ? "Withdraw" : "Publish test"}
+                            </Run>
+                          )}
                         </>
                       ) : (
                         <Publish w={w} refresh={() => list.refetch()} />

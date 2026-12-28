@@ -1,3 +1,6 @@
+import { verifyCode } from "./staff-auth";
+import { adminPasswordIssue } from "../../../packages/validation/password";
+import { staff } from "./core";
 import { existingPassword } from "./core";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -144,19 +147,38 @@ auth.post("/verify", async (c) => {
   if (!result.meta.changes) invalid();
   return ok(c);
 });
+auth.post("/reset-policy", async (c) => {
+  await authBurst(c, "reset-policy");
+  const p = await body(c, z.strictObject({ token }));
+  const role = await sql(
+    c,
+    "SELECT role FROM tokens JOIN user_roles USING(user_id) WHERE digest=? AND purpose='reset' AND expires_at>unixepoch()",
+    await digest(p.token),
+  ).first<string>("role");
+  return ok(c, { admin: staff(role ?? "") });
+});
 auth.post("/reset", async (c) => {
   const data = await body(
     c,
-    z.strictObject({ token, ...changes }).refine(same),
+    z
+      .strictObject({ token, ...changes, code: z.string().max(6).optional() })
+      .refine(same),
   );
   const hash = await digest(data.token);
   const row = await sql(
     c,
-    "SELECT email FROM tokens JOIN users ON user_id=id WHERE digest=? AND purpose='reset' AND expires_at>unixepoch() AND status='active'",
+    "SELECT email,role,id FROM tokens JOIN users ON tokens.user_id=users.id JOIN user_roles ON user_roles.user_id=users.id WHERE digest=? AND purpose='reset' AND expires_at>unixepoch() AND status='active'",
     hash,
-  ).first<{ email: string }>();
+  ).first<{ email: string; role: string; id: string }>();
   if (!row) return invalid();
   await limit(c, "reset-token", hash, 6);
+  if (staff(row.role)) {
+    const problem = adminPasswordIssue(data.password);
+    if (problem) refuse(400, problem);
+    if (!data.code || !/^\d{6}$/.test(data.code))
+      refuse(403, "Enter the six-digit authenticator code.");
+    await verifyCode(c, row.id, data.code);
+  }
   const encoded = await hashes(c).encode(data.password);
   const result = await sql(
     c,

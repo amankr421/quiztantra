@@ -1,5 +1,6 @@
 import { PasswordField, NewPasswords } from "@/components/PasswordField";
 import {
+  adminPasswordIssue,
   passwordIssue,
   mismatch,
 } from "../../../../packages/validation/password";
@@ -32,6 +33,7 @@ const pages = {
   "/resend": ["Request verification", "resend", "Send verification link"],
 } as const;
 type Fields = {
+  code?: string;
   name: string;
   email: string;
   password: string;
@@ -52,6 +54,13 @@ export default function Auth() {
     verify = action === "verify",
     reset = action === "reset",
     newPass = signup || reset;
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    if (reset && secret)
+      void api<{ admin: boolean }>("auth/reset-policy", { token: secret })
+        .then((r) => setAdmin(r.admin))
+        .catch(() => {});
+  }, [reset, secret]);
   const missing = (verify || reset) && !secret;
   const {
     register,
@@ -163,15 +172,31 @@ export default function Auth() {
           )}
           {newPass && (
             <NewPasswords
+              admin={admin}
               signup={signup}
               password={register("password", {
-                validate: (v) => passwordIssue(v) || true,
+                validate: (v) =>
+                  (admin ? adminPasswordIssue : passwordIssue)(v) || true,
                 deps: "confirm",
               })}
               confirm={register("confirm", {
                 validate: (v) => v === watch("password") || mismatch,
               })}
             />
+          )}
+          {admin && (
+            <label>
+              Authenticator code
+              <Input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                pattern="[0-9]{6}"
+                {...register("code", {
+                  required: "Enter an authenticator code.",
+                })}
+              />
+            </label>
           )}
           {login && (
             <label className="check">

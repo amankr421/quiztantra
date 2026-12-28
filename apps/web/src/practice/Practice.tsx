@@ -277,20 +277,24 @@ function Setup() {
   });
   const works = useQuery({
     queryKey: ["practice-material", kind, page, search, useLocation().key],
-    enabled: kind === "Quiz" || kind === "Bank",
+    enabled: kind === "Quiz" || kind === "Bank" || kind === "Official",
     gcTime: 0,
     queryFn: () =>
-      call<{ rows: { id: string; doc: Question | Quiz }[]; more: boolean }>(
-        "works?kind=" +
-          (kind === "Quiz" ? "quiz" : "question") +
-          "&page=" +
-          page +
-          "&q=" +
-          encodeURIComponent(search),
-      ),
+      kind === "Official"
+        ? api<{ rows: { id: string; doc: Question }[]; more: boolean }>(
+            "official?page=" + page + "&q=" + encodeURIComponent(search),
+          )
+        : call<{ rows: { id: string; doc: Question | Quiz }[]; more: boolean }>(
+            "works?kind=" +
+              (kind === "Quiz" ? "quiz" : "question") +
+              "&page=" +
+              page +
+              "&q=" +
+              encodeURIComponent(search),
+          ),
   });
   const source: Source =
-    kind === "Bank"
+    kind === "Bank" || kind === "Official"
       ? { kind, ids: bank }
       : kind === "Quiz"
         ? { kind, id: quiz }
@@ -337,9 +341,10 @@ function Setup() {
       {!route?.source && (
         <Select
           label="Question source"
-          options={["AI", "Bank", "Quiz", "Manual"]}
+          options={["AI", "Bank", "Official", "Quiz", "Manual"]}
           value={kind}
           set={(s) => {
+            pick([]);
             choose(s);
             go(1);
             find("");
@@ -376,10 +381,14 @@ function Setup() {
                   " questions. Set a new passing threshold if needed."}
             </p>
           )}
-          {(kind === "Bank" || kind === "Quiz") && (
+          {(kind === "Official" || kind === "Bank" || kind === "Quiz") && (
             <>
               <Field
-                label="Search my active content"
+                label={
+                  kind === "Official"
+                    ? "Search official questions"
+                    : "Search my active content"
+                }
                 value={search}
                 set={(s) => {
                   find(s);
@@ -434,7 +443,7 @@ function Setup() {
                 >
                   Next
                 </button>
-                {kind === "Bank" && (
+                {(kind === "Bank" || kind === "Official") && (
                   <>
                     <strong>{bank.length} / 100 selected</strong>
                     <button
@@ -557,7 +566,8 @@ function Setup() {
             disabled={
               editor !== undefined ||
               !cfg.title.trim() ||
-              (kind === "Bank" && (!bank.length || bank.length > 100)) ||
+              ((kind === "Bank" || kind === "Official") &&
+                (!bank.length || bank.length > 100)) ||
               (kind === "Quiz" && !quiz) ||
               (kind === "Manual" && !manual.length)
             }

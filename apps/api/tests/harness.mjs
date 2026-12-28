@@ -18,6 +18,7 @@ export async function setup(
       ...(httpsFixture
         ? { BREVO_KEY: randomUUID(), FROM_EMAIL: "test@example.test" }
         : {}),
+      TOTP_KEY: randomUUID() + randomUUID(),
       RATE_SECRET: randomUUID(),
       AI_DAILY: daily,
       MAIL_KEY: randomUUID(),
@@ -55,11 +56,14 @@ export async function setup(
     "0010_arena.sql",
     "0011_arcade.sql",
     "0012_operations.sql",
+    "0013_staff_auth.sql",
   ]) {
     const migration = readFileSync("database/migrations/" + file, "utf8");
     const statements = migration
       .trim()
-      .split(/;[\r\n]*(?=CREATE |ALTER TABLE |INSERT INTO |$)/)
+      .split(
+        /;[\r\n]*(?=CREATE |DROP TRIGGER |UPDATE users |ALTER TABLE |INSERT INTO |$)/,
+      )
       .filter(Boolean);
     await db.batch(statements.map((s) => db.prepare(s)));
   }

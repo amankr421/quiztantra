@@ -22,6 +22,11 @@ import {
   type App,
 } from "./core";
 const factor = new Hono<App>();
+factor.use("*", async (c, next) => {
+  if (staff(requireUser(c).role))
+    refuse(403, "Use Admin Login and your authenticator.");
+  await next();
+});
 factor.post("/options", async (c) => {
   const u = requireUser(c);
   const data = await body(c, z.strictObject({ current: existingPassword }));
@@ -32,11 +37,6 @@ factor.post("/options", async (c) => {
     "SELECT credential_id FROM passkeys WHERE user_id=?",
     u.id,
   ).first<string>("credential_id");
-  if (!key && staff(u.role))
-    refuse(
-      403,
-      "Administrative enrollment must be completed before promotion.",
-    );
   const options = key
     ? await generateAuthenticationOptions({
         rpID,

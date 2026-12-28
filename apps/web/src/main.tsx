@@ -18,6 +18,7 @@ const Studio = lazy(() => import("./studio/Studio"));
 const AIStudio = lazy(() => import("./ai/AIStudio"));
 const Arena = lazy(() => import("./arena/Arena"));
 const Practice = lazy(() => import("./practice/Practice"));
+const Staff = lazy(() => import("./pages/Staff"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Account = lazy(() => import("./pages/Account"));
 createRoot(document.getElementById("root")!).render(
@@ -48,6 +49,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="*" element={<Information />} />
             </Route>
             <Route element={<Shell app />}>
+              <Route path="admin/login" element={<Staff />} />
               {["rooms", "rooms/new/:release", "room/:id"].map((path) => (
                 <Route key={path} path={path} element={<Live />} />
               ))}

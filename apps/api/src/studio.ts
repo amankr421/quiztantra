@@ -59,7 +59,8 @@ type Row = {
 async function mine(c: C, key: string) {
   const r = await sql(
     c,
-    details + " WHERE w.id=? AND w.owner=? AND w.deleted=0",
+    details +
+      " WHERE w.id=? AND w.owner=? AND w.deleted=0 AND NOT EXISTS(SELECT 1 FROM official_tests WHERE work=w.id)",
     key,
     owner(c),
   ).first<Row>();
@@ -162,7 +163,13 @@ app.get("/works", async (c) => {
   const bank = official(c);
   const where = bank
     ? ["w.archived=?"]
-    : ["w.owner=?", "w.kind=?", "w.deleted=0", "w.archived=?"];
+    : [
+        "w.owner=?",
+        "w.kind=?",
+        "w.deleted=0",
+        "NOT EXISTS(SELECT 1 FROM official_tests WHERE work=w.id)",
+        "w.archived=?",
+      ];
   const args: (number | string)[] = [
     ...(bank ? [] : [uid, p.kind === "quiz" ? "quiz" : "question"]),
     p.archived === "1" ? 1 : 0,
@@ -193,7 +200,7 @@ app.get("/works", async (c) => {
   const rows = await sql(
     c,
     (bank
-      ? "SELECT w.id,w.version,w.doc,w.archived,w.reviewer,w.editor FROM official_bank w"
+      ? "SELECT w.id,w.version,w.doc,w.archived,w.reviewer,w.editor,w.published FROM official_bank w"
       : details) +
       " WHERE " +
       where.join(" AND ") +
@@ -289,7 +296,7 @@ app.post("/save", async (c) => {
     : data.target
       ? sql(
           c,
-          "UPDATE works SET doc=?,fingerprint=?,version=version+1,updated=unixepoch() WHERE id=? AND kind=? AND owner=? AND version=? AND deleted=0 AND archived=0 RETURNING version",
+          "UPDATE works SET doc=?,fingerprint=?,version=version+1,updated=unixepoch() WHERE id=? AND kind=? AND owner=? AND version=? AND deleted=0 AND archived=0 AND NOT EXISTS(SELECT 1 FROM official_tests WHERE work=works.id) RETURNING version",
           JSON.stringify(d),
           fingerprint,
           key,

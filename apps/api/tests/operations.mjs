@@ -111,13 +111,47 @@ export async function operations({
   assert.equal((await root("works?bank=official")).rows.length, 2);
   assert.equal((await root("works")).rows.length, 0);
   const approve = { ...first, reason, kind: "official", action: "approve" };
-  await m("admin/content", approve, 409);
-  await root("admin/content", approve);
+  const batch = { items: [first], confirm: true, action: "approve", reason };
+  await m("official/review", batch, 409);
+  await root("official/review", batch);
+  const official = await root("official/review", {
+    ...batch,
+    action: "publish",
+    title: "Synthetic test",
+  });
   assert(
     (await a("arena/catalog")).topics.some((t) => t.category === "Reviewed"),
   );
+  const pool = await a("official?page=1");
+  assert.equal(pool.rows.length, 1);
+  assert.equal(pool.rows[0].doc.answer, undefined);
+  await guest("open", official);
+  const attempt = await b("exams/start", { ...official, ordinal: 1 });
+  assert.equal(attempt.prompt.title, doc.title);
+  await a("practice/start", {
+    id: randomUUID(),
+    source: { kind: "Official", ids: [first.id] },
+    settings: {
+      title: "Official practice",
+      subject: "",
+      topic: "",
+      unit: "",
+      subtopics: "",
+      mode: "Learning",
+      marks: 1,
+      penalty: 0,
+      pass: null,
+      minutes: 0,
+      forward: false,
+      instant: true,
+      shuffle: false,
+      mix: false,
+    },
+  });
   for (const action of ["archive", "restore"])
     await root("admin/content", { ...approve, action });
+  await guest("open", official, 404);
+  assert.equal((await a("official?page=1")).rows.length, 0);
   await root("save?bank=official", {
     target: first,
     doc: { ...doc, title: "Edited official item" },

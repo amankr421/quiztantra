@@ -1,5 +1,6 @@
 import { NewPasswords } from "@/components/PasswordField";
 import {
+  adminPasswordIssue,
   passwordIssue,
   mismatch,
 } from "../../../../packages/validation/password";
@@ -26,13 +27,59 @@ type Session = {
   expires_at: number;
   remembered: number;
 };
+function BrowserSecurity() {
+  const browsers = useQuery({
+    queryKey: ["trusted"],
+    queryFn: () =>
+      api<{ id: string; created: number; expires: number; current: number }[]>(
+        "staff/browsers",
+      ),
+    gcTime: 0,
+  });
+  return (
+    <section>
+      <h2>Administrator security</h2>
+      <p>
+        Use a fresh code at{" "}
+        <Link className="underline" to="/admin/login">
+          Admin Login
+        </Link>{" "}
+        before sensitive changes. Choose Replace authenticator there to rotate
+        your setup key and recovery codes.
+      </p>
+      <h3>Trusted browsers</h3>
+      {browsers.error ? (
+        <Notice urgent>{browsers.error.message}</Notice>
+      ) : !browsers.data ? (
+        <Loading />
+      ) : !browsers.data.length ? (
+        "No browsers trusted."
+      ) : (
+        browsers.data.map((b) => (
+          <div key={b.id} className="session-row">
+            {b.current ? "This browser" : "Other browser"} · Trusted{" "}
+            {new Date(b.created * 1000).toLocaleString()} · Expires{" "}
+            {new Date(b.expires * 1000).toLocaleString()}
+            <Action
+              label="Forget browser"
+              run={async () => {
+                await api("staff/forget", { id: b.id });
+                await browsers.refetch();
+              }}
+            />
+          </div>
+        ))
+      )}
+    </section>
+  );
+}
 function Passkey({ user }: { user: Account }) {
   return (
     <section>
       <h2>{user.enrolled ? "Verify passkey" : "Register a passkey"}</h2>
       <p>
-        Administrative actions require a verified passkey. Use a device you
-        control.
+        Passkey registration is optional for this account. Use a device you
+        control. Staff sign in separately with an authenticator.
       </p>
       <Action
         label={user.enrolled ? "Verify passkey" : "Register passkey"}
@@ -149,17 +196,23 @@ function Settings({ user }: { user: Account }) {
         <Action
           label="Change password"
           run={async (f) => {
-            const problem = passwordIssue(String(f.get("password")));
+            const problem = (
+              isAdmin(user) ? adminPasswordIssue : passwordIssue
+            )(String(f.get("password")));
             if (problem) throw Error(problem);
             if (f.get("password") !== f.get("confirm")) throw Error(mismatch);
             await leave("me/password", Object.fromEntries(f));
           }}
         >
           <Current />
-          <NewPasswords />
+          <NewPasswords admin={isAdmin(user)} />
         </Action>
       </section>
-      {!user.enrolled && <Passkey user={user} />}
+      {isAdmin(user) ? (
+        <BrowserSecurity />
+      ) : (
+        !user.enrolled && <Passkey user={user} />
+      )}
       <section>
         <h2>Export my data</h2>
         <Action
@@ -213,7 +266,13 @@ export default function AccountPage() {
         <p>Refresh to try again.</p>
       </State>
     );
-  if (!user) return <Navigate replace to="/login" />;
+  if (!user)
+    return (
+      <Navigate
+        replace
+        to={pathname === "/admin" ? "/admin/login" : "/login"}
+      />
+    );
   if (pathname === "/admin" && !isAdmin(user))
     return (
       <State label="Restricted" title="Access denied">
@@ -248,8 +307,7 @@ export default function AccountPage() {
       </nav>
       {isAdmin(user) && !user.mfa ? (
         <>
-          <h1>Second factor required</h1>
-          <Passkey user={user} />
+          <Navigate replace to="/admin/login" />
         </>
       ) : pathname === "/admin" ? (
         <Admin user={user} />

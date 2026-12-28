@@ -13,6 +13,8 @@ import practice from "./practice";
 import auth from "./auth";
 import account from "./account";
 import admin from "./admin";
+import staffAuth from "./staff-auth";
+import official from "./official";
 import factor from "./factor";
 export { Hasher } from "./security";
 import { policy } from "./policy";
@@ -120,6 +122,8 @@ app.route("/api/v1/ai", ai);
 app.route("/api/v1/practice", practice);
 app.route("/api/v1/auth", auth);
 app.route("/api/v1/me", account);
+app.route("/api/v1/staff", staffAuth);
+app.route("/api/v1/official", official);
 app.route("/api/v1/admin", admin);
 app.route("/api/v1/factor", factor);
 // Bounded cleanup. Schedule only after resource approval. Expiry checks never rely on it.

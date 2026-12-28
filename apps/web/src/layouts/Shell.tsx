@@ -228,6 +228,7 @@ function Footer() {
           </div>
         </div>
         <div className="credits">
+          <Link to="/admin/login">Admin Panel</Link>
           <span>© {new Date().getFullYear()} QuizTantra</span>
           <span>Developed &amp; Maintained by Aman Kumar</span>
         </div>

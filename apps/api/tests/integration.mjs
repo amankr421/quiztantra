@@ -277,6 +277,10 @@ try {
     "00",
   ).run();
   await sql(
+    "INSERT INTO staff_factors(user_id,secret,last_step,recovery) VALUES(?,'fixture',0,'[]')",
+    me.id,
+  ).run();
+  await sql(
     "INSERT INTO audit(target,action,detail) VALUES(?,'bootstrap','super_admin')",
     me.id,
   ).run();
@@ -310,12 +314,19 @@ try {
     "00",
   ).run();
   await sql(
+    "INSERT INTO staff_factors(user_id,secret,last_step,recovery) VALUES(?,'fixture',0,'[]')",
+    staffId,
+  ).run();
+  await sql(
     "UPDATE user_roles SET role='admin' WHERE user_id=?",
     staffId,
   ).run();
   await b.call("auth/login", 200, { email: staffEmail, password });
   await b.call("admin/users", 403);
-  await sql("UPDATE sessions SET mfa=1 WHERE user_id=?", staffId).run();
+  await sql(
+    "UPDATE sessions SET strong_at=unixepoch(),mfa=1 WHERE user_id=?",
+    staffId,
+  ).run();
   await b.call("me");
   await b.call("admin/users");
   const action = { current: password, confirm: true, id: me.id };

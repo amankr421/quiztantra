@@ -1,5 +1,11 @@
 # Architecture decision log
 
+## Phase 9.1 · Owner-controlled staff access and publication
+
+Supersedes the earlier staff passkey and independent official bank approval decisions. Separate password plus TOTP login from ordinary sessions. Permit a local operator to authorize one verified email before the first Super Admin exists. Require a new factor proof before activation, preserve identity and revoke previous sessions. Keep browser trust separate from session persistence and fresh authentication. TOTP supports common phone apps but has less phishing resistance than origin-bound passkeys.
+
+Permit Super Admin self-review only in the official bank. Require explicit review and separate publication. Publish immutable snapshots through the existing examination engine, retain source mappings for withdrawal and reuse only published questions in practice and compatible game pools. Keep independent moderation for normal releases.
+
 ## Phase 9 · Administration
 
 The approved sequence supersedes the old ML numbering. Keep first-admin setup local and reuse passkeys and session revocation. Moderators receive content.review without the user directory or operational data. Use explicit grants instead of numeric rank. Keep the shared editorial bank separate so staff can edit institutional content without impersonating a user. Require independent approval and explicit game tagging before distribution. Preserve activity and receipts when excluding leaderboard contributions. Never mutate snapshots during takedowns. Use batched daily aggregates because a single six-way union exceeded the local D1 compound-select limit. See [handbook](ADMIN.md).

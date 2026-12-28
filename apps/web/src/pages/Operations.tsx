@@ -572,9 +572,9 @@ function CatalogTools({ area }: { area: string }) {
   return area === "bank" ? (
     <>
       <p>
-        Official collection · A second administrator reviews new and edited
-        questions. Tag eligible items “arena” to allow public game use after
-        approval.
+        Official collection · Super Admin can review and publish a selection.
+        Other administrators need an independent review. Published items are
+        reusable in practice and compatible games.
       </p>
       <Bank official terms={terms.data} />
     </>
@@ -657,6 +657,7 @@ export default function Operations({ user }: { user: Account }) {
               </details>
             ) : null;
           })}
+          <Link to="/settings">Account security</Link>
           <Link to="/dashboard">← Back to QuizTantra</Link>
         </nav>
       </aside>

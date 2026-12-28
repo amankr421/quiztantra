@@ -10,7 +10,9 @@ export default function Information() {
           Sample answers and code checks stay in memory. Accounts store name,
           email, a password hash, preferences, session records, security events
           and any enrolled passkey public key. The browser uses an HttpOnly
-          session cookie and stores a local theme preference.
+          session cookie and stores a local theme preference. Staff enrollment
+          stores an encrypted authenticator key and hashed recovery codes.
+          Trusting a browser adds a separate HttpOnly cookie for seven days.
         </p>
         <p>
           Studio stores drafts, revisions, uploaded images, access lists,

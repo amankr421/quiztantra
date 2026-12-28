@@ -18,7 +18,7 @@ Run the [manual drill](EXAMINATIONS.md) against a synthetic local quiz. The inte
 
 ## Phase 3 verification
 
-Run npm test for the schema and import fixtures and npm run integration for the identity and Studio workerd suites. Build before npm run test:accounts. This Chrome run now includes an ordinary author's question bank and editor, a separate guest preview and a passkey-authenticated moderator. It uses disposable D1, fixture emails and a virtual authenticator. Local screenshots are in ignored .cache/phase3. Run npm run e2e separately on the same test port. Keep share secrets and captured answers out of logs, traces and commits.
+Run npm test for the schema and import fixtures and npm run integration for the identity and Studio workerd suites. Build before npm run test:accounts. This Chrome run now includes an ordinary author's question bank and editor, a separate guest preview and a TOTP-authenticated Super Admin. It uses disposable D1, fixture emails, local enrollment authorization, synthetic TOTP codes, recovery, browser trust, moderation and bulk publication. Never capture setup material. Local screenshots are in ignored .cache/phase3. Run npm run e2e separately on the same test port. Keep share secrets and captured answers out of logs, traces and commits.
 
 ## Phase 2 local tests
 

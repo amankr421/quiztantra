@@ -72,7 +72,7 @@ export function policy(c: C) {
 }
 // Only reviewed items explicitly tagged for public game use are eligible.
 const pool = ` FROM official_bank b JOIN taxonomy t ON t.id=json_extract(b.doc,'$.category')
- WHERE b.archived=0 AND b.reviewer IS NOT NULL AND t.retired=0 AND instr(','||lower(replace(json_extract(doc,'$.tags'),' ',''))||',',',arena,')>0 AND json_extract(doc,'$.image')=''
+ WHERE b.archived=0 AND b.reviewer IS NOT NULL AND t.retired=0 AND b.published=1 AND json_extract(doc,'$.image')=''
  AND json_extract(doc,'$.type') IN ('single','short','boolean')`;
 const gameType =
   "CASE WHEN json_extract(doc,'$.type')='single' AND json_extract(doc,'$.code')<>'' THEN 'code' WHEN json_extract(doc,'$.type')='single' AND instr(','||lower(replace(json_extract(doc,'$.tags'),' ',''))||',',',math,')>0 THEN 'math' ELSE json_extract(doc,'$.type') END";

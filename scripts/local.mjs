@@ -1,5 +1,12 @@
+import { staffGrant } from "./staff-grant.mjs";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, writeFileSync, readFileSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
+import {
+  appendFileSync,
+  existsSync,
+  writeFileSync,
+  readFileSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
@@ -26,17 +33,24 @@ const run = (...args) =>
     child.on("error", fail);
   });
 const random = () => randomBytes(32).toString("hex");
-const [task, id] = process.argv.slice(2);
-if (task === "bootstrap") {
-  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id ?? ""))
-    throw Error("Supply the exact verified account UUID from Settings");
+const [task] = process.argv.slice(2);
+if (task === "bootstrap" || task === "migrate-owner") {
+  const prompt = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+  const address = (await prompt.question("Verified owner email: "))
+    .trim()
+    .toLowerCase();
+  prompt.close();
+
   await run(
     "d1",
     "execute",
     "quiztantra-db",
     "--local",
     "--command",
-    `INSERT INTO audit(actor,target,action,detail) SELECT NULL,id,'bootstrap','super_admin' FROM users WHERE id='${id}' AND status='active' AND verified_at IS NOT NULL AND EXISTS(SELECT 1 FROM passkeys WHERE user_id=users.id) AND NOT EXISTS(SELECT 1 FROM user_roles WHERE role='super_admin') RETURNING target`,
+    staffGrant(address, task === "migrate-owner"),
   );
 } else if (task === "migrate") {
   await run("d1", "migrations", "apply", "quiztantra-db", "--local");
@@ -49,6 +63,8 @@ if (task === "bootstrap") {
       `RATE_SECRET=${random()}\nMAIL_KEY=${random()}\n`,
       { flag: "wx", mode: 0o600 },
     );
+  if (!parseEnv(readFileSync(".dev.vars", "utf8")).TOTP_KEY)
+    appendFileSync(".dev.vars", "\nTOTP_KEY=" + random() + "\n");
   const env = parseEnv(readFileSync(".dev.vars", "utf8"));
   if (!env.MAIL_KEY || !env.RATE_SECRET) throw Error("Missing local bindings");
   const messages = [];

@@ -24,6 +24,11 @@ Each network row below is a separate budget per operation using the Worker conne
 |Verification and reset, each per valid token|6/15 min|6/15 min|
 |Settings, staff administration and passkey actions, each family per signed-in account|100/15 min|100/15 min|
 |Password reconfirmation per account|8/15 min|8/15 min|
+|Staff POST burst per network|180/min|720/min|
+|Staff setup per account|10/10 min|10/10 min|
+|Enrollment finish and login factor, separate per account|10/5 min|10/5 min|
+|Staff recovery per account|6/10 min|6/10 min|
+|Official review per operator|60/min|60/min|
 
 Invalid bodies spend only the operation's request burst. Registration also checks the email before spending the hourly network budget. A repeated valid registration can count without creating a duplicate account. Existing expired network and signup buckets are ignored and eligible for routine cleanup. No counters or accounts need manual deletion.
 

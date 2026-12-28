@@ -146,7 +146,9 @@ export async function material(c: C, p: Source): Promise<Question[]> {
   if (new Set(p.ids).size !== p.ids.length) return missing();
   const { results } = await sql(
     c,
-    "SELECT doc FROM json_each(?) j JOIN works w ON w.id=j.value WHERE w.owner=? AND w.kind='question' AND w.deleted=0 AND w.archived=0 ORDER BY CAST(j.key AS INTEGER)",
+    p.kind === "Official"
+      ? "SELECT doc FROM json_each(?) j JOIN official_bank w ON w.id=j.value WHERE ? IS NOT NULL AND w.published=1 AND w.reviewer IS NOT NULL AND w.archived=0 ORDER BY CAST(j.key AS INTEGER)"
+      : "SELECT doc FROM json_each(?) j JOIN works w ON w.id=j.value WHERE w.owner=? AND w.kind='question' AND w.deleted=0 AND w.archived=0 ORDER BY CAST(j.key AS INTEGER)",
     JSON.stringify(p.ids),
     uid,
   ).all<{ doc: string }>();

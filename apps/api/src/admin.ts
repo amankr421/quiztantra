@@ -10,7 +10,7 @@ const columns = `SELECT u.id,u.email,p.name,u.status,u.verified_at,u.created_at,
  (SELECT count(*) FROM attempts WHERE student=u.id) attempts,
  (SELECT count(*) FROM works WHERE owner=u.id AND kind='quiz' AND deleted=0) quizzes,
  (SELECT count(*) FROM practice WHERE owner=u.id) practice,
- EXISTS(SELECT 1 FROM passkeys WHERE user_id=u.id) enrolled,
+ EXISTS(SELECT 1 FROM staff_factors WHERE user_id=u.id) enrolled,(SELECT role FROM staff_invites WHERE user_id=u.id AND expires>unixepoch()) invited,
  (SELECT group_concat(permission) FROM role_permissions WHERE role=r.role) permissions
  FROM users u JOIN profiles p ON p.user_id=u.id JOIN user_roles r ON r.user_id=u.id`;
 admin.get("/users", async (c) => {
@@ -134,14 +134,16 @@ admin.post("/action", async (c) => {
   const result = await sql(
     c,
     `INSERT INTO audit(actor,target,action,detail,reason)
- SELECT ?,u.id,?,?,? FROM users u JOIN user_roles r ON r.user_id=u.id
+ SELECT ?,u.id,CASE WHEN ?='role' AND ? IN ('moderator','admin','super_admin') AND NOT EXISTS(SELECT 1 FROM staff_factors WHERE user_id=u.id) THEN 'invite_staff' ELSE ? END,?,? FROM users u JOIN user_roles r ON r.user_id=u.id
  WHERE u.id=? AND u.status!='deletion_requested'
  AND EXISTS(SELECT 1 FROM sessions s JOIN user_roles a ON s.user_id=a.user_id
  WHERE s.id=? AND s.mfa=1 AND s.expires_at>unixepoch() AND a.role=?
  AND (a.role='super_admin' OR (a.role='admin' AND r.role IN ('student','teacher'))))
- AND (?!='role' OR (r.role!=? AND u.status='active' AND (? NOT IN ('moderator','admin','super_admin') OR (u.verified_at IS NOT NULL AND EXISTS(SELECT 1 FROM passkeys WHERE user_id=u.id)))))
+ AND (?!='role' OR (r.role!=? AND u.status='active' AND (? NOT IN ('moderator','admin','super_admin') OR u.verified_at IS NOT NULL)))
  AND (?!='restore' OR u.status='suspended') AND (?!='suspend' OR u.status='active')`,
     u.id,
+    data.action,
+    data.role ?? null,
     data.action,
     data.role ?? null,
     data.reason ?? null,
@@ -155,7 +157,7 @@ admin.post("/action", async (c) => {
     data.action,
   ).run();
   if (!result.meta.changes)
-    refuse(403, "Check permissions, status and passkey enrollment.");
+    refuse(403, "Check permissions, status and email verification.");
   return ok(c);
 });
 export default admin;

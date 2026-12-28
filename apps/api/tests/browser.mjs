@@ -1,3 +1,5 @@
+import { staffGrant } from "../../../scripts/staff-grant.mjs";
+import { TOTP } from "otpauth";
 import { author, moderate } from "./studio-browser.mjs";
 import { site } from "./site.mjs";
 import { origin } from "./harness.mjs";
@@ -16,11 +18,15 @@ const page = await context.newPage();
 const issues = [];
 page.on("pageerror", () => issues.push("script"));
 page.on("console", (m) => {
-  if (m.type() === "error") issues.push("console");
+  if (
+    m.type() === "error" &&
+    !(m.text().includes("403") && m.location().url.includes("/staff/"))
+  )
+    issues.push("console");
 });
 page.setDefaultTimeout(12000);
 const email = "staff@example.test",
-  newPass = randomUUID();
+  newPass = "Az!3" + randomUUID();
 let password = randomUUID();
 const go = (path) => page.goto(origin + path);
 const fill = (label, value) =>
@@ -144,45 +150,78 @@ try {
   await login();
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await heading("Account settings");
-  const cdp = await context.newCDPSession(page);
-  await cdp.send("WebAuthn.enable");
-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: {
-      protocol: "ctap2",
-      transport: "internal",
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
-    },
-  });
-  const form = page.locator("form").filter({ hasText: "Register passkey" });
-  await form.getByLabel("Current password", { exact: true }).fill(password);
-  await click("Register passkey");
-  await expect(
-    page.getByRole("heading", { name: "Register a passkey" }),
-  ).toHaveCount(0);
-  const target = await sql("SELECT id FROM users WHERE email=?", email).first(
-    "id",
-  );
-  await sql(
-    "INSERT INTO audit(target,action,detail) VALUES(?,'bootstrap','super_admin')",
-    target,
-  ).run();
-  assert.equal(
-    await sql("SELECT count(*) n FROM sessions WHERE user_id=?", target).first(
-      "n",
-    ),
-    0,
-  );
+  await sql(staffGrant(email)).run();
+  await go("/");
+  await page.getByRole("link", { name: "Admin Panel", exact: true }).click();
+  await heading("Admin Login");
+  await check("admin-login");
+  await page.setViewportSize({ width: 390, height: 844 });
+  let secret;
+  const otp = (offset = 0) =>
+    new TOTP({ secret }).generate({ timestamp: Date.now() + offset * 30000 });
+  async function enroll(recovery) {
+    await click(recovery ? "Replace authenticator" : "Set up administrator");
+    await fill("Email address", email);
+    await fill("Current password", password);
+    if (recovery)
+      await fill("Current authenticator or recovery code", recovery);
+    await click("Continue to enrollment");
+    await heading("Connect authenticator");
+    await page
+      .locator("svg title")
+      .filter({ hasText: "Authenticator enrollment" })
+      .waitFor({ state: "attached" });
+    secret = await page.locator("code").innerText();
+    await fill("New password", "weak");
+    await page
+      .getByText(/Use at least 12/)
+      .first()
+      .waitFor();
+    password = "Az!9" + randomUUID();
+    await fill("New password", password);
+    await fill("Confirm password", password);
+    await fill("Authenticator code", otp(-5));
+    await click("Verify and activate");
+    await page.getByText(/Invalid or expired authenticator/).waitFor();
+    const remaining = 30000 - (Date.now() % 30000);
+    if (remaining < 2000) await page.waitForTimeout(remaining + 50);
+    await fill("Authenticator code", otp(-1));
+    await click("Verify and activate");
+    await heading("Save recovery codes");
+    const codes = (await page.locator("pre").innerText()).split("\n");
+    assert.equal(codes.length, 8);
+    await click("Saved codes · Continue to login");
+    return codes[0];
+  }
+  const recovery = await enroll();
   await login();
-  await heading("Second factor required");
-  const denied = await context.request.get(origin + "/api/v1/admin/users");
-  assert.equal(denied.status(), 403);
-  await fill("Current password", password);
-  await click("Verify passkey");
-  await page.getByText("Email verified", { exact: false }).waitFor();
-  await page.getByRole("link", { name: "Admin", exact: true }).click();
+  await heading("Admin Login");
+  assert.equal(
+    (await context.request.get(origin + "/api/v1/admin/users")).status(),
+    403,
+  );
+  async function credentials() {
+    await fill("Email address", email);
+    await fill("Password", password);
+  }
+  await credentials();
+  await page.getByLabel("Keep me signed in for 7 days").check();
+  await page.getByLabel("Trust this browser for 7 days").check();
+  const used = otp();
+  await fill("Authenticator code", used);
+  await click("Admin Login");
+  await heading("Platform totals");
+  assert.ok(
+    (await context.cookies()).filter(
+      (c) => c.httpOnly && c.expires > Date.now() / 1000 + 604700,
+    ).length >= 2,
+  );
+  await go("/admin/login");
+  await credentials();
+  await fill("Authenticator code", used);
+  await click("Admin Login");
+  await page.getByText(/already been used/).waitFor();
+  await go("/admin");
   await heading("Platform totals");
   await check("operations");
   await page.setViewportSize({ width: 390, height: 844 });
@@ -218,7 +257,12 @@ try {
       page.getByRole("button", { name: "Confirm action" }),
     ).toBeEnabled();
   }
-  assert.equal(await sql("SELECT count(*) n FROM audit").first("n"), 5);
+  assert.equal(
+    await sql(
+      "SELECT count(*) n FROM audit WHERE action IN ('role','suspend','restore','revoke')",
+    ).first("n"),
+    4,
+  );
   await page.getByText("Role permissions", { exact: true }).click();
   const grant = page.locator("form").filter({ hasText: "Admin permission" });
   await grant.getByRole("combobox").selectOption("audit.read");
@@ -286,16 +330,104 @@ try {
     "Official import and CSV, notices, settings, audit and unified queue passed",
   );
   await moderate({ page, click, heading, fill, check, go });
+  await go("/admin?view=bank");
+  async function review(name, title) {
+    const answers = [
+      ...(title ? [title] : []),
+      "Verified synthetic questions",
+      "",
+    ];
+    const handler = async (d) => {
+      const v = answers.shift();
+      if (!answers.length) page.off("dialog", handler);
+      await d.accept(v);
+    };
+    page.on("dialog", handler);
+    await click(name);
+    await page
+      .getByText(title ? "Official test published." : "Review recorded.", {
+        exact: true,
+      })
+      .first()
+      .waitFor();
+  }
+  await review("Approve quality");
+  await review("Publish test", "Official arithmetic");
+  await page.getByRole("link", { name: "Open official test" }).click();
+  await heading("Official arithmetic");
+  await go("/admin?view=bank");
+  await click("Import questions");
+  await page
+    .getByLabel("Or paste MCQs")
+    .fill(
+      [5, 6]
+        .map(
+          (n) =>
+            "What is twice " +
+            n +
+            "?\nA. 6\nB. " +
+            2 * n +
+            "\nC. 15\nAnswer: B\nExplanation: Add the number to itself.",
+        )
+        .join("\n\n"),
+    );
+  await click("Preview import");
+  await click("Confirm import");
+  const boxes = page
+    .locator("article.work-row")
+    .filter({ hasText: /What is twice [56]/ })
+    .getByRole("checkbox");
+  async function selectBoth() {
+    for (const i of [0, 1]) await boxes.nth(i).check();
+  }
+  await selectBoth();
+  await review("Approve selected");
+  await selectBoth();
+  await review("Publish selected", "Double the number");
+  await go("/practice/new");
+  await page.getByLabel("Question source").selectOption("Official");
+  await page.getByLabel(/What is twice four/).check();
+  await click("Start Practice");
+  await page.waitForURL("**/practice/session/*");
+  await page.getByRole("radio").first().waitFor();
+  console.log(
+    "Single and bulk official review, publication and practice passed",
+  );
+  assert.equal(
+    await sql(
+      "SELECT count(*) n FROM audit WHERE action IN ('official_approve','official_publish')",
+    ).first("n"),
+    4,
+  );
+  await go("/dashboard");
   await click("Log out");
   await heading("Welcome back");
+  await go("/admin/login");
+  await credentials();
+  await click("Admin Login");
+  await heading("Platform totals");
+  await go("/settings");
+  await click("Forget browser");
+  await page.getByText("No browsers trusted.").waitFor();
+  await click("Log out everywhere");
+  await heading("Welcome back");
+  await go("/admin/login");
+  await credentials();
+  await click("Admin Login");
+  await page.getByText(/This browser is not trusted/).waitFor();
+  await enroll(recovery);
   await go("/forgot-password");
   await fill("Email address", email);
   await click("Request reset link");
   await page.getByText(/If this address/).waitFor();
   await go("/reset-password#" + (await mail(email, "reset-password")));
   await page.setViewportSize({ width: 390, height: 844 });
+  await fill("Authenticator code", otp());
   await fill("New password", "welcome@123");
-  await page.getByText(/Choose a less common/).waitFor();
+  await page
+    .getByText(/Use at least 12/)
+    .first()
+    .waitFor();
   await fill("New password", newPass);
   await fill("Confirm password", newPass);
   await click("Reset password");

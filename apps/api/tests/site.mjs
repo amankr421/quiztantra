@@ -23,7 +23,10 @@ export async function site(ai) {
           headers: req.headers,
           body: chunks.length ? Buffer.concat(chunks) : undefined,
         });
-        res.writeHead(response.status, Object.fromEntries(response.headers));
+        const headers = Object.fromEntries(response.headers);
+        const cookies = response.headers.getSetCookie();
+        if (cookies.length) headers["set-cookie"] = cookies;
+        res.writeHead(response.status, headers);
         res.end(Buffer.from(await response.arrayBuffer()));
       } else {
         const path = resolve(dir, "." + new URL(req.url, origin).pathname);

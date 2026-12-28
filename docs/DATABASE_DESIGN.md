@@ -1,5 +1,11 @@
 # D1 logical design
 
+## Migration 0013_staff_auth.sql
+
+The staff_invites and staff_setup tables bind authorization and enrollment to the account's credential epoch. staff_factors stores authenticated ciphertext, the highest accepted TOTP step and one-way recovery digests. trusted_browsers stores revocable expiring digests. sessions.strong_at separates fresh TOTP from returning browser sessions. Replace the two legacy promotion triggers, expire old staff sessions and preserve passkey records. No enrolled staff existed in this local database.
+
+official_bank.published starts at zero. official_tests maps managed exam snapshots to their source questions. Publication uses existing work revision and release machinery with hidden component rows. Source withdrawal recalls the associated live release without mutating past attempts. Approval and publication transactions record the selected versions in audit.
+
 Migration 0012 adds the moderator grant and factor guard, operations and settings permissions, taxonomy descriptions and order, review and audit reasons, and indexed operational views over existing tables. The singleton platform row and notices use conditional versions. official_bank uses a unique normalized fingerprint independent of personal works. Edits clear approval. flags stores player reports. triage adds versioned case decisions to flags and existing reports. exclusions references the original activity key. There is no XP or result rewrite. Role rank is not an authorization comparator. Use explicit grants. See [preservation counts](ADMIN.md).
 
 Migration 0011 adds owner-versioned blueprints, game_reviews keyed by version, optional gamer names and avatars, and records keyed by owner and game. Game scores and credits share the existing completion transaction. Official and custom bests use distinct partitions. Earlier battle results seed personal records without changing activity or awarding XP. No exam, identity or AI tables change. Existing empty and waiting lobbies still expire under the original room policy.

@@ -139,7 +139,7 @@ app.post("/content", async (c) => {
       id,
       version,
       reason,
-      action: z.enum(["archive", "restore", "approve", "withdraw"]),
+      action: z.enum(["archive", "restore", "withdraw"]),
       kind: z.enum(["official", "quiz", "design"]),
     }),
   );
@@ -161,23 +161,6 @@ app.post("/content", async (c) => {
     );
   }
   if (x.action === "withdraw") return conflict();
-  if (x.action === "approve") {
-    if (x.kind !== "official") return conflict();
-    return change(
-      c,
-      sql(
-        c,
-        "UPDATE official_bank SET reviewer=? WHERE id=? AND version=? AND editor<>? AND reviewer IS NULL AND archived=0",
-        u.id,
-        x.id,
-        x.version,
-        u.id,
-      ),
-      "bank_approve",
-      x.id + " v" + x.version,
-      x.reason,
-    );
-  }
   const cmd =
     x.kind === "official"
       ? sql(

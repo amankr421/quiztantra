@@ -50,6 +50,10 @@ export const source = z.discriminatedUnion("kind", [
     version: z.int().positive(),
     selected: z.array(z.int().min(0).max(99)).min(1).max(100),
   }),
+  z.strictObject({
+    kind: z.literal("Official"),
+    ids: z.array(id).min(1).max(100),
+  }),
   z.strictObject({ kind: z.literal("Bank"), ids: z.array(id).min(1).max(100) }),
   z.strictObject({ kind: z.literal("Quiz"), id }),
   z.strictObject({

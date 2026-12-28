@@ -1,5 +1,11 @@
 # Phase record
 
+## Phase 9.1 · Local verification pending owner approval
+
+Added [Admin Login, owner setup and recovery](ADMIN.md), time-based authentication, optional seven-day trust and persistence, privileged password validation, staff invitations and single-owner official test publication. Local migration 0013 preserved counts in 20 checked tables. No real account was enrolled. No production resources or Phase 10 work.
+
+Verified formatting, lint, type checks, build and Worker dry-run, 35 unit tests, disposable integration tests, Chrome account, solo, live, shared-network, integrity, AI, practice and Arena suites plus 60 public browser tests. Synthetic sign-in used programmatic TOTP with the displayed manual key and a rendered QR, without a physical phone. Check the administrator handbook before enrolling. Hold GitHub push until manual approval.
+
 ## Phase 9 · Admin panel, moderation and platform management
 
 8.1 approved and synchronized at 4634b9b. The [administration handbook](ADMIN.md) covers protected routes, bootstrap, permission matrix, migration counts, workflows and limits. Implemented the operations dashboard, scoped moderator role, official editorial bank, taxonomy metadata, case queue, room and ranking controls, announcements, settings, audit inspection and CSV exports. Local migration 0012 preserved counts across 18 existing tables. No local identity was promoted.

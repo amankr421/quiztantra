@@ -2,6 +2,7 @@ import { useId, useState, useEffect, useRef, type ComponentProps } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "./ui/common";
 import {
+  adminPasswordIssue,
   passwordIssue,
   mismatch,
 } from "../../../../packages/validation/password";
@@ -48,16 +49,18 @@ export function PasswordField({ label, ...props }: Props & { label: string }) {
 export function NewPasswords({
   password,
   confirm,
+  admin = false,
   signup = false,
 }: {
   password?: Props;
   confirm?: Props;
+  admin?: boolean;
   signup?: boolean;
 }) {
   const id = useId();
   const [value, setValue] = useState("");
   const [repeat, setRepeat] = useState("");
-  const issue = value && passwordIssue(value);
+  const issue = value && (admin ? adminPasswordIssue : passwordIssue)(value);
   const differs = !!repeat && repeat !== value;
   return (
     <>
@@ -76,8 +79,9 @@ export function NewPasswords({
       />
       <div className="password-guide">
         <div id={id + "-rules"}>
-          Use 8–128 characters with a digit (0–9) and a special character like !
-          or #. Spaces are welcome.
+          {admin
+            ? "Use 12–128 characters with uppercase, lowercase, a digit and a special character."
+            : "Use 8–128 characters with a digit (0–9) and a special character like ! or #. Spaces are welcome."}
         </div>
         <div
           id={id + "-feedback"}

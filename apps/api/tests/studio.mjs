@@ -11,7 +11,9 @@ function client() {
     const answer = await mf.dispatchFetch(
       origin +
         "/api/v1/" +
-        (/^(admin|rooms|arena|community|ai)\//.test(path) ||
+        (/^(official|admin|rooms|arena|community|ai)\//.test(path) ||
+        path.startsWith("official?") ||
+        path.startsWith("practice/") ||
         path.startsWith("exams/") ||
         path.startsWith("auth/") ||
         path === "me"
@@ -69,6 +71,10 @@ async function account(email, admin = false) {
       "00",
     ).run();
     await sql(
+      "INSERT INTO staff_factors(user_id,secret,last_step,recovery) VALUES(?,'fixture',0,'[]')",
+      id,
+    ).run();
+    await sql(
       "UPDATE user_roles SET role=? WHERE user_id=?",
       admin === true ? "admin" : admin,
       id,
@@ -77,7 +83,10 @@ async function account(email, admin = false) {
   await c("auth/login", { email, password });
   if (admin) {
     await c("catalog?review=1", undefined, 403);
-    await sql("UPDATE sessions SET mfa=1 WHERE user_id=?", id).run();
+    await sql(
+      "UPDATE sessions SET strong_at=unixepoch(),mfa=1 WHERE user_id=?",
+      id,
+    ).run();
   }
   await c("me");
   return { c, id, password };

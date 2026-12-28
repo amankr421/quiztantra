@@ -3,13 +3,13 @@
 ## Phase 3 content boundaries
 
 - Phase 2 is approved. Stop after Phase 3 until the owner approves the examination engine. Keep authoring, public preview and future attempt execution separate.
-- Read docs/STUDIO.md. Use versioned D1 migrations, immutable release references, conditional saves and Worker-enforced ownership. Never return solution fields in participant responses. Never publish unchecked imports, legacy material or unreviewed public drafts. Require a distinct moderator and record decisions.
+- Read docs/STUDIO.md. Use versioned D1 migrations, immutable release references, conditional saves and Worker-enforced ownership. Never return solution fields in participant responses. Never publish unchecked imports, legacy material or unreviewed public drafts. Require a distinct moderator and record decisions. Only a Super Admin may self-review in the separate official bank, with explicit confirmation and an audit trail.
 - Keep workbook parsing bounded and validate again on the Worker. Treat share links as credentials. Do not log link secrets, upload content or store real data in fixtures. Run the content and identity integration tests plus the browser suites.
 
 ## Phase 2 boundaries
 
 - Use npm run dev from the root for the integrated app. Follow docs/LOCAL_DEVELOPMENT.md. Only use local QuizTantra D1 and isolated test bindings. Never deploy this local Wrangler configuration.
-- Check sessions, roles, permissions, MFA and resource ownership on the Worker. Keep grants and invalidation atomic. Require verified passkey enrollment before staff promotion. Preserve the password work factor and benchmark changes in workerd.
+- Check sessions, roles, permissions, MFA and resource ownership on the Worker. Keep grants and invalidation atomic. Require verified TOTP enrollment before staff promotion. Keep owner setup local, time-limited and restricted to an existing verified email. Require recent password and TOTP authentication for sensitive changes. Preserve the password work factor and benchmark changes in workerd.
 - Keep test inboxes loopback-only. Never log or commit passwords, tokens, cookies, secret bindings, local databases or browser traces. Run integration and account workflows alongside the public regression suite before accepting identity changes.
 
 ## Repository rules

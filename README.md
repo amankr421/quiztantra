@@ -1,6 +1,6 @@
 # QuizTantra
 
-[Administration](http://localhost:8787/admin) brings content review, operations, user controls and audit records together. Follow the [Phase 9 handbook](docs/ADMIN.md) to promote a verified development account after passkey enrollment. Run `npm run dev` from the repository root. No default staff credentials.
+[Admin Login](http://localhost:8787/admin/login) brings content review, operations, user controls and audit records together. Follow the [administrator handbook](docs/ADMIN.md) to authorize your verified email with `npm run admin:bootstrap` and enroll a time-based authenticator. Run `npm run dev` from the repository root. No default staff credentials.
 
 [Gaming Arena](http://localhost:8787/arena) now includes eight educational games, profile records, duels, groups of up to 25 and a Daily Challenge. [Create a custom game](http://localhost:8787/arena/creator) from your own content. Read [game modes, imports and testing](docs/ARCADE.md) and [classic battle rules](docs/GAMING_ARENA.md). Run `npm run dev` from the root for the integrated local app.
 

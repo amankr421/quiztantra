@@ -17,6 +17,7 @@ type Person = {
   quizzes: number;
   attempts: number;
   practice: number;
+  invited?: string;
   enrolled: number;
 };
 type Result = {
@@ -173,7 +174,11 @@ export function Users({ user }: { user: Account }) {
               <p>
                 {target.email} ·{" "}
                 {target.verified_at ? "Verified" : "Unverified"} ·{" "}
-                {target.enrolled ? "Passkey enrolled" : "No passkey"}
+                {target.enrolled
+                  ? "Authenticator enrolled"
+                  : target.invited
+                    ? "Awaiting authenticator · " + target.invited
+                    : "No authenticator"}
               </p>
               <p>
                 {target.id} · Joined{" "}
@@ -236,13 +241,15 @@ export function Users({ user }: { user: Account }) {
                               (r) =>
                                 r.role !== target.role &&
                                 (["student", "teacher"].includes(r.role) ||
-                                  (superUser &&
-                                    target.enrolled &&
-                                    target.verified_at)),
+                                  (superUser && target.verified_at)),
                             )
                             .map((r) => (
                               <option value={"role:" + r.role} key={r.role}>
-                                Grant {r.role}
+                                {!target.enrolled &&
+                                !["student", "teacher"].includes(r.role)
+                                  ? "Invite"
+                                  : "Grant"}{" "}
+                                {r.role}
                               </option>
                             ))}
                       </select>
