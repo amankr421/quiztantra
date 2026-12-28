@@ -1,5 +1,31 @@
 # Official content · Phase 10
 
+## Version 2 · Owner review pending
+
+Use the [current aggregate inventory](CONTENT_INVENTORY.md). The v1 figures below are historical. The revised target is approximately 40% Easy, 35% Medium and 25% Hard. The local release candidate has 5,572 / 4,839 / 3,519 staged entries across 480 private packs. The updated local database is 15,319,040 logical bytes and passed quick and foreign-key checks. The public cache contains no staging SQL. The source repository itself contains answer material and must be treated accordingly before any future push.
+
+### What is counted
+
+- 320 individually authored problems, including 90 grammar edits, 30 aptitude problems and 30 systems scenarios. Another 160 vocabulary clues are shared with games.
+- 11,605 distinct primary noun senses adapted from [Princeton WordNet 3.0](https://wordnet.princeton.edu/license-and-commercial-use). Copyright 2006 Princeton University. See [license](../content/v2/LICENSE), also shipped as /wordnet-license.txt. Definitions are used in recognition, contrast, spelling and multiple-definition ordering exercises. Harder items combine several clues. Distractors, discipline mapping and reading level need human checks. The sense index is not proof of 11,605 independent exam concepts.
+- 613 focal award-year and field records from [Nobel Prize Outreach](https://api.nobelprize.org/2.1/nobelPrizes?limit=1000), through 2023. [Reuse terms](https://www.nobelprize.org/about/terms-of-use-for-api-nobelprize-org-and-data-nobelprize-org/). Only award metadata was used. Repeated recipient names are excluded as primary answers. Years, fields, shared awards and chronology are distributed across three languages. This is a narrow part of history.
+- 1,232 generated variations comprise 200 trace inputs, 60 finite-event exercises and 972 logic tasks. Logic checks all 16 inputs against SQLite, rejects equivalent truth tables under input permutations and uses isolated execution only for trusted generated JavaScript. Cross-topic placement mocks use nine distinct sets of 18 from these tasks. Each item appears once. The compiler compares subject clues for reference exercises, operator tokens for logic and prompt triples otherwise. The exact fingerprint always includes the prompt and code. An equal truth table or matching clue is easier to detect than conceptual overlap.
+- Nominal coverage of every taxonomy node exceeds or equals 100. Direct counts classify questions by their own nodes, not the mixed mock's header. AI covers deterministic decision rules, not a comprehensive AI syllabus. Exam labels are study categories, not endorsements or claims of past-paper origin. No conceptual uniqueness or factual audit has been signed off. Topic gaps include operating systems, networks, web, DBMS beyond Boolean filtering, programming languages beyond JavaScript and SQL, history outside awards, exam-specific applied material and language distribution. Many subtopics and languages cannot supply 50 unseen items in an individual band. No translation copies are intentionally counted.
+
+### Rebuild and validation
+
+Use the checked-in source snapshots with the locked Node toolchain. Neither the running application nor ordinary builds require a network source. To audit the extraction, download [WNdb-3.0](https://wordnetcode.princeton.edu/3.0/WNdb-3.0.tar.gz) and extract dict/data.noun under .cache/wn. The script verifies its SHA-256 before `node content/extract.mjs` filters exact and similar clues, excludes sensitive or unsuitable entries and selects primary terms by semantic relation. This pass excluded 621 exact or similar clues after prior filters. Four AI terms were below the standalone test minimum and excluded. To audit awards, save the linked API JSON as .cache/nobel.json and run `node content/awards.mjs --extract`. Compare any regeneration privately against the pinned snapshots. Changing them requires a new version, never an overwrite of existing staged identities.
+
+Run `npm run content:verify` for in-memory replay and five invalid fixtures, in addition to the six fixtures in integration. Run `npm run content:ledger` to regenerate the aggregate Markdown after staging. `npm run content:report` is read-only. The scale suite uses `$env:QT_CONTENT_SCALE='1'` followed by `node apps/api/tests/studio.mjs` in a dedicated PowerShell session. It creates an isolated test database and synthetic owner, paces publication, checks every release, runs filter, draw and recall checks and disposes of the database. No staff credentials are required for tests. Historical validation failures outside these runs are not available as a cumulative D1 metric.
+
+### Verification and review
+
+The screenshot of a Hindi official session was created by apps/api/tests/browser.mjs on localhost:8793 after a synthetic owner published one pack. It does not depict the owner database on 8787. Before publication, the isolated suite checks a known staged ID, filtered search, draws, participant and moderator preview access. A staged ID cannot start a session. On 8787 guest checks require authentication for previews and coverage, while the public list excludes pending items.
+
+Under Bank → Official coverage → Bulk review and withdrawal filter category and language, select individual packs or all visible, then use **Validate selected**. It sends one validation request per pack and receives IDs, never the bank payload. Preview each set requiring review. Automatic checks cannot certify meaning or rights. After explicit confirmation and a reason each pack passes the normal recent-MFA write gate. A failure stops the batch. Refresh before resuming and sign in again if required. Queue metadata includes the whole pending manifest. The panel fetches only one answer preview at a time. **Withdraw pack** recalls linked live tests while preserving historical attempts.
+
+Choose Mixed, English, Hindi or Roman Hindi in practice, official discovery, bank filters or Reviewed game collections. Mixed includes legacy records with no language tag. Discovery uses a single-language filter only for wholly matching official sets. Practice filters the question's own language. Games require a compatible pool. The 13,190 staged choice records overlap 965 boolean, 524 code and 50 math-tagged questions. The 580 short responses are possible spelling and pair inputs before compatibility checks. These are candidates, not live additions to the built-in game counts below.
+
 ## Pre-install coverage audit
 
 Local D1 at migration 0013 had 219 pages of 4096 bytes (897,024 logical bytes), 30 personal question records, three quiz records and six release records (three live private, three withdrawn). No live public test or official bank record. Counts below exclude personal data, author drafts, examples and generated play. All 28 taxonomy nodes were active. These are direct official counts before staging.
@@ -47,7 +73,7 @@ The landing catalog groups these into ten navigation labels. It is not a bank. A
 
 All categories and new subjects in the owner brief remain open until reviewed and measured. Staging is not publication. Count translations, variants and tests separately. No sign-off for public launch.
 
-## Batch ledger · v1
+## Historical batch ledger · v1
 
 Local D1 after migration 0014 and repeated staging has 28 private packs and 530 distinct item IDs. Active official questions, owner approvals and live official tests are all zero. Local logical size is 1,335,296 bytes. SQLite quick check returned ok and foreign key check returned no violations. Existing totals remained at two users, one staff factor, 33 works, 72 revisions, six releases, four attempts, one live room, one practice record and five games. These are aggregate comparisons, not a byte-level backup.
 
@@ -88,7 +114,7 @@ The default UTC daily Arithmetic deck uses five expression families. A 365-day l
 ## Build, check and stage locally
 
 1. Use the locked dependencies and Node with native TypeScript stripping and node:sqlite. Run `npm ci` on a new checkout. Back up existing state before migration. Stop the local app, privately copy the entire .wrangler/state directory including SQLite sidecars, then verify a copy offline. Never commit backups.
-2. Run `npm run db:migrate`, `npm run content:build` and `node apps/api/tests/content.mjs` from the repository root. The private SQL output is .cache/official-v1.sql. Treat it as answer material. A failed build invalidates any previous output for that run.
+2. Run `npm run db:migrate`, `npm run content:build` and `npm run content:verify` from the repository root. The private SQL output is .cache/official-v2.sql. Treat it as answer material. A failed build invalidates any previous output for that run.
 3. Run `npm run content:stage` then `npm run content:report`. Staging always targets the local binding. Reporting expects exactly one local SQLite file and returns aggregates only. Repeating this install preserves IDs, prior publications and row counts. Start the integrated app with `npm run dev`.
 4. For small editorial updates use the existing official bank templates, CSV/XLSX/JSON import preview and row validation. Do not reuse a staged pack ID with revised content. Version new batches and check for overlap before staging. The SQL build uses trusted repository code only. Never run uploaded code or accept uploaded SQL.
 
@@ -114,9 +140,9 @@ No remote configuration is authorized here. For a separately approved release, p
 npm ci
 npm run content:build
 if ($LASTEXITCODE) { throw "Content validation failed" }
-node apps/api/tests/content.mjs
+npm run content:verify
 if ($LASTEXITCODE) { throw "Pack checks failed" }
-Get-FileHash .cache/official-v1.sql -Algorithm SHA256
+Get-FileHash .cache/official-v2.sql -Algorithm SHA256
 npx --no-install wrangler d1 export $binding --config $productionConfig --remote --output $privateBackup
 ```
 
@@ -125,7 +151,7 @@ Stop on any error. Verify the artifact hash against the rehearsal and inspect th
 ```powershell
 npx --no-install wrangler d1 migrations apply $binding --config $productionConfig --remote
 if ($LASTEXITCODE) { throw "Migration failed" }
-npx --no-install wrangler d1 execute $binding --config $productionConfig --remote --file .cache/official-v1.sql
+npx --no-install wrangler d1 execute $binding --config $productionConfig --remote --file .cache/official-v2.sql
 if ($LASTEXITCODE) { throw "Inspect staging before retry" }
 npx --no-install wrangler d1 execute $binding --config $productionConfig --remote --command "SELECT count(*) packs,sum(json_array_length(payload)) items FROM content_packs WHERE published_work IS NULL"
 ```
@@ -136,6 +162,10 @@ Compare against the pre-install manifest and existing publications. Verify the c
 
 ### Evidence and remaining work
 
-On disposable workerd, all 28 staged tests were published and opened with synthetic identities. The suite checked conflicts, unauthorized preview, discovery, 50-question algorithms practice, a 50-question linear mock, disjoint subsequent draws and insufficient capacity. With 530 pack items and test fixtures, ten local requests each gave median / maximum times in milliseconds of 5.1 / 7.2 for page ten, 5.5 / 8.5 for filtered page two and 6.8 / 8.5 for a category draw of 50. Production latency and 10,000-row behavior are untested.
+On disposable workerd, all 28 staged tests were published and opened with synthetic identities. The suite checked conflicts, unauthorized preview, discovery, 50-question algorithms practice, a 50-question linear mock, disjoint subsequent draws and insufficient capacity. With 530 pack items and test fixtures, ten local requests each gave median / maximum times in milliseconds of 5.1 / 7.2 for page ten, 5.5 / 8.5 for filtered page two and 6.8 / 8.5 for a category draw of 50. These figures describe v1 only.
 
-The 10,000 reviewed concepts, 4,000/4,000/2,000 distribution, 100 per topic and 150 live tests remain open. Next batches need distinct worked problems for sparse topics, broader Hindi and Roman Hindi, editorial verification of factual subjects with sources, competitive and mixed mocks, additional code languages and dedicated game content. Track rejected rows and game inventory in D1, improve queue pagination beyond 100, validate all supported filter combinations and run launch-scale tests before sign-off. Do not claim launch readiness.
+The v2 disposable Worker run published and opened all 480 packs with 13,930 items through authenticated review. Ten samples per route gave median / maximum milliseconds of 10.0 / 21.0 for page ten, 10.3 / 11.5 for page two filtered by "a", and 63.4 / 78.6 for a draw of 50 in category 1. This measures a single local client. Production latency and concurrent load remain unmeasured.
+
+The [test manifest](CONTENT_INVENTORY.md#pending-test-manifest) separates 328 WordNet packs, 22 award packs, 81 rule drills, nine cross-topic mocks and 40 other tests by ID and lists duration and wrong-answer penalty. Only six of 28 direct nodes contain individually authored problems. Treat the remaining nodes as curriculum gaps even when their vocabulary counts are high. Review packs for subject fit before approving any group.
+
+The v2 ledger above supersedes the initial count targets. Continue editorial verification and targeted course work before any launch decision.

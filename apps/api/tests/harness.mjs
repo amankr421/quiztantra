@@ -58,12 +58,13 @@ export async function setup(
     "0012_operations.sql",
     "0013_staff_auth.sql",
     "0014_content.sql",
+    "0015_languages.sql",
   ]) {
     const migration = readFileSync("database/migrations/" + file, "utf8");
     const statements = migration
       .trim()
       .split(
-        /;[\r\n]*(?=CREATE |DROP TRIGGER |UPDATE users |ALTER TABLE |INSERT INTO |$)/,
+        /;[\r\n]*(?=CREATE |DROP TABLE |DROP TRIGGER |UPDATE users |ALTER TABLE |INSERT INTO |$)/,
       )
       .filter(Boolean);
     await db.batch(statements.map((s) => db.prepare(s)));

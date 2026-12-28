@@ -1,3 +1,4 @@
+import { ContentLanguage } from "@/components/ContentLanguage";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -277,8 +278,10 @@ function Setup() {
   });
   const [category, filterCategory] = useState("0"),
     [level, filterLevel] = useState(""),
+    [language, setLanguage] = useState(""),
     [draw, setDraw] = useState("10");
-  const filters = "&category=" + category + "&level=" + level;
+  const filters =
+    "&category=" + category + "&level=" + level + "&language=" + language;
   const resetSelection = () => {
     pick([]);
     go(1);
@@ -453,6 +456,13 @@ function Setup() {
                       ))}
                     </select>
                   </label>
+                  <ContentLanguage
+                    value={language}
+                    set={(v) => {
+                      setLanguage(v);
+                      resetSelection();
+                    }}
+                  />
                   <label>
                     Questions
                     <select

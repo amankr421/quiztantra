@@ -1,3 +1,4 @@
+import { ContentLanguage } from "@/components/ContentLanguage";
 import { linkSecret, forgetSecret } from "@/lib/session";
 import { Disclosure, useConsent } from "@/components/Integrity";
 import { useEffect, useState } from "react";
@@ -349,6 +350,7 @@ export function Catalog({ review = false }: { review?: boolean }) {
     queryFn: () => call<Term[]>("terms"),
   });
   const [category, choose] = useState(0),
+    [language, setLanguage] = useState(""),
     [level, rate] = useState("All levels"),
     [collection, browse] = useState("All publications");
   const [q, search] = useState(""),
@@ -359,6 +361,7 @@ export function Catalog({ review = false }: { review?: boolean }) {
   const args = new URLSearchParams({
     collection,
     category: String(category),
+    language,
     level: level === "All levels" ? "" : level,
     q,
     kind: kind.startsWith("All") ? "" : kind,
@@ -400,6 +403,15 @@ export function Catalog({ review = false }: { review?: boolean }) {
             set(1);
           }}
         />
+        {!review && collection !== "Community" && (
+          <ContentLanguage
+            value={language}
+            set={(v) => {
+              setLanguage(v);
+              set(1);
+            }}
+          />
+        )}
         <Select
           label="Difficulty"
           value={level}
@@ -421,6 +433,7 @@ export function Catalog({ review = false }: { review?: boolean }) {
             ]}
             set={(v) => {
               browse(v);
+              if (v === "Community") setLanguage("");
               set(1);
             }}
           />

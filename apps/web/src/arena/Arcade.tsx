@@ -1,3 +1,4 @@
+import { ContentLanguage } from "@/components/ContentLanguage";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -305,7 +306,36 @@ function Workshop({
     pair = m === memory,
     letters = m === word,
     tf = m === truth;
-  const topics = available(c, m),
+  const language =
+    s.category === "Reviewed"
+      ? (c.topics.find((t) => t.topic === s.topic && t.category === s.category)
+          ?.language ?? "")
+      : "";
+  const choices = available(c, m)
+    .map((t) => {
+      if (t.category !== "Reviewed" || m === survival) return t;
+      const min = m === memory ? 4 : 1;
+      const difficulty = levels.find((level) => (t[level] ?? 0) >= min);
+      const preferred =
+        (t[s.difficulty] ?? 0) >= min ? s.difficulty : difficulty;
+      return { ...t, size: preferred ? (t[preferred] ?? 0) : 0 };
+    })
+    .filter((t) => t.size > 0);
+  function validLevel(t: Catalog["topics"][number]) {
+    if (
+      t.category !== "Reviewed" ||
+      m === survival ||
+      (t[s.difficulty] ?? 0) >= (m === memory ? 4 : 1)
+    )
+      return s.difficulty;
+    return (
+      levels.find((level) => (t[level] ?? 0) >= (m === memory ? 4 : 1)) ??
+      s.difficulty
+    );
+  }
+  const topics = choices.filter(
+      (t) => t.category !== "Reviewed" || t.language === language,
+    ),
     entry = topics.find((t) => t.topic === s.topic);
   const doc: Blueprint = { settings: s, title, description, items };
   const dirty =
@@ -498,6 +528,7 @@ function Workshop({
               const t = topics.find((x) => x.category === category)!;
               update({
                 category,
+                difficulty: validLevel(t),
                 topic: t.topic,
                 count: creator
                   ? s.count
@@ -507,6 +538,32 @@ function Workshop({
               });
             },
           )}
+          {s.category === "Reviewed" && (
+            <ContentLanguage
+              value={language}
+              set={(lang) => {
+                const first = choices.find(
+                  (t) => t.category === "Reviewed" && t.language === lang,
+                );
+                if (!first) {
+                  fail(
+                    "No published questions for this language and game yet.",
+                  );
+                  return;
+                }
+                fail("");
+                update({
+                  topic: first.topic,
+                  difficulty: validLevel(first),
+                  count: creator
+                    ? s.count
+                    : m === rapid || m === survival
+                      ? first.size
+                      : Math.min(s.count, first.size),
+                });
+              }}
+            />
+          )}
           {select(
             "Topic",
             s.topic,
@@ -515,6 +572,7 @@ function Workshop({
               const t = topics.find((x) => x.topic === topic)!;
               update({
                 topic,
+                difficulty: validLevel(t),
                 count: creator
                   ? s.count
                   : m === rapid || m === survival
@@ -524,11 +582,31 @@ function Workshop({
             },
           )}
           {m !== survival &&
-            m !== coding &&
-            m !== word &&
-            m !== memory &&
-            select("Difficulty", s.difficulty, levels, (difficulty) =>
-              update({ difficulty: difficulty as Settings["difficulty"] }),
+            (s.category === "Reviewed" ||
+              (m !== coding && m !== word && m !== memory)) &&
+            select(
+              "Difficulty",
+              s.difficulty,
+              s.category === "Reviewed"
+                ? levels.filter(
+                    (level) => (entry?.[level] ?? 0) >= (m === memory ? 4 : 1),
+                  )
+                : levels,
+              (difficulty) => {
+                const level = difficulty as Settings["difficulty"];
+                const size = entry?.[level] ?? s.count;
+                update({
+                  difficulty: level,
+                  count:
+                    s.category !== "Reviewed" || creator
+                      ? s.count
+                      : m === rapid
+                        ? size
+                        : m === memory
+                          ? 4
+                          : Math.min(s.count, size),
+                });
+              },
             )}
         </div>
         <p>
@@ -839,7 +917,7 @@ function Workshop({
               pair
                 ? creator
                   ? [2, 3, 4, 5, 6, 7, 8]
-                  : [4, 6, 8]
+                  : [4, 6, 8].filter((n) => n <= (entry?.size ?? 0))
                 : Array.from(
                     {
                       length: creator ? Math.max(items.length, 1) : entry!.size,

@@ -1,5 +1,13 @@
 # Architecture decision log
 
+## Phase 10 · Version 2 language, provenance and publication
+
+Keep tag-compatible language metadata on the question, with an indexed generated column for official bank queries. Discovery matches a specific language only when all linked items match. Mixed means unrestricted, including legacy items with unknown language. Use the question category for direct counts even inside a cross-topic mock. Keep the pack category for publication and bulk selection.
+
+The owner can select a whole category, run checks without changing state and confirm a batch once. The browser validates and publishes each exact pack revision through the existing Worker and audit gate. A pack is atomic. A multi-pack run is resumable and stops on failure. A retry never silently republishes a completed pack. The recall endpoint counts returned question IDs because D1 changes also include release-trigger writes. Keep history, snapshots and original publication references after recall.
+
+Measure educational independence separately from record identity. The word-sense dataset is useful for terminology practice but subject labels do not imply syllabus equivalence. Enumerated logic and sampling questions are generated exercises, even when their truth tables or answer sets differ.
+
 ## Phase 10 · Staged content and learner selection
 
 Keep versioned test packs in private D1 staging. A deterministic build validates the payload and assigns stable IDs. The Worker checks the digest, live taxonomy, existing bank overlap, explicit confirmation and current owner MFA before writing approvals, the audit and immutable release together. Preserve ordinary moderator separation. Treat public game inputs, generated trace variations and independently reviewed bank concepts as different measures. The [ledger](CONTENT.md) records limits and rollback.

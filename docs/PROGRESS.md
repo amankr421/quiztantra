@@ -1,5 +1,13 @@
 # Phase record
 
+## Phase 10 · Continuation, pending editorial acceptance
+
+The first milestone was accepted. Version 2 now stages 480 tests with 13,930 distinct item IDs, including 11,605 terminology exercises. All 28 direct taxonomy nodes have 100 or more staged items spanning three levels. See [live database snapshot](CONTENT_INVENTORY.md) for the direct counts, topic gaps, source families, game eligibility estimates and test lengths. These are candidates. No validated count of genuinely independent concepts, owner approval or live test total can be inferred from IDs. No production changes or GitHub push.
+
+The local database shows zero official approvals, published items or live official tests. The disposable 13,930-item scale suite passed, as did the Chrome 480-pack queue, bulk validation, publication, Roman Hindi practice and withdrawal checks. The separate guest check on 8787 found no staged content in discovery. The content verifier, integration suite, web unit tests, public browser matrix, account, publication, exam, classroom, integrity, AI, practice and game regressions passed. See [measurements](CONTENT.md#evidence-and-remaining-work). The test manifest and authored-only breakdown expose 22 direct nodes without an individually authored problem.
+
+On resumption, read [the runbook](CONTENT.md), run `npm run content:report` and compare the queue against the ledger. Use new pack IDs for additions. Never overwrite existing packs or publish automatically. Prioritize independent curriculum checks, Hindi and Roman Hindi beyond logic and awards, applied computing and exam-specific coverage. The full launch gate remains open.
+
 ## Phase 10 · First content batches, in progress
 
 Phase 9.1 was approved and pushed at b9ff4f6. ML is deferred. [Content audit, counts and installation](CONTENT.md) cover migration 0014 and local staged material. 530 distinct exercise IDs in 28 private packs span eight direct taxonomy nodes. This includes 200 generated trace inputs. Zero owner-reviewed releases so far. The reviewed launch inventory and 150-test goals are outstanding.

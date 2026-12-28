@@ -25,15 +25,16 @@ const uuid = (s) =>
       "$1-$2-5$3-a$4-$5",
     );
 const escape = (v) => "'" + String(v).replaceAll("'", "''") + "'";
-export function compile(
-  packs = [
+export function initial() {
+  return [
     ...linear(),
     ...traces(),
     ...reasoning(),
     ...vocabulary(),
     ...statistics(),
-  ],
-) {
+  ];
+}
+export function compile(packs = initial()) {
   const ids = new Set(),
     keys = new Set(),
     index = new Map(),
@@ -55,20 +56,28 @@ export function compile(
       !title ||
       title.length > 120 ||
       ids.has(id) ||
-      ![1, 2, 5, 6, 8, 26, 28, 24].includes(category) ||
-      !["en", "hi"].includes(language) ||
+      !Number.isInteger(category) ||
+      category < 1 ||
+      category > 28 ||
+      !["en", "hi", "roman"].includes(language) ||
       !rows.length ||
       rows.length > 50
     )
       throw Error("Invalid pack " + id);
     ids.add(id);
-    const payload = rows.map(({ key, doc: input }) => {
+    const payload = rows.map(({ key, source, meaning, doc: input }) => {
       const stable = uuid("qt/v1/" + id + "/" + key);
+      if (
+        !input.explanation?.trim() ||
+        input.explanation.trim().length < 12 ||
+        input.answers.some((a) => normal(a) === normal(input.explanation))
+      )
+        throw Error("Missing rationale: " + key);
       const doc = question.parse({
         ...blankQuestion(category),
         difficulty,
         ...input,
-        source: "QuizTantra original · v1/" + id + "/" + key,
+        source: source ?? "QuizTantra original · v1/" + id + "/" + key,
         tags: input.tags + ",lang:" + language,
       });
       const fingerprint = sha(
@@ -80,7 +89,8 @@ export function compile(
       keys.add(fingerprint);
       // Code trace instances reuse a function intentionally. Compare prompt/input
       // shingles within this exercise family and report all instances as variations.
-      const words = normal(doc.title).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+      const words =
+        normal(meaning ?? doc.title).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
       const shingles = new Set(
         words.slice(2).map((_, i) => words.slice(i, i + 3).join(" ")),
       );

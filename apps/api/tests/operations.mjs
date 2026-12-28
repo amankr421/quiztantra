@@ -1,5 +1,7 @@
 // Synthetic identities, disposable workerd database only.
-import { compile } from "../../../content/index.mjs";
+import { concepts } from "../../../content/concepts.mjs";
+import { bundle } from "../../../content/release.mjs";
+import { compile, initial } from "../../../content/index.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 export async function operations({
@@ -292,7 +294,13 @@ export async function operations({
     (await root("admin/table?section=audit&filter=settings")).rows.length,
     2,
   );
-  const statements = compile();
+  const scale = process.env.QT_CONTENT_SCALE === "1";
+  const statements = scale
+    ? bundle()
+    : compile([
+        ...initial(),
+        ...concepts().filter((p) => p.id === "wn-chemistry-and-matter-easy-3"),
+      ]);
   for (const statement of [...statements, ...statements])
     await sql(statement).run();
   await guest("official/packs/coverage", undefined, 401);
@@ -300,8 +308,47 @@ export async function operations({
   await m("official/packs/preview?id=linear-en1", undefined, 403);
   const queue = (await root("official/packs/coverage")).queue;
   assert.equal(queue.length, statements.length);
-  let published = 0;
+  const hidden = (await root("official/packs/preview?id=linear-hi1")).rows[0]
+    .id;
+  assert.equal((await a("official?language=hi")).rows.length, 0);
+  await a("official?language=hi&draw=10", undefined, 400);
+  await a(
+    "practice/start",
+    {
+      id: randomUUID(),
+      source: { kind: "Official", ids: [hidden] },
+      settings: {
+        title: "Staging protection",
+        subject: "",
+        topic: "",
+        unit: "",
+        subtopics: "",
+        mode: "Learning",
+        marks: 1,
+        penalty: 0,
+        pass: null,
+        minutes: 0,
+        forward: false,
+        instant: true,
+        shuffle: false,
+        mix: false,
+      },
+    },
+    404,
+  );
+  let published = 0,
+    windowStart = Date.now(),
+    inWindow = 0;
+  if (scale) assert(queue.length >= 150);
   for (const { id, title, n } of queue) {
+    if (scale && inWindow === 55) {
+      await new Promise((r) =>
+        setTimeout(r, Math.max(0, windowStart + 61500 - Date.now())),
+      );
+      inWindow = 0;
+      windowStart = Date.now();
+    }
+    inWindow++;
     const preview = await root("official/packs/preview?id=" + id);
     const cmd = {
       action: "publish",
@@ -317,6 +364,7 @@ export async function operations({
     if (!published) await root("official/review", cmd, 409);
     assert.equal((await guest("open", release)).title, title);
     published += n;
+    if (scale && inWindow % 10 === 0) console.log("scale", published);
   }
   assert.equal(
     await sql("SELECT count(*) n FROM official_bank WHERE published=1").first(
@@ -348,6 +396,108 @@ export async function operations({
       times[9].toFixed(1),
     );
   }
+  assert(
+    (await a("official?language=hi")).rows.some((r) =>
+      /[अ-ह]/.test(r.doc.title),
+    ),
+  );
+  assert(
+    (await guest("catalog?collection=Official&language=hi")).rows.length > 0,
+  );
+  assert.equal(
+    (await guest("catalog?collection=Official&language=hi&category=1")).rows
+      .length,
+    scale ? 6 : 0,
+  );
+  assert.equal(
+    (await guest("catalog?collection=Official&language=hi&category=26")).rows
+      .length,
+    0,
+  );
+  if (scale) {
+    assert(published >= 10000);
+    const sample = await a("official?language=roman&draw=50");
+    assert.equal(new Set(sample.ids).size, 50);
+    assert(
+      (await guest("catalog?collection=Official&language=roman")).rows.length >
+        0,
+    );
+    const inventory = await root("official/packs/coverage");
+    assert.equal(inventory.queue.length, 0);
+    assert.equal(inventory.live.length, queue.length);
+  }
+  const reviewed = (await a("arena/catalog")).topics.filter(
+    (t) => t.category === "Reviewed",
+  );
+  const hi = reviewed.find((t) => t.language === "hi" && t.type === "math");
+  assert(hi?.Easy >= 5);
+  const play = {
+    mode: "Math Rush",
+    category: "Reviewed",
+    topic: hi.topic,
+    difficulty: "Easy",
+    count: 5,
+    seconds: 20,
+    capacity: 1,
+    public: false,
+    lives: 3,
+    positive: 1,
+    negative: 0,
+    shuffle: false,
+    mix: true,
+    instant: false,
+  };
+  const gamePool = await a("arena/import", { settings: play });
+  assert.equal(gamePool.length, 5);
+  assert(
+    gamePool.every(
+      (q) => q.tags.includes("lang:hi") && q.difficulty === "Easy",
+    ),
+  );
+  const survival = await a("arena/import", {
+    settings: {
+      ...play,
+      mode: "Survival",
+      topic: reviewed.find((t) => !t.language && t.type === "math").topic,
+      count: 12,
+    },
+  });
+  assert.deepEqual(
+    survival.map((t) => t.difficulty),
+    ["Easy", "Medium", "Hard"].flatMap((d) => Array(4).fill(d)),
+  );
+  for (const [mode, type] of [
+    ["Quiz Battle", "single"],
+    ["Rapid Fire", "single"],
+    ["True or False", "boolean"],
+    ["Memory Match", "short"],
+    ["Word Scramble", "short"],
+    ["Code Challenge", "code"],
+  ]) {
+    const source = reviewed.find(
+      (t) => t.language === "en" && t.type === type && t.Easy >= 4,
+    );
+    assert(source, mode);
+    const course = await a("arena/import", {
+      settings: { ...play, mode, topic: source.topic, seconds: 30, count: 4 },
+    });
+    assert.equal(course.length, 4);
+    assert(
+      course.every(
+        (q) => q.tags.includes("lang:en") && q.difficulty === "Easy",
+      ),
+    );
+    assert(course.every((q) => q.type === (type === "code" ? "single" : type)));
+    if (mode === "Code Challenge") assert(course.every((q) => q.code.trim()));
+    if (mode === "Word Scramble")
+      assert(course.every((q) => /^[a-z]{3,30}$/i.test(q.answers[0])));
+    if (mode === "Memory Match")
+      assert.equal(
+        new Set(course.flatMap((q) => [q.title, ...q.answers])).size,
+        8,
+      );
+  }
+  console.log("All eight games selected compatible reviewed items");
   const js = await a("official?draw=50&category=1&level=Medium");
   assert.equal(new Set(js.ids).size, 50);
   await a("practice/start", {
@@ -395,6 +545,20 @@ export async function operations({
   const fresh = await a("official?draw=50&category=28");
   assert(!fresh.ids.some((id) => pool50.ids.includes(id)));
   await a("official?draw=50&category=28&level=Hard", undefined, 400);
+  const undo = queue.find((p) => p.id === "linear-hi1");
+  const withdrawal = {
+    id: undo.id,
+    revision: undo.revision,
+    reason,
+    confirm: true,
+  };
+  await a("official/packs/withdraw", withdrawal, 403);
+  assert.equal(
+    (await root("official/packs/withdraw", withdrawal)).withdrawn,
+    undo.n,
+  );
+  await root("official/packs/withdraw", withdrawal, 409);
+  assert(!(await a("official?language=hi")).rows.some((r) => r.id === hidden));
   console.log(
     "Staging, repeat installs, protected review, publication and fresh 50-question draws",
     published,

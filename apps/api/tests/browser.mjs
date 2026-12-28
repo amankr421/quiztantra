@@ -1,3 +1,4 @@
+import { bundle } from "../../../content/release.mjs";
 import { compile } from "../../../content/index.mjs";
 import { staffGrant } from "../../../scripts/staff-grant.mjs";
 import { TOTP } from "otpauth";
@@ -23,7 +24,14 @@ page.on("console", (m) => {
     m.type() === "error" &&
     !(m.text().includes("403") && m.location().url.includes("/staff/"))
   )
-    issues.push("console");
+    issues.push(
+      "console " +
+        (m.text().match(/status of (\d+)/)?.[1] ?? "error") +
+        " " +
+        (m.location().url.split("?")[0].includes("official/")
+          ? "official"
+          : "other"),
+    );
 });
 page.setDefaultTimeout(12000);
 const email = "staff@example.test",
@@ -449,7 +457,8 @@ try {
     ).first("n"),
     4,
   );
-  for (const s of compile()) await sql(s).run();
+  const expanded = process.env.QT_CONTENT_BROWSER === "1";
+  for (const s of expanded ? bundle() : compile()) await sql(s).run();
   await go("/admin?view=bank");
   await page.getByText(/Official coverage ·/).click();
   await page.getByLabel("Staged test").selectOption("linear-hi1");
@@ -466,6 +475,44 @@ try {
   page.on("dialog", approve);
   await click("Approve and publish test");
   await page.getByRole("link", { name: "Open published test" }).waitFor();
+  await page.getByText("Bulk review and withdrawal").click();
+  if (expanded) {
+    await page
+      .locator(".pack-review")
+      .getByLabel("Language", { exact: true })
+      .selectOption("roman");
+  }
+  await page.getByLabel("Review category").selectOption(expanded ? "4" : "6");
+  await click("Select visible packs");
+  await click("Validate selected");
+  await page
+    .getByText(/30 questions passed automated checks. 0 packs rejected/)
+    .waitFor();
+  if (expanded) await check("bulk-review");
+  await click("Approve and publish selected (3)");
+  await page.getByText(/3 tests published. 30 questions approved/).waitFor();
+  if (expanded) {
+    const chooser = await page.context().newPage();
+    await chooser.goto(origin + "/practice/new");
+    await chooser.getByLabel("Question source").selectOption("Official");
+    await chooser
+      .getByLabel("Category or topic", { exact: true })
+      .selectOption("4");
+    await chooser.getByLabel("Language", { exact: true }).selectOption("roman");
+    await chooser.getByRole("button", { name: "Choose a fresh set" }).click();
+    await chooser.getByText("10 / 100 selected").waitFor();
+    await chooser.setViewportSize({ width: 390, height: 844 });
+    await chooser.screenshot({
+      path: ".cache/phase3/practice-roman.png",
+      fullPage: true,
+    });
+    await chooser.close();
+  }
+  await page.getByRole("button", { name: "Withdraw pack" }).first().click();
+  await page
+    .getByText(/Withdrawn:/)
+    .first()
+    .waitFor();
   page.off("dialog", approve);
   await go("/practice/new");
   await page.getByLabel("Question source").selectOption("Official");
@@ -473,6 +520,7 @@ try {
     .getByLabel("Category or topic", { exact: true })
     .selectOption("28");
   await page.getByLabel("Difficulty", { exact: true }).selectOption("Easy");
+  await page.getByLabel("Language", { exact: true }).selectOption("hi");
   await click("Choose a fresh set");
   await page.getByText("10 / 100 selected").waitFor();
   await check("official-practice");
@@ -520,6 +568,7 @@ try {
   await fill("Confirm password", newPass);
   await click("Reset password");
   await page.getByText(/Password updated/).waitFor();
+  if (issues.length) console.error(issues);
   assert.deepEqual(issues, []);
   console.log(
     "Browser registration, verification, login, edit, MFA, admin actions, logout and recovery passed",

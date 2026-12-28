@@ -1,3 +1,4 @@
+import { ContentLanguage } from "@/components/ContentLanguage";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -5,6 +6,9 @@ import { api, client, useSession } from "@/lib/session";
 import { Run } from "@/studio/Controls";
 import type { Question } from "@/studio/shared";
 type Pack = {
+  name: string;
+  category: number;
+  revision: string;
   id: string;
   title: string;
   difficulty: string;
@@ -14,6 +18,12 @@ type Pack = {
   penalty: number;
 };
 type Report = {
+  staged: {
+    category: number;
+    difficulty: string;
+    language: string;
+    n: number;
+  }[];
   tests: number;
   counts: {
     id: number;
@@ -26,11 +36,17 @@ type Report = {
     format: string;
   }[];
   queue: Pack[];
+  live: Pick<Pack, "title" | "id" | "revision" | "category" | "name">[];
 };
 export default function Packs() {
   const user = useSession();
   const [selected, select] = useState<Pack>(),
     [release, show] = useState("");
+  const [language, setLanguage] = useState("");
+  const [category, filter] = useState(""),
+    [checked, choose] = useState<string[]>([]),
+    [status, say] = useState(""),
+    [busy, lock] = useState(false);
   const report = useQuery({
     queryKey: ["official-coverage"],
     queryFn: () => api<Report>("official/packs/coverage"),
@@ -48,6 +64,103 @@ export default function Packs() {
   });
   const data = report.data;
   if (!data) return <p>{report.error?.message ?? "Checking coverage…"}</p>;
+  const scope = data.queue.filter(
+    (p) =>
+      (!category || String(p.category) === category) &&
+      (!language || p.language === language),
+  );
+  const selectedPacks = scope.filter((p) => checked.includes(p.id));
+  const validate = async (p: Pack) => {
+    const check = await api<{ revision: string; rows: { id: string }[] }>(
+      "official/packs/validate?id=" + encodeURIComponent(p.id),
+    );
+    if (check.revision !== p.revision || check.rows.length !== p.n)
+      throw Error("Pack changed. Review again.");
+    return check;
+  };
+  async function preflight() {
+    lock(true);
+    const invalid: string[] = [];
+    let passed = 0;
+    try {
+      for (const p of selectedPacks) {
+        say("Checking " + p.title);
+        try {
+          await validate(p);
+          passed += p.n;
+        } catch (e) {
+          invalid.push(p.title + " — " + (e as Error).message);
+        }
+      }
+      say(
+        passed +
+          " questions passed automated checks. " +
+          invalid.length +
+          " packs rejected. " +
+          invalid.join(" · "),
+      );
+    } finally {
+      lock(false);
+    }
+  }
+  async function bulk() {
+    if (busy || !selectedPacks.length) return;
+    const n = selectedPacks.reduce((s, p) => s + p.n, 0);
+    const reason = prompt(
+      "Review reason and source checks (4–300 characters)",
+    )?.trim();
+    if (!reason) return;
+    if (reason.length < 4 || reason.length > 300) {
+      say("Enter a reason of 4–300 characters.");
+      return;
+    }
+    if (
+      !confirm(
+        "I have reviewed all selected tests, answers and distribution rights. Approve and publicly release " +
+          n +
+          " questions across " +
+          selectedPacks.length +
+          " tests? Each test commits separately.",
+      )
+    )
+      return;
+    lock(true);
+    select(undefined);
+    let done = 0;
+    try {
+      for (const p of selectedPacks) {
+        if (done && selectedPacks.length > 30)
+          await new Promise((resolve) => setTimeout(resolve, 1100));
+        say("Validating " + p.title + " · " + done + " published");
+        const check = await validate(p);
+        const result = await api<{ release: string }>("official/review", {
+          action: "publish",
+          pack: { id: p.id, revision: p.revision },
+          title: p.title,
+          reason,
+          confirm: true,
+          items: check.rows.map(({ id }) => ({ id, version: 1 })),
+        });
+        show(result.release);
+        done++;
+        choose((old) => old.filter((id) => id !== p.id));
+      }
+      say(done + " tests published. " + n + " questions approved.");
+    } catch (e) {
+      say(
+        done +
+          " tests published. Stopped at " +
+          selectedPacks[done]?.title +
+          ". " +
+          (e as Error).message,
+      );
+    } finally {
+      lock(false);
+      await client.invalidateQueries({
+        predicate: (query) => query.queryKey[0] !== "pack",
+      });
+    }
+  }
   const total = data.counts.reduce((n, t) => n + t.total, 0);
   const published = data.counts.reduce((n, t) => n + (t.published ?? 0), 0);
   return (
@@ -57,7 +170,8 @@ export default function Packs() {
       </summary>
       <p>
         {total} active questions · {total - published} unpublished ·{" "}
-        {data.queue.length} staged packs on this page
+        {data.queue.length} staged packs ·{" "}
+        {data.queue.reduce((s, p) => s + p.n, 0)} pending questions
       </p>
       <details>
         <summary>Topic, language, difficulty and format</summary>
@@ -94,8 +208,171 @@ export default function Packs() {
           </table>
         </div>
       </details>
+      <details>
+        <summary>Coverage gaps by topic</summary>
+        {Array.from(new Set(data.counts.map((t) => t.id))).map((id) => {
+          const rows = data.counts.filter((t) => t.id === id);
+          const waiting = data.staged.filter((p) => p.category === id);
+          const live = rows.reduce((n, t) => n + (t.published ?? 0), 0);
+          const absent = [
+            ...["Easy", "Medium", "Hard"].filter(
+              (level) => !rows.some((t) => t.published && t.level === level),
+            ),
+            ...["en", "hi", "roman"].filter(
+              (lang) => !rows.some((t) => t.published && t.language === lang),
+            ),
+          ];
+          return (
+            <p key={id}>
+              <strong>{rows[0]?.name}</strong> · {live} published{" "}
+              {live < 100 ? "(below 100)" : ""} ·{" "}
+              {waiting.reduce((n, p) => n + p.n, 0)} staged.{" "}
+              {waiting.length > 0 && (
+                <small>
+                  {waiting
+                    .map((t) => t.language + " " + t.difficulty + " " + t.n)
+                    .join(" · ")}
+                  .{" "}
+                </small>
+              )}
+              {absent.length
+                ? "Missing from publication: " + absent.join(", ")
+                : ""}
+            </p>
+          );
+        })}
+      </details>
+      {user.data?.role === "super_admin" && (
+        <details>
+          <summary>Bulk review and withdrawal</summary>
+          <fieldset disabled={busy} style={{ minWidth: 0 }}>
+            <ContentLanguage
+              value={language}
+              set={(v) => {
+                setLanguage(v);
+                choose([]);
+                select(undefined);
+              }}
+            />
+            <label>
+              Review category
+              <select
+                style={{ maxWidth: "100%" }}
+                value={category}
+                onChange={(e) => {
+                  filter(e.target.value);
+                  choose([]);
+                  select(undefined);
+                }}
+              >
+                <option value="">All categories</option>
+                {Array.from(
+                  new Map(
+                    [...data.queue, ...data.live].map((t) => [
+                      t.category,
+                      t.name,
+                    ]),
+                  ),
+                ).map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p>
+              Review answers and rights before approval. Automatic checks cover
+              structure, versions, topics and duplicates. Publication stops on
+              the first error. Completed tests remain published.
+            </p>
+            <button
+              type="button"
+              onClick={() => choose(scope.map((p) => p.id))}
+            >
+              Select visible packs
+            </button>{" "}
+            <button type="button" onClick={() => choose([])}>
+              Clear packs
+            </button>
+            <div style={{ maxHeight: 320, overflow: "auto" }}>
+              {scope.map((p) => (
+                <div key={p.id}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={checked.includes(p.id)}
+                      onChange={(e) =>
+                        choose(
+                          e.target.checked
+                            ? [...checked, p.id]
+                            : checked.filter((id) => id !== p.id),
+                        )
+                      }
+                    />
+                    {p.title} · {p.language} · {p.n}
+                  </label>{" "}
+                  <button type="button" onClick={() => select(p)}>
+                    Preview
+                  </button>
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              disabled={!selectedPacks.length}
+              onClick={() => void preflight()}
+            >
+              Validate selected
+            </button>{" "}
+            <button
+              type="button"
+              disabled={!selectedPacks.length}
+              onClick={() => void bulk()}
+            >
+              Approve and publish selected ({selectedPacks.length})
+            </button>
+            <p role="status">{status}</p>
+            {data.live
+              .filter((p) => !category || String(p.category) === category)
+              .map((p) => (
+                <p key={p.id}>
+                  {p.title}{" "}
+                  <Run
+                    run={async () => {
+                      const reason = prompt(
+                        "Reason for withdrawing this pack (4–300 characters)",
+                      )?.trim();
+                      if (
+                        !reason ||
+                        !confirm(
+                          "Withdraw " +
+                            p.title +
+                            " and linked public tests? Existing attempts remain.",
+                        )
+                      )
+                        return;
+                      await api("official/packs/withdraw", {
+                        id: p.id,
+                        revision: p.revision,
+                        confirm: true,
+                        reason,
+                      });
+                      show("");
+                      say("Withdrawn: " + p.title);
+                      await client.invalidateQueries({
+                        predicate: (query) => query.queryKey[0] !== "pack",
+                      });
+                    }}
+                  >
+                    Withdraw pack
+                  </Run>
+                </p>
+              ))}
+          </fieldset>
+        </details>
+      )}
       {release && <Link to={"/share/" + release}>Open published test</Link>}
-      {user.data?.role === "super_admin" && data.queue.length > 0 && (
+      {user.data?.role === "super_admin" && !busy && data.queue.length > 0 && (
         <>
           <label>
             Staged test
@@ -107,7 +384,7 @@ export default function Packs() {
               }
             >
               <option value="">Select for review</option>
-              {data.queue.map((p) => (
+              {scope.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.title} · {p.n}
                 </option>
@@ -164,7 +441,9 @@ export default function Packs() {
                   );
                   select(undefined);
                   show(result.release);
-                  await client.invalidateQueries();
+                  await client.invalidateQueries({
+                    predicate: (query) => query.queryKey[0] !== "pack",
+                  });
                 }}
               >
                 Approve and publish test

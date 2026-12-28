@@ -174,6 +174,10 @@ app.get("/works", async (c) => {
     ...(bank ? [] : [uid, p.kind === "quiz" ? "quiz" : "question"]),
     p.archived === "1" ? 1 : 0,
   ];
+  if (bank && p.language) {
+    where.push("w.content_language=?");
+    args.push(p.language);
+  }
   for (const key of ["type", "difficulty"] as const)
     if (p[key]) {
       where.push("json_extract(w.doc,'$." + key + "')=?");
@@ -611,6 +615,7 @@ app.get("/catalog", async (c) => {
  WHERE ` +
       where +
       ` AND (?!='Official' OR r.official=1) AND (?!='Community' OR r.official=0) AND (?!='Saved' OR saved=1)
+ AND (?='' OR (r.official=1 AND EXISTS(SELECT 1 FROM official_tests ot WHERE ot.work=r.work) AND NOT EXISTS(SELECT 1 FROM official_tests ot JOIN official_bank ob ON ob.id=ot.source WHERE ot.work=r.work AND ob.content_language<>?)))
  AND (?=0 OR json_extract(v.doc,'$.category') IN (WITH RECURSIVE branch(id) AS (SELECT ? UNION ALL SELECT t.id FROM taxonomy t JOIN branch b ON t.parent=b.id) SELECT id FROM branch))
  AND (?='' OR json_extract(v.doc,'$.difficulty')=?)
  AND (?='' OR w.kind=?) AND (?='' OR r.state=? OR (?='reported' AND EXISTS(SELECT 1 FROM reports WHERE release=r.id AND resolution IS NULL))) AND instr(lower(json_extract(v.doc,'$.title')),?) ORDER BY r.rowid DESC LIMIT 11 OFFSET ?`,
@@ -618,6 +623,8 @@ app.get("/catalog", async (c) => {
     collection,
     collection,
     collection,
+    query.language || "",
+    query.language || "",
     category,
     category,
     level,

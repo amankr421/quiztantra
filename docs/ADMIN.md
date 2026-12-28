@@ -1,6 +1,6 @@
 # QuizTantra operator handbook · Phase 9.1
 
-Phase 10 adds **Bank → Official coverage**. See [pack review](CONTENT.md) for local staging, Super Admin confirmation, verification and withdrawal. The queue shows up to 100 pending packs at once. Staged material is excluded from active question totals.
+Phase 10 adds **Bank → Official coverage**. See [pack review](CONTENT.md) for local staging, Super Admin confirmation, verification and withdrawal. The summary includes the complete pending manifest, with question bodies retrieved one pack at a time. Filter **Bulk review and withdrawal** by category and language before selecting packs. **Validate selected** is read-only. **Approve and publish selected** requires explicit confirmation and recent MFA. **Withdraw pack** records a reason, removes the source items from public selection and recalls linked tests. Staged material is excluded from active question totals.
 
 Returning operators should use [Admin Login](http://localhost:8787/admin/login). An existing owner does not need to run bootstrap again. The public form has no setup or replacement controls.
 

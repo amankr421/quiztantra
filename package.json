@@ -10,6 +10,8 @@
     "e2e": "npm run e2e -w apps/web",
     "format": "npm run format --workspaces --if-present && prettier --write packages/validation scripts/*.mjs apps/api/tests",
     "ai:setup": "node scripts/setup-ai.mjs",
+    "content:verify": "node apps/api/tests/content-release.mjs",
+    "content:ledger": "node scripts/content-report.mjs --ledger",
     "content:report": "node scripts/content-report.mjs",
     "content:build": "node scripts/content.mjs",
     "content:stage": "node scripts/content.mjs --local",

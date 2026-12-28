@@ -1,6 +1,15 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { type App, type C, requireUser, sql, ok, refuse } from "./core";
+import {
+  type App,
+  type C,
+  requireUser,
+  limit,
+  body,
+  sql,
+  ok,
+  refuse,
+} from "./core";
 import { digest } from "./security";
 import { fp, validTerms } from "./studio";
 import { question } from "../../../packages/validation/studio";
@@ -13,21 +22,32 @@ const authorize = (c: C) => {
 };
 app.get("/coverage", async (c) => {
   requireUser(c, "operations.read");
-  const [counts, queue, tests] = await c.env.DB.batch([
+  const [counts, queue, tests, live, staged] = await c.env.DB.batch([
     sql(
       c,
       `SELECT t.name,t.id,json_extract(b.doc,'$.difficulty') level,json_extract(b.doc,'$.type') format,
- CASE WHEN instr(','||json_extract(b.doc,'$.tags')||',',',lang:hi,') THEN 'hi' WHEN instr(','||json_extract(b.doc,'$.tags')||',',',lang:en,') THEN 'en' ELSE 'unknown' END language,
+ b.content_language language,
  count(b.id) total,sum(b.published) published,count(b.reviewer) approved
  FROM taxonomy t LEFT JOIN official_bank b ON json_extract(b.doc,'$.category')=t.id AND b.archived=0 WHERE t.retired=0 GROUP BY t.id,level,format,language ORDER BY t.id`,
     ),
     sql(
       c,
-      "SELECT id,title,language,difficulty,minutes,penalty,json_array_length(payload) n FROM content_packs WHERE published_work IS NULL ORDER BY id LIMIT 100",
+      "SELECT p.id,p.title,p.language,p.difficulty,p.minutes,p.penalty,p.revision,p.category,t.name,json_array_length(p.payload) n FROM content_packs p JOIN taxonomy t ON t.id=p.category WHERE published_work IS NULL ORDER BY p.id",
     ),
     sql(c, "SELECT count(*) n FROM releases WHERE official=1 AND state='live'"),
+    sql(
+      c,
+      "SELECT p.id,p.revision,p.title,p.category,t.name FROM content_packs p JOIN taxonomy t ON t.id=p.category JOIN releases r ON r.work=p.published_work WHERE r.official=1 AND r.state='live' ORDER BY p.id",
+    ),
+    sql(
+      c,
+      `SELECT json_extract(j.value,'$.doc.category') category,p.difficulty,p.language,count(*) n
+ FROM content_packs p JOIN json_each(p.payload) j WHERE p.published_work IS NULL GROUP BY 1,2,3`,
+    ),
   ]);
   return ok(c, {
+    staged: staged!.results,
+    live: live!.results,
     counts: counts!.results,
     queue: queue!.results,
     tests: (tests!.results[0] as { n: number }).n,
@@ -80,8 +100,15 @@ export async function pack(c: C, id: string) {
     if (
       keys.has(r.id) ||
       keys.has(r.fingerprint) ||
-      r.doc.category !== p.category ||
+      (r.doc.category !== p.category &&
+        !(p.category === 22 && p.id.startsWith("cross-"))) ||
       r.doc.difficulty !== p.difficulty ||
+      r.doc.explanation.trim().length < 12 ||
+      !r.doc.source.trim() ||
+      r.doc.answers.some(
+        (a) =>
+          a.trim().toLowerCase() === r.doc.explanation.trim().toLowerCase(),
+      ) ||
       !r.doc.tags.split(",").includes("lang:" + p.language) ||
       (await fp(r.doc)) !== r.fingerprint
     )
@@ -99,11 +126,55 @@ export async function pack(c: C, id: string) {
     refuse(409, "This pack overlaps an existing question.");
   return { ...p, rows };
 }
+app.get("/validate", async (c) => {
+  const p = await pack(c, c.req.query("id") ?? "");
+  return ok(c, {
+    revision: p.revision,
+    rows: p.rows.map(({ id }) => ({ id })),
+  });
+});
 app.get("/preview", async (c) => {
   const p = await pack(c, c.req.query("id") ?? "");
   return ok(c, {
     revision: p.revision,
     rows: p.rows.map((r) => ({ id: r.id, doc: r.doc })),
   });
+});
+app.post("/withdraw", async (c) => {
+  const u = authorize(c);
+  await limit(c, "official-review", u.id, 60, 60);
+  const x = await body(
+    c,
+    z.strictObject({
+      id: z.string().max(100),
+      revision: z.string().length(64),
+      reason: z.string().trim().min(4).max(300),
+      confirm: z.literal(true),
+    }),
+  );
+  const result = await c.env.DB.batch([
+    sql(
+      c,
+      `INSERT INTO audit(actor,action,detail,reason)
+ SELECT ?,'official_withdraw',json_object('pack',p.id,'work',p.published_work,'revision',p.revision),?
+ FROM content_packs p WHERE id=? AND revision=? AND EXISTS(SELECT 1 FROM releases WHERE work=p.published_work AND state='live' AND official=1)
+ AND EXISTS(SELECT 1 FROM sessions WHERE id=? AND mfa=1 AND strong_at>=unixepoch()-600 AND expires_at>unixepoch())`,
+      u.id,
+      x.reason,
+      x.id,
+      x.revision,
+      u.session,
+    ),
+    sql(
+      c,
+      `UPDATE official_bank SET published=0 WHERE changes()>0 AND published=1 AND id IN
+ (SELECT source FROM official_tests JOIN content_packs ON published_work=work WHERE content_packs.id=? AND revision=?) RETURNING id`,
+      x.id,
+      x.revision,
+    ),
+  ]);
+  if (!result[1]!.results.length)
+    refuse(409, "Already withdrawn or no longer current.");
+  return ok(c, { withdrawn: result[1]!.results.length });
 });
 export default app;

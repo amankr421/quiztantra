@@ -80,7 +80,16 @@ export type Catalog = {
     size: number;
   }[];
   drafts: (Omit<Draft, "doc"> & { title: string })[];
-  topics: { category: string; topic: string; size: number; type: string }[];
+  topics: {
+    language?: string;
+    Easy?: number;
+    Medium?: number;
+    Hard?: number;
+    category: string;
+    topic: string;
+    size: number;
+    type: string;
+  }[];
 };
 export type RecordRow = {
   mode: Mode;

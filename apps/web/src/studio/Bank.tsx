@@ -1,3 +1,4 @@
+import { ContentLanguage } from "@/components/ContentLanguage";
 import { useState, lazy, Suspense } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, useSession } from "@/lib/session";
@@ -192,6 +193,7 @@ export function Bank({
     [notice, say] = useState("");
   const [selection, select] = useState<string[]>([]);
   const [published, showRelease] = useState("");
+  const [language, setLanguage] = useState("");
   const [filters, filter] = useState({
     q: "",
     difficulty: "All levels",
@@ -207,6 +209,7 @@ export function Bank({
   const args = new URLSearchParams({
     q,
     bank: official ? "official" : "personal",
+    language: official ? language : "",
     kind: quizzes ? "quiz" : "question",
     difficulty: levels.includes(difficulty as Question["difficulty"])
       ? difficulty
@@ -427,6 +430,15 @@ export function Bank({
           value={category}
           set={(category) => update({ category })}
         />
+        {official && (
+          <ContentLanguage
+            value={language}
+            set={(v) => {
+              setLanguage(v);
+              update({});
+            }}
+          />
+        )}
         <Select
           label="Level"
           value={difficulty}

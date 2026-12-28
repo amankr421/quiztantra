@@ -6,6 +6,7 @@ import {
 } from "../../../packages/validation/arena";
 import {
   modes,
+  survival,
   compatibility,
   type Settings,
 } from "../../../packages/validation/arcade";
@@ -76,24 +77,51 @@ const pool = ` FROM official_bank b JOIN taxonomy t ON t.id=json_extract(b.doc,'
  AND json_extract(doc,'$.type') IN ('single','short','boolean')`;
 const gameType =
   "CASE WHEN json_extract(doc,'$.type')='single' AND json_extract(doc,'$.code')<>'' THEN 'code' WHEN json_extract(doc,'$.type')='single' AND instr(','||lower(replace(json_extract(doc,'$.tags'),' ',''))||',',',math,')>0 THEN 'math' ELSE json_extract(doc,'$.type') END";
-const topic = "substr(t.name,1,38)||' # '||t.id||' '||" + gameType;
+const topic = "substr(t.name,1,35)||' # '||t.id||' '||" + gameType;
+const localized = topic + "||' · '||b.content_language";
+const levelsSQL = ["Easy", "Medium", "Hard"]
+  .map(
+    (level) =>
+      "min(60,sum(json_extract(doc,'$.difficulty')='" + level + "')) " + level,
+  )
+  .join(",");
 export async function collections(c: C) {
   return (
     await sql(
       c,
-      `SELECT 'Reviewed' category,${topic} topic,min(60,count(*)) size,${gameType} type${pool} GROUP BY t.id,type ORDER BY t.position,t.name LIMIT 150`,
+      `SELECT 'Reviewed' category,${topic} topic,min(60,count(*)) size,${gameType} type,'' language,${levelsSQL}${pool} GROUP BY t.id,type UNION ALL SELECT 'Reviewed',${localized},min(60,count(*)),${gameType} type,b.content_language,${levelsSQL}${pool} AND b.content_language<>'unknown' GROUP BY t.id,type,b.content_language ORDER BY topic LIMIT 600`,
     ).all()
   ).results;
 }
 export async function curated(c: C, s: Settings) {
   if (s.category !== "Reviewed") return null;
+  const match =
+    pool +
+    " AND " +
+    (/ · (en|hi|roman)$/.test(s.topic) ? localized : topic) +
+    "=?";
+  const select =
+    s.mode === survival
+      ? "SELECT doc FROM official_bank WHERE id IN (SELECT b.id" +
+        match +
+        " ORDER BY row_number() OVER (PARTITION BY json_extract(doc,'$.difficulty') ORDER BY random()) LIMIT ?)"
+      : "SELECT doc FROM official_bank WHERE id IN (SELECT b.id" +
+        match +
+        " AND json_extract(doc,'$.difficulty')=? ORDER BY random() LIMIT ?) ORDER BY random()";
   const rows = await sql(
     c,
-    "SELECT doc" + pool + " AND " + topic + "=? ORDER BY random() LIMIT ?",
+    select,
     s.topic,
+    ...(s.mode === survival ? [] : [s.difficulty]),
     s.count,
   ).all<{ doc: string }>();
   const qs = rows.results.map((r) => JSON.parse(r.doc) as Question);
+  if (s.mode === survival) {
+    const order = ["Easy", "Medium", "Hard"];
+    qs.sort(
+      (a, b) => order.indexOf(a.difficulty) - order.indexOf(b.difficulty),
+    );
+  }
   const error = compatibility(s.mode, qs);
   if (qs.length !== s.count || error)
     refuse(400, error || "Choose a smaller set or reload available topics.");

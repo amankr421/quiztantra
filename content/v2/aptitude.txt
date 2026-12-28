@@ -1,0 +1,33 @@
+# Working with quantities|Easy
+A receipt lists three notebooks at ₹18 each and one ₹6 pen. What is the bill in rupees?|60|Multiply 3 × 18 to get 54. Add 6 for the pen.
+A bag contains 4 brass keys and 6 steel keys. What percentage are brass?|40|The denominator is all ten keys. 4 ÷ 10 × 100 gives 40.
+A notice dated Monday says the office opens again exactly 10 days later. How many days after the following Monday is that?|3|One full week uses seven days. The remainder is three days.
+A worker finishes 9 identical forms in 27 minutes at a constant pace. How many minutes does one form take?|3|Divide elapsed time by the number of completed forms, 27 ÷ 9.
+A scale represents 2 km by 5 cm. What distance in kilometres does 15 cm represent?|6|The map segment is three times as long. Multiply 2 by 3.
+A sealed crate weighs 23 kg. The empty crate weighs 3 kg and holds four equally heavy boxes. How many kilograms does each box weigh?|5|Subtract the crate mass before sharing the 20 kg equally among four boxes.
+A tank fills from 12 L to 39 L. How many litres were added if there was no leak?|27|The increase is the final amount minus the starting amount, 39 − 12.
+A price of ₹960 includes a ₹60 delivery charge. How much did the goods alone cost in rupees?|900|Delivery is a separate component of the total. Subtract 60 from 960.
+A rectangular garden is 9 m long and 5 m wide. A fence covers the entire boundary except a 2 m gate. Find the metres of fencing.|26|The perimeter is 2 × (9 + 5) = 28. Exclude the two-metre gate.
+How many complete groups of eight fit into a queue of 67 people?|8|Eight groups use 64 places. The three remaining people cannot form another full group.
+# Applied arithmetic|Medium
+An item marked ₹800 gets a 20% discount, followed by a 5% fee on the discounted price. Find the final charge in rupees.|672|The discounted price is 640. Five percent of that is 32, for a total of 672.
+A bus covers 60 km at 30 km/h and returns at 60 km/h without stopping. Find the average speed in km/h for the entire trip.|40|The legs take two hours and one hour. Divide 120 km by three hours.
+₹900 is divided in the ratio 2 to 3 to 5. How many rupees separate the largest and smallest shares?|270|Ten parts make 900, so one part is 90. The gap is three parts.
+A 30-litre solution contains 20% salt by volume. Assuming volumes add, how many litres of water bring it to 15% salt?|10|The salt volume stays at six litres. At 15 percent this requires 40 litres in total.
+A clock loses 4 minutes every 6 real hours. After 36 real hours, how many minutes slow is it if it began on time?|24|There are six full intervals. Each contributes a four-minute loss.
+The average of seven scores is 64. A score of 52 is replaced by 80. Find the new average.|68|The total increases by 28. Spread over seven scores that increases the average by four.
+A pair of trains approach each other at 54 and 72 km/h. From 63 km apart, how many minutes until they meet?|30|Their separation decreases by 126 km each hour. Covering 63 km takes half an hour.
+An office has enough paper for 18 staff for 20 days. At equal daily use per person, how many days will it last for 24 staff?|15|The stock represents 360 staff-days. Divide by 24 staff.
+A hall has 15 rows. The first row has 10 seats and each next row has two more. How many seats are in the last row?|38|There are fourteen increases between fifteen rows. Add 14 × 2 to 10.
+A square has area 196 square centimetres. Find the perimeter in centimetres.|56|The positive square root gives a side of 14. Four sides total 56.
+# Multi-step reasoning|Hard
+A shop sells two appliances for ₹1,200 each. On one it gains 20% of cost and on the other it loses 20% of cost. What is the overall loss in rupees?|100|The costs are 1200 ÷ 1.2 = 1000 and 1200 ÷ 0.8 = 1500. Total receipts are 2400 against 2500 spent.
+Pipes A and B fill an empty tank separately in 6 and 8 hours. A leak empties a full tank in 24 hours. With constant rates and all three open, how many hours will filling take?|4|The hourly fraction is 4/24 + 3/24 − 1/24 = 6/24. Its reciprocal is four hours.
+A can finish a job in 12 days and B in 18. They work together for 4 days, then A leaves. How many more days does B need?|8|Together they complete 5/36 per day. After four days 16/36 remains. Multiply by 18 days per full job.
+A train takes 12 seconds to pass a pole and 32 seconds to clear a 300 m platform. Assuming constant speed, find the train length in metres.|180|The extra 20 seconds cover the 300 m platform, so speed is 15 m/s. The pole time corresponds to 12 × 15 metres.
+An election has two candidates and 1,200 ballots. Ten percent are invalid. The winner gets 55% of valid ballots. What is the winning margin in votes?|108|There are 1080 valid votes. The difference between 55 percent and 45 percent is ten percent of 1080.
+A container holds 40 litres of milk. Remove 10 litres and replace it with water, mix thoroughly, then repeat once. How many litres of milk remain?|22.5|Each operation keeps three quarters of the current milk. The remaining amount is 40 × 0.75 × 0.75.
+A savings balance earns 10% compounded annually. Interest in the second year alone is ₹330. Find the original deposit in rupees without other transactions.|3000|The balance entering year two is 330 ÷ 0.1 = 3300. Divide by 1.1 to reverse the first year.
+A person walks 6 km south, 8 km east, then 12 km north. How far in kilometres is the endpoint from the starting point in a straight line?|10|Net displacement is 6 km north and 8 km east. The squared length is 36 + 64 = 100.
+A candidate earns 3 per correct answer, loses 1 per incorrect answer and skips 5 of 50 questions. The score is 91. How many were correct?|34|There are 45 attempts. With c correct, 3c − (45 − c) = 91, so 4c = 136.
+A bell rings every 18 minutes and another every 24 minutes. Starting together at 9 am, how many more times do they coincide up to and including 3 pm?|5|The least common multiple is 72 minutes. Six hours give 360 minutes, containing five complete intervals.

@@ -20,6 +20,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run db:migrate
+      - run: npm run content:verify
       - run: npm run integration
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e

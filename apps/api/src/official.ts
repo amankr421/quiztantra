@@ -38,6 +38,13 @@ app.get("/", async (c) => {
     where.push("json_extract(doc,'$.difficulty')=?");
     args.push(difficulty);
   }
+  const language = c.req.query("language") || "";
+  if (language) {
+    if (!["en", "hi", "roman"].includes(language))
+      refuse(400, "Invalid language.");
+    where.push("content_language=?");
+    args.push(language);
+  }
   const q = (c.req.query("q") ?? "").trim().slice(0, 120);
   if (q) {
     where.push("instr(lower(json_extract(doc,'$.title')),?)");
@@ -209,7 +216,7 @@ app.post("/review", async (c) => {
       marks: q.marks,
     }));
     const doc = quiz.parse({
-      ...blankQuiz(questions[0]!.category),
+      ...blankQuiz(batch?.category ?? questions[0]!.category),
       difficulty: questions[0]!.difficulty,
       title: x.title,
       access: "public",
@@ -222,7 +229,9 @@ app.post("/review", async (c) => {
             instructions:
               batch.language === "hi"
                 ? "सभी प्रश्न हल करें। संख्यात्मक उत्तर में केवल संख्या लिखें। जमा करने के बाद समाधान देखें।"
-                : "Attempt all questions. For numerical responses enter only the number. Review worked solutions after submission.",
+                : batch.language === "roman"
+                  ? "Sabhi sawaal hal karein. Sankhya wale uttar mein sirf sankhya likhein. Jama karne ke baad hal dekhein."
+                  : "Attempt all questions. For numerical responses enter only the number. Review worked solutions after submission.",
           }
         : {}),
       attempts: 100,
