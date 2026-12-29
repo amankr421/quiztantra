@@ -110,7 +110,20 @@ export async function exams({ a, b, guest, id, q, quiz, sql }) {
   assert.ok(!v.summary && !v.review);
   assert.equal((await b("exams/history")).rows[0].summary, null);
   await b("exams/release", { attempt: v.state.id }, 404);
+  const withheld = {
+    action: "review",
+    ref: "e:" + v.state.id + ":0",
+    reveal: true,
+  };
+  await b("learning/card", withheld, 404);
+  assert.ok(
+    !(await b("learning/history")).rows.some(
+      (r) => r.key === "e:" + v.state.id,
+    ),
+  );
   await a("exams/release", { attempt: v.state.id });
+  assert.ok((await b("learning/card", withheld)).answers.length);
+  await a("learning/card", withheld, 404);
   assert.ok((await read(v)).review[0].explanation);
   release = await publish({ feedback: "instant", forward: false });
   v = await start();

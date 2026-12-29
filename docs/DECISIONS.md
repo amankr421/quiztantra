@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 11 · Private learning records
+
+Derive learning evidence from the student's existing session snapshots and original marking rubric. Use the authenticated Worker to authorize each read and recheck release before grading an independent revision. Keep one revision reference per session and presentation position so shuffled responses and repeated questions retain their own context. Use conditional card versions and D1 batches for retry history. Keep gaming rewards separate from academic denominators. Calculate local calendar periods with IANA time zones and fixed elapsed intervals for revision. Reports are browser downloads with no public report endpoint. No additional provider, model or dependency.
+
 ## Phase 10 · Public test discovery
 
 Discover official papers through the same live-release and time-window checks as the library. Group existing taxonomy IDs without rewriting bank records. Whole-test counts use immutable release items. Keep vocabulary separately accessible and link to the same instructions and attempt engine. Reuse compatible reviewed arithmetic questions for the UTC challenge when available.

@@ -225,6 +225,47 @@ try {
   );
   expect(r.elapsed).toBe(60);
   expect(r.score).toBe(1);
+  await p
+    .getByRole("link", { name: "Bookmark or add revision notes" })
+    .first()
+    .click();
+  await p.getByLabel("Bookmark question", { exact: true }).check();
+  await p.getByLabel("Private revision note").fill("Synthetic note");
+  await click("Save bookmark and note");
+  await see("Saved.");
+  await p.goto(origin + "/bookmarks");
+  await see("Synthetic note");
+  await p.goto(origin + "/revision");
+  await p
+    .getByRole("combobox", { name: "Show", exact: true })
+    .selectOption("Incorrect");
+  await click("Review question");
+  await p.getByRole("radio").first().click();
+  await click("Check retry");
+  await see("Correct retry");
+  await click("Mark understood");
+  await see("resolved");
+  await p.goto(origin + "/goals");
+  await p.getByLabel("Target", { exact: true }).fill("1");
+  await p
+    .getByRole("combobox", { name: "Metric", exact: true })
+    .selectOption("Mistakes resolved");
+  await click("Create goal");
+  await see("1 / 1 · Complete");
+  await p.goto(origin + "/analytics");
+  await click("Volume");
+  await fit();
+  await p.goto(origin + "/progress");
+  const [download] = await Promise.all([
+    p.waitForEvent("download"),
+    click("Download CSV"),
+  ]);
+  const exported = await readFile(await download.path(), "utf8");
+  expect(exported).toContain("Set 50");
+  expect(exported).not.toContain("Synthetic note");
+  console.log(
+    "Review bookmarks, private notes, retries, goals, chart controls and report privacy passed",
+  );
   console.log(
     "Background expiry, pause, lock, mobile, PDF, PNG, private sharing and retry passed",
   );

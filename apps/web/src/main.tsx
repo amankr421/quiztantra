@@ -65,7 +65,17 @@ createRoot(document.getElementById("root")!).render(
               {["exam/:id", "history", "results/:work"].map((path) => (
                 <Route key={path} path={path} element={<Exam />} />
               ))}
-              {["dashboard", "settings", "admin"].map((path) => (
+              {[
+                "dashboard",
+                "settings",
+                "admin",
+                "analytics",
+                "analytics/subjects",
+                "goals",
+                "progress",
+                "revision",
+                "bookmarks",
+              ].map((path) => (
                 <Route
                   key={path}
                   path={path}

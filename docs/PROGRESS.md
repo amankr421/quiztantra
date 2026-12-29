@@ -1,8 +1,12 @@
 # Phase record
 
+## Phase 11 · Local implementation, awaiting owner verification
+
+The [student workspace](LEARNING.md) reads released results and recorded activities. Added private collections, revision notes, spaced retries, calendar goals, drill-down charts, adjustable practice recommendations and local report exports. Migration 0017 adds learner data without replacing exam results or republishing content. Preserve the existing publication gate. No GitHub push, production action, ML or Phase 12.
+
 ## Phase 10 · Approved and closed
 
-The owner verified official test access, question loading, submission, scoring and answer review, then approved closure and the Phase 10 push. Minor UI refinements and further content expansion are future work. Phase 11 remains at planning only. No ML implementation or production deployment.
+The owner verified official test access, question loading, submission, scoring and answer review, then approved closure and the Phase 10 push. Minor UI refinements and further content expansion are future work. Phase 11 implementation was approved separately. No ML implementation or production deployment.
 
 ## Phase 10 · Discovery integration
 

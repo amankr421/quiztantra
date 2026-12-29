@@ -340,6 +340,9 @@ export function Results({ v }: { v: Session }) {
               {s.bookmarks[i] ? "· Bookmarked" : ""}
             </strong>
             <Preview q={q} />
+            <Link to={"/bookmarks?ref=p:" + s.id + ":" + i}>
+              Bookmark or add revision notes
+            </Link>
             <p>
               Your answer ·{" "}
               {item.value

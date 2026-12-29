@@ -120,7 +120,7 @@ const aliases = new Map(
     "Placement preparation": "Placement Preparation",
   }),
 );
-function subjectFor(category: number, label: string, name: string) {
+export function subjectFor(category: number, label: string, name: string) {
   if (category === 8 && label !== "English and Verbal Ability")
     return "English vocabulary";
   if (category === 22) return name;

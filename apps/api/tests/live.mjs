@@ -103,6 +103,26 @@ try {
   });
   await host.call("auth/login", { email, password });
   const who = await host.call("me");
+  const participant = group[18],
+    address = "synthetic-live@example.test",
+    secret = randomUUID() + "!2";
+  await participant.call(
+    "auth/register",
+    {
+      email: address,
+      password: secret,
+      name: "Synthetic learner",
+      confirm: secret,
+      accepted: true,
+    },
+    202,
+  );
+  await participant.call("auth/verify", {
+    password: secret,
+    token: await mail(address, "verify-email"),
+  });
+  await participant.call("auth/login", { email: address, password: secret });
+  await participant.call("me");
   const items = [];
   for (const title of ["First", "Second"])
     items.push({
@@ -215,9 +235,17 @@ try {
   assert.equal(h.phase, "closed");
   assert.equal(h.members.filter((m) => m.summary?.score === 1).length, 25);
   assert.ok(!(await state(p)).view.summary);
+  const card = { action: "review", ref: "l:" + room + ":0", reveal: true };
+  await participant.call("learning/card", card, 404);
   await state(host, ctrl("release", h.rev));
   await delay(600);
   assert.equal((await state(p)).view.summary.score, 1);
+  assert.equal(
+    (await participant.call("learning/history")).rows[0].kind,
+    "Live",
+  );
+  assert.ok((await participant.call("learning/card", card)).answers.length);
+  await host.call("learning/card", card, 404);
   for (const s of sockets) s.close();
   assert.equal(
     await sql(

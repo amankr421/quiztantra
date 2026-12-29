@@ -166,6 +166,16 @@ export function Receipt({ view: v }: { view: View }) {
                   · {q.points} {Math.abs(q.points) === 1 ? "mark" : "marks"}
                 </summary>
                 <Preview q={q} />
+                <Link
+                  to={
+                    "/bookmarks?ref=" +
+                    (v.room ? "l:" + v.room : "e:" + v.state.id) +
+                    ":" +
+                    i
+                  }
+                >
+                  Bookmark or add revision notes
+                </Link>
                 <p>
                   Your response ·{" "}
                   {value.map((x) => q.options[Number(x)] ?? x).join(", ") ||

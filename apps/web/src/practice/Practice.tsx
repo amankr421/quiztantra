@@ -282,10 +282,12 @@ function Setup() {
     queryFn: () => call<Term[]>("terms"),
   });
   const [category, filterCategory] = useState("0"),
-    [level, filterLevel] = useState(""),
+    [level, filterLevel] = useState<string>(route?.level ?? ""),
     [language, setLanguage] = useState(""),
     [topicFilter, setTopicFilter] = useState(""),
-    [subjectFilter, setSubjectFilter] = useState(""),
+    [subjectFilter, setSubjectFilter] = useState<string>(
+      route?.subjectFilter ?? "",
+    ),
     [draw, setDraw] = useState("10");
   const filters =
     "&category=" +
@@ -462,6 +464,16 @@ function Setup() {
                       style={{ maxWidth: "100%" }}
                       value={subjectFilter}
                       onChange={(e) => {
+                        if (
+                          route?.subjectFilter &&
+                          cfg.title === subjectFilter.slice(0, 52) + " review"
+                        )
+                          patch({
+                            subject: e.target.value,
+                            title: e.target.value
+                              ? e.target.value.slice(0, 52) + " review"
+                              : "Personal practice",
+                          });
                         setSubjectFilter(e.target.value);
                         setTopicFilter("");
                         resetSelection();

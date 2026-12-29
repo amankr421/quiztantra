@@ -1,0 +1,202 @@
+.learn {
+  margin: 24px auto;
+  font-variant-numeric: tabular-nums;
+}
+.learn .suggested {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+.learn nav {
+  border-block: 1px solid var(--line);
+  margin-bottom: 26px;
+  padding: 6px 0;
+}
+.learn nav a.active {
+  font-weight: 800;
+  text-decoration-thickness: 3px;
+}
+.learn a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.learn p {
+  margin-block: 10px;
+}
+.learn article {
+  border-top: 1px solid var(--line);
+  padding-block: 16px;
+}
+.learn h3,
+.learn strong {
+  font-weight: 750;
+}
+.learn small,
+.learn dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.learn dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 20px 0;
+  background: var(--paper);
+  padding: 18px;
+  gap: 18px;
+}
+.learn dd {
+  font-size: clamp(18px, 2vw, 25px);
+  font-weight: 700;
+}
+.learn button,
+.learn input:not([type="checkbox"], [type="radio"]),
+.learn select,
+.learn textarea {
+  border: 1px solid var(--edge);
+  background: var(--page);
+  color: var(--ink);
+  padding: 8px 12px;
+  border-radius: 4px;
+  min-height: 44px;
+  max-width: 100%;
+}
+.learn button {
+  cursor: pointer;
+  font-weight: 650;
+}
+.learn button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.learn button:hover:not(:disabled),
+.learn button[aria-pressed="true"],
+.learn form button:not([type="button"]) {
+  background: var(--ink);
+  color: var(--page);
+}
+.learn .tools {
+  display: flex;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 18px 0;
+}
+.learn .tools label {
+  max-width: 100%;
+}
+.learn .calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.learn .calendar button {
+  padding: 6px 0;
+  font-size: 14px;
+}
+.learn .calendar .studied {
+  background: var(--lime);
+  color: #222;
+}
+.learn .calendar button[aria-pressed="true"] {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+.learn progress {
+  width: 100%;
+  accent-color: var(--focus);
+}
+.learn .scroll,
+.learn pre,
+.learn .formula {
+  overflow: auto;
+}
+.learn table {
+  width: 100%;
+  margin: 18px 0 30px;
+  font-size: 14px;
+  text-align: right;
+}
+.learn caption {
+  text-align: left;
+  font-size: 18px;
+  font-weight: 700;
+}
+.learn td,
+.learn th {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 6px;
+  white-space: nowrap;
+}
+.learn th:first-child {
+  text-align: left;
+  min-width: 130px;
+  white-space: normal;
+}
+.learn .meter {
+  height: 4px;
+  background: var(--focus);
+}
+.learn .plot {
+  display: flex;
+  overflow: auto;
+  gap: 6px;
+  padding: 6px;
+}
+.learn .plot button {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  flex-direction: column;
+  min-width: 78px;
+  height: 184px;
+  gap: 5px;
+  font-size: 14px;
+}
+.learn .plot i {
+  width: 24px;
+  background: var(--focus);
+  min-height: 1px;
+}
+.learn .plot button[aria-pressed="true"] i {
+  background: currentColor;
+}
+@media (max-width: 640px) {
+  .learn dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .learn .tools label {
+    width: 100%;
+  }
+  .learn .calendar button {
+    font-size: 12px;
+  }
+  .learn nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media print {
+  body:has(.learn) :is(nav, header, footer, .tools, button) {
+    display: none !important;
+  }
+  body:has(.learn) {
+    --ink: black;
+    --page: white;
+    --paper: white;
+    --muted: #222;
+  }
+  .learn .scroll {
+    overflow: visible;
+  }
+  .learn table {
+    font-size: 10pt;
+  }
+  .learn article,
+  .learn tr {
+    break-inside: avoid;
+  }
+  .learn dl {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

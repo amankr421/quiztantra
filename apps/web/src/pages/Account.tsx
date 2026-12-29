@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input, State, Loading, Notice } from "@/components/ui/common";
 import { Action, Current } from "@/components/Action";
 import { lazy } from "react";
+const Learning = lazy(() => import("../learning/Learning"));
 const Admin = lazy(() => import("./Operations"));
 type Session = {
   id: string;
@@ -320,23 +321,33 @@ export default function AccountPage() {
         <Settings user={user} />
       ) : (
         <>
-          <h1>Welcome, {user.name}</h1>
-          <p>{user.email} · Email verified</p>
-          <section>
-            <h2>Examinations</h2>
-            <p>
-              Resume an attempt or check your results in examination history.
-            </p>
-            <Button asChild>
-              <Link to="/history">Examination history</Link>
-            </Button>{" "}
-            <Button asChild variant="outline">
-              <Link to="/rooms">Live rooms</Link>
-            </Button>{" "}
-            <Button asChild variant="outline">
-              <Link to="/library">Published library</Link>
-            </Button>
-          </section>
+          {pathname === "/dashboard" && (
+            <>
+              <h1>Welcome, {user.name}</h1>
+              <p>{user.email} · Email verified</p>
+            </>
+          )}
+          <Learning key={user.id} uid={user.id} />
+          {pathname === "/dashboard" && (
+            <>
+              <section>
+                <h2>Examinations</h2>
+                <p>
+                  Resume an attempt or check your results in examination
+                  history.
+                </p>
+                <Button asChild>
+                  <Link to="/history">Examination history</Link>
+                </Button>{" "}
+                <Button asChild variant="outline">
+                  <Link to="/rooms">Live rooms</Link>
+                </Button>{" "}
+                <Button asChild variant="outline">
+                  <Link to="/library">Published library</Link>
+                </Button>
+              </section>
+            </>
+          )}
         </>
       )}
     </div>

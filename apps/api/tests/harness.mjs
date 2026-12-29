@@ -60,6 +60,7 @@ export async function setup(
     "0014_content.sql",
     "0015_languages.sql",
     "0016_curriculum.sql",
+    "0017_learning.sql",
   ]) {
     const migration = readFileSync("database/migrations/" + file, "utf8");
     const statements = migration

@@ -234,13 +234,14 @@ app.post("/start", async (c) => {
   };
   const create = sql(
     c,
-    "INSERT OR IGNORE INTO practice(id,owner,settings,questions,progress,updated) VALUES(?,?,?,?,?,?)",
+    "INSERT OR IGNORE INTO practice(id,owner,settings,questions,progress,updated,learning_source) VALUES(?,?,?,?,?,?,?)",
     p.id,
     owner(c),
     JSON.stringify(cfg),
     docs,
     JSON.stringify(s),
     now,
+    JSON.stringify(p.source.kind === "Manual" ? { kind: "Manual" } : p.source),
   );
   if (p.source.kind === "Official")
     await c.env.DB.batch([

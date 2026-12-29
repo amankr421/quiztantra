@@ -13,6 +13,7 @@ function client() {
         "/api/v1/" +
         (/^(official|admin|rooms|arena|community|ai)\//.test(path) ||
         path.startsWith("official?") ||
+        path.startsWith("learning/") ||
         path.startsWith("practice/") ||
         path.startsWith("exams/") ||
         path.startsWith("auth/") ||

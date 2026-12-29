@@ -36,6 +36,9 @@ export async function practice(api, other, quiz, draft, sql) {
       { id, change: { rev, value: [], marked: false, bookmark: false, ...x } },
       status,
     );
+  const ref = "p:" + id + ":0";
+  const review = { action: "review", ref, reveal: true };
+  await api("learning/card", review, 404);
   let r = await api("practice/" + id);
   assert.equal(r.state.items.length, 2);
   assert.ok(!JSON.stringify(r).includes("answers"));
@@ -52,6 +55,60 @@ export async function practice(api, other, quiz, draft, sql) {
   assert.equal(r.feedback, undefined);
   await save(id, 4, { next: 0 });
   r = await save(id, 5, { value: ["1"], bookmark: true, submit: true });
+  const history = await api("learning/history");
+  const entry = history.rows.find((t) => t.key === "p:" + id);
+  assert.equal(entry.items[0].marks, -0.25);
+  assert.equal(entry.items[1].outcome, "Unanswered");
+  assert.ok(!JSON.stringify(history).includes('"answers"'));
+  await other("learning/card", review, 404);
+  assert.equal(
+    (await api("learning/card", { ...review, reveal: false })).answers,
+    undefined,
+  );
+  assert.deepEqual(
+    (await api("learning/card", review)).answers,
+    r.review[0].answers,
+  );
+  const folder = await api("learning/edit", {
+    action: "collection",
+    name: "Synthetic review",
+  });
+  await other("learning/edit", { action: "delete", id: folder.id }, 409);
+  const note = {
+    action: "save",
+    version: 0,
+    saved: true,
+    ref,
+    collection: folder.id,
+    note: "Synthetic private note",
+  };
+  await other("learning/card", note, 404);
+  await api("learning/card", note);
+  await api("learning/card", note, 409);
+  const retry = { action: "retry", version: 1, ref, value: ["0"] };
+  assert.equal((await api("learning/card", retry)).hit, true);
+  await api("learning/card", retry, 409);
+  const learner = await api("learning");
+  assert.equal(learner.events.length, 1);
+  assert.equal(learner.cards[0].stage, 1);
+  assert.equal(learner.cards[0].note, note.note);
+  assert.equal((await other("learning")).cards.length, 0);
+  const goal = {
+    action: "goal",
+    period: "Daily",
+    metric: "Accuracy",
+    subject: "",
+    target: 80,
+    paused: false,
+  };
+  const created = await api("learning/edit", goal);
+  await other("learning/edit", { ...goal, id: created.id }, 409);
+  await api("learning/edit", { ...goal, target: 101 }, 400);
+  await api(
+    "learning/edit",
+    { action: "settings", zone: "invalid", personalized: false },
+    400,
+  );
   assert.equal(r.summary.score, -0.25);
   assert.equal(r.summary.percentage, -12.5);
   assert.equal(r.summary.accuracy, 0);
