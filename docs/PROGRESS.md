@@ -1,8 +1,12 @@
 # Phase record
 
+## Phase 10 · Approved and closed
+
+The owner verified official test access, question loading, submission, scoring and answer review, then approved closure and the Phase 10 push. Minor UI refinements and further content expansion are future work. Phase 11 remains at planning only. No ML implementation or production deployment.
+
 ## Phase 10 · Discovery integration
 
-[Explore Tests](EXPLORE_TESTS.md) now lists real public releases. Local Chrome verified all ten categories and vocabulary, 607 distinct test links, 16,454 questions and a complete student attempt. The eight editorial holds remain unpublished. Await owner verification before pushing this fix.
+[Explore Tests](EXPLORE_TESTS.md) now lists real public releases. Local Chrome verified all ten categories and vocabulary, 607 distinct test links, 16,454 questions and a complete student attempt. The eight editorial holds remain unpublished. The owner manually verified the fix.
 
 ## Phase 10 · Local publication complete
 

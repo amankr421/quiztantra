@@ -2,7 +2,7 @@
 
 ## Current gate
 
-Phase 10 implementation is complete against the revised initial minimum of 50 standalone questions per subject. See [verification and remaining editorial work](PHASE_10_4.md). Larger expansion and continuing editorial review are future scope. The owner authorized public source distribution and completed local approval through the authenticated Super Admin workflow. See [local publication verification](LOCAL_PUBLICATION.md). Keep the eight holds excluded. No production action, ML work or Phase 11.
+Phase 10 is approved and closed after manual verification against the revised initial minimum of 50 standalone questions per subject. See [verification and remaining editorial work](PHASE_10_4.md). Larger expansion and continuing editorial review are future scope. The owner authorized public source distribution and completed local approval through the authenticated Super Admin workflow. See [local publication verification](LOCAL_PUBLICATION.md). Keep the eight holds excluded. Minor UI improvements and further expansion are deferred. Phase 11 planning only until explicit implementation approval. No ML implementation or production deployment.
 
 Paper Lab is approved. Each increment prioritizes reliable working journeys, accurate content and secure data handling. Keep components separate from assessment, identity and ML rules. Test mobile, accessibility and performance continuously. Schedule dedicated cross-product UI/UX refinement in Phase 14 after major functionality, before final regression and release checks. Sprint styling is reserved for optional game modes.
 

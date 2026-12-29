@@ -2,7 +2,7 @@
 
 ## Phase 10 content gate
 
-- Phase 10 implementation is complete under the revised initial scope. Wait for manual verification. ML training and serving are deferred. No Phase 11, production access or GitHub push until explicit approval.
+- Phase 10 is approved and closed after manual verification. The owner authorized the Phase 10 push only. Phase 11 planning is allowed, implementation requires separate approval. ML and production deployment remain deferred.
 - Read docs/CONTENT.md. Keep deterministic exercises, authored concepts, translations and game variations separately counted. Preserve provenance, quarantine uncertain items and require explicit authenticated Super Admin review before publication. No private source material or keys in public assets.
 - The revised initial scope is 50 meaningful standalone educational questions per subject, aiming for 20 Easy, 20 Medium and 10 Hard. Count suitable existing assessments and disclose shared pools. Do not count terminology, generated variations, repeated recall or game reuse toward the minimum. The former 10,100 target is retired.
 - Keep edition 5 and earlier installed revisions stable. Larger expansion and ongoing editorial review are future work. Implementation closure does not authorize publishing, deployment, a GitHub push or starting another phase.
