@@ -1,0 +1,125 @@
+.page.discover {
+  padding-block: clamp(28px, 5vw, 64px);
+  overflow-wrap: anywhere;
+}
+.page.discover h1 {
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  margin: 20px 0 8px;
+}
+.discovery-nav,
+.test-summary,
+.test-row,
+.test-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.discovery-nav a,
+.terms-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.discovery-nav a:hover,
+.terms-link:hover {
+  text-decoration: underline;
+}
+.terms-link {
+  margin-top: 32px;
+}
+.test-summary {
+  padding: 16px 0;
+}
+.discover .test-summary label {
+  display: block;
+}
+.test-summary select {
+  margin-left: 12px;
+  text-decoration: underline;
+  max-width: 100%;
+  background: var(--page);
+}
+.test-filters {
+  background: var(--paper);
+  padding: 20px;
+  border-block: 1px solid var(--line);
+  margin-top: 8px;
+}
+.discover .test-filters label {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  font-weight: bold;
+}
+.test-filters .field {
+  display: block;
+  margin-top: 6px;
+  font-weight: 500;
+  padding: 0 8px;
+  height: 44px;
+}
+.test-row {
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.test-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.test-row h2 {
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  margin: 6px 0;
+  letter-spacing: -0.035em;
+}
+.test-meta,
+.test-summary span,
+.test-details {
+  display: block;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.test-details {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 800px) {
+  .test-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px;
+    gap: 12px;
+  }
+  .test-summary select {
+    display: block;
+    margin: 4px 0;
+  }
+  .test-summary label {
+    max-width: 100%;
+  }
+}
+@media (max-width: 580px) {
+  .test-row {
+    display: grid;
+    gap: 12px;
+  }
+  .test-row a {
+    justify-self: start;
+  }
+  .test-filters {
+    padding: 10px;
+    gap: 8px;
+  }
+  .test-filters .field {
+    font-size: 0.92rem;
+  }
+  .test-summary {
+    gap: 8px;
+  }
+  .discovery-nav {
+    font-size: 0.9rem;
+    gap: 6px;
+  }
+}

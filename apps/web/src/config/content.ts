@@ -1,11 +1,11 @@
 export const modes = [
   [
     "Students",
-    "Choose a topic, try a short set and revisit missed questions. Personalized practice will use past attempts to suggest what to study next.",
+    "Choose a topic, try a short set and revisit missed questions. Unseen questions come first when you draw a fresh set.",
   ],
   [
     "Teachers and creators",
-    "Write your own questions in Quiz Studio, add explanations and assign a published version to a class.",
+    "Write your own questions in Quiz Studio, add explanations and host a live exam.",
   ],
   [
     "Exam candidates",
@@ -13,13 +13,13 @@ export const modes = [
   ],
   [
     "Friends and teams",
-    "Invite friends to a private room. Compete head-to-head or combine answers in a team round.",
+    "Invite friends to a private room. Compete head-to-head or join a multiplayer game.",
   ],
 ];
 export const faq = [
   [
     "What is QuizTantra?",
-    "A learning and assessment platform in development. You can try the sample questions and browse planned subjects now.",
+    "Browse official tests, practise a subject or host a live examination.",
   ],
   [
     "How do I join a live exam?",
@@ -30,8 +30,8 @@ export const faq = [
     "In Quiz Studio, write questions, set marks, publish a version and select Host live exam.",
   ],
   [
-    "How will AI-generated quizzes work?",
-    "You’ll choose a topic or provide notes, then review draft questions, answers and explanations. Nothing will be published without your approval.",
+    "How do AI-generated quizzes work?",
+    "Choose a topic or provide notes, then review draft questions, answers and explanations. Nothing will be published without your approval.",
   ],
   [
     "Does QuizTantra work on mobile?",

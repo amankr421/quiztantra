@@ -1,3 +1,4 @@
+import { discover, live, windowSQL } from "./discovery";
 import { Hono } from "hono";
 import { z } from "zod";
 import {
@@ -468,10 +469,6 @@ type Release = {
   kind: string;
   doc: string;
 };
-const live =
-  "r.state='live' AND w.archived=0 AND w.deleted=0 AND u.status='active'";
-const windowSQL =
-  " AND coalesce(json_extract(v.doc,'$.opens'),0)<=unixepoch() AND (coalesce(json_extract(v.doc,'$.closes'),0)=0 OR json_extract(v.doc,'$.closes')>unixepoch()) AND (r.access!='unlisted' OR unixepoch()<max(r.created,coalesce(json_extract(v.doc,'$.opens'),0))+2592000)";
 export const credentials = {
   release: id,
   token: z.string().max(64).default(""),
@@ -589,6 +586,7 @@ app.post("/bookmark", async (c) => {
     ).run();
   return ok(c);
 });
+app.get("/discover", async (c) => ok(c, await discover(c)));
 app.get("/catalog", async (c) => {
   const query = c.req.query();
   const offset =

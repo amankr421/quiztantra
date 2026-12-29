@@ -25,8 +25,8 @@ export function Home() {
           Practice better. <span>Test smarter.</span>
         </h1>
         <p>
-          Practise with sample questions, take a timed mock test or join a live
-          exam.
+          Practise with official questions, take a timed mock test or join a
+          live exam.
         </p>
         <div className="actions">
           <Button asChild>
@@ -56,7 +56,7 @@ export function Home() {
       <div className="wash">
         <section className="wrap block-section split">
           <div>
-            <Badge>Planned features</Badge>
+            <Badge>Ways to study</Badge>
             <h2>One quiz, different goals.</h2>
             <p>
               Practice a skill on your own or turn a set of questions into a
@@ -87,8 +87,7 @@ export function Home() {
         <Badge>Test library</Badge>
         <h2>Choose a subject.</h2>
         <p>
-          Explore the planned categories. Published tests will appear here as
-          they become available.
+          Browse published tests by subject, topic, language and difficulty.
         </p>
         <Categories />
       </section>
@@ -151,8 +150,8 @@ export function Home() {
             <PenLine />
             <h3>Practice where it helps</h3>
             <p>
-              Recommendations will adapt to your learning history. Official
-              exams will keep the same scoring rules for everyone.
+              Choose a subject in Practice Studio. Draw a fresh set or review
+              earlier attempts.
             </p>
           </div>
           <Button variant="outline" asChild>
@@ -234,11 +233,11 @@ export function Home() {
       </section>
       <section className="wash text-center">
         <div className="wrap block-section">
-          <h2>Try a question now.</h2>
-          <p className="mx-auto">Three examples. No account required.</p>
+          <h2>Choose your next test.</h2>
+          <p className="mx-auto">Browse the library before you sign in.</p>
           <Button asChild>
-            <Link to="/#sample">
-              Try the preview <ArrowRight />
+            <Link to="/tests">
+              Browse official tests <ArrowRight />
             </Link>
           </Button>
         </div>

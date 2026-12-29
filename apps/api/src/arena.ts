@@ -17,6 +17,7 @@ import {
 } from "../../../packages/validation/arena";
 import { readGame, present, utc } from "./game";
 
+import { dailyQuestions } from "./discovery";
 import { policy } from "./policy";
 const app = new Hono<App>();
 app.route("/", creator);
@@ -112,6 +113,7 @@ app.post("/daily", async (c) => {
     c,
     await room(c, id).act(id, uid, alias, undefined, {
       config: daily,
+      questions: await dailyQuestions(c, daily, day),
       ranked,
       day,
       password: "",

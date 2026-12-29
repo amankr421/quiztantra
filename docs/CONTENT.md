@@ -1,5 +1,7 @@
 # Official content · Phase 10
 
+See [Explore Tests](EXPLORE_TESTS.md) for category mappings, learner access and verification.
+
 See the [local publication results](LOCAL_PUBLICATION.md). The workflow below describes the original pending queue. Do not repeat publication on the completed database.
 
 ## Owner review

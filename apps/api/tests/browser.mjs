@@ -518,7 +518,31 @@ try {
     await submit.click();
   }
   await click("Approve and publish test");
-  await page.getByRole("link", { name: "Open published test" }).waitFor();
+  const publishedLink = page.getByRole("link", { name: "Open published test" });
+  await publishedLink.waitFor();
+  const explore = await context.newPage();
+  await explore.goto(origin + "/tests");
+  await explore
+    .getByRole("link", { name: /^Mathematics and Statistics / })
+    .click();
+  await explore
+    .getByRole("combobox", { name: "Language", exact: true })
+    .selectOption("hi");
+  await explore
+    .getByRole("combobox", { name: "Subject", exact: true })
+    .selectOption("Linear equations");
+  const test = explore.getByRole("link", { name: /^Open test:/ });
+  await expect(test).toHaveCount(1);
+  await expect(test).toHaveAttribute(
+    "href",
+    await publishedLink.getAttribute("href"),
+  );
+  await test.click();
+  await explore.getByRole("heading", { name: "Test instructions" }).waitFor();
+  await explore.close();
+  console.log(
+    "Published linear equations paper discovered by language and subject",
+  );
   await page.getByText("Bulk review and withdrawal").click();
   if (expanded) {
     await page.getByLabel("Review collection").selectOption("applied-core-");

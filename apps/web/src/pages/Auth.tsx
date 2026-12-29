@@ -48,7 +48,7 @@ type Fields = {
   remember: boolean;
 };
 export default function Auth() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const [title, action, label] =
     pages[pathname.replace(/\/+$/, "") as keyof typeof pages];
   const [secret] = useState(linkSecret);
@@ -112,7 +112,13 @@ export default function Auth() {
         if (!u)
           throw Error("Sign-in could not be confirmed. Check your cookies.");
         applyTheme(u.theme);
-        nav("/dashboard", { replace: true });
+        const release = state?.publicTest;
+        nav(
+          typeof release === "string" && /^[a-f0-9-]{36}$/i.test(release)
+            ? "/share/" + release
+            : "/dashboard",
+          { replace: true },
+        );
         return;
       }
       clear();

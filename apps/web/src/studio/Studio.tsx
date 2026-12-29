@@ -23,6 +23,9 @@ export default function Studio() {
       <section className="wrap page studio">
         <h1>Published library</h1>
         <p>Open a quiz for instructions or select a question to practise.</p>
+        <Link className="underline" to="/tests">
+          Browse official tests by subject and topic
+        </Link>
         <Catalog />
       </section>
     );

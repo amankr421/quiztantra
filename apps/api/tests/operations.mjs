@@ -367,6 +367,8 @@ export async function operations({
     },
     404,
   );
+  const before = await guest("discover");
+  assert(!before.some((row) => queue.some((p) => p.title === row.title)));
   let published = 0,
     windowStart = Date.now(),
     inWindow = 0;
@@ -600,6 +602,17 @@ export async function operations({
   const fresh = await a("official?draw=50&category=28");
   assert(!fresh.ids.some((id) => pool50.ids.includes(id)));
   await a("official?draw=50&category=28&level=Hard", undefined, 400);
+  const discovered = await guest("discover");
+  assert.equal(discovered.length, before.length + queue.length);
+  assert(
+    discovered.every(
+      (t) =>
+        t.questions > 0 &&
+        t.subjects.length &&
+        !("labels" in t) &&
+        !("answers" in t),
+    ),
+  );
   const undo = queue.find((p) => p.id === "linear-hi1");
   for (const group of ["BCA", "MCA", "Placement"])
     assert.equal(
@@ -684,6 +697,7 @@ export async function operations({
     undo.n,
   );
   await root("official/packs/withdraw", withdrawal, 409);
+  assert.equal((await guest("discover")).length, discovered.length - 1);
   assert(!(await a("official?language=hi")).rows.some((r) => r.id === hidden));
   console.log(
     "Staging, repeat installs, protected review, publication and fresh 50-question draws",

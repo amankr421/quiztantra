@@ -135,7 +135,14 @@ export function Shared() {
               )}
               <div className="tools">
                 {!user.data ? (
-                  <Link to="/login">Sign in and reopen this link to start</Link>
+                  <Link
+                    to="/login"
+                    state={token ? undefined : { publicTest: id }}
+                  >
+                    {token
+                      ? "Sign in and reopen this link to start"
+                      : "Sign in to start"}
+                  </Link>
                 ) : d.latest && !d.latest.finished ? (
                   <Link className="btn primary" to={"/exam/" + d.latest.id}>
                     Resume test

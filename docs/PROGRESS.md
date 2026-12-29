@@ -1,5 +1,9 @@
 # Phase record
 
+## Phase 10 · Discovery integration
+
+[Explore Tests](EXPLORE_TESTS.md) now lists real public releases. Local Chrome verified all ten categories and vocabulary, 607 distinct test links, 16,454 questions and a complete student attempt. The eight editorial holds remain unpublished. Await owner verification before pushing this fix.
+
 ## Phase 10 · Local publication complete
 
 Edition 5 closes the revised initial requirement. All 39 subject and preparation pools supplied 50 distinct questions in the isolated publication test. The final batch adds 403 questions across 11 assessments. The owner confirmed editorial review and authorized local publication. The [publication report](LOCAL_PUBLICATION.md) records 607 live tests, 16,454 questions and eight remaining holds. See the [completion report](PHASE_10_4.md) and [inventory](CONTENT_INVENTORY.md). Larger expansion, editorial review and calibration are future work. The owner authorized a public Phase 10 source push including answer keys. See the [validation report](CONTENT_VALIDATION.md) and [owner workflow](CONTENT.md#owner-review). The authenticated browser validated all 607 eligible papers and exercised an expired MFA window, renewed sign-in and explicit resumption against isolated data. No production action or Phase 11.

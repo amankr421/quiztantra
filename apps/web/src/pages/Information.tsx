@@ -5,7 +5,7 @@ export default function Information() {
   const { pathname } = useLocation();
   if (pathname === "/privacy")
     return (
-      <State label="Preview information" title="Privacy">
+      <State label="Local development" title="Privacy">
         <p>
           Sample answers and code checks stay in memory. Accounts store name,
           email, a password hash, preferences, session records, security events
@@ -30,24 +30,23 @@ export default function Information() {
           Use test information only. Local development mail is visible to anyone
           with access to the local inbox. Export details or request deletion in
           Settings. Requests disable access immediately and require manual
-          erasure review. No exam monitoring is active.
+          erasure review. Exam integrity events depend on the test rules.
         </p>
         <p>
-          Future exams will disclose observation rules and review options before
-          entry. Visibility and network events can have innocent causes. They
-          cannot prove misconduct. We plan no covert monitoring.
+          Exams disclose observation rules and review options before entry.
+          Visibility and network events can have innocent causes. They cannot
+          prove misconduct. We plan no covert monitoring.
         </p>
       </State>
     );
   if (pathname === "/terms")
     return (
-      <State label="Preview information" title="Terms">
+      <State label="Local development" title="Terms">
         <p>
           Use only test accounts and unique passwords in this local development
-          environment. Keep verification and recovery links private. The sample
-          questions are for exploration only. No exam entry, certification or
-          official results are available. Please use sample codes and avoid
-          sharing personal information.
+          environment. Keep verification and recovery links private. Signed-in
+          learners can take published tests and view released results. Local
+          scores are not certifications. Avoid sharing personal information.
         </p>
         <p>
           Only share material you have permission to publish. Review answers and
@@ -68,7 +67,7 @@ export default function Information() {
       <p>{match[1][1]}</p>
 
       <p>
-        <Link to="/#sample">Try the sample questions</Link>
+        <Link to="/tests">Explore published tests</Link>
       </p>
     </State>
   );

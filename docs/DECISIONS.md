@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Phase 10 · Public test discovery
+
+Discover official papers through the same live-release and time-window checks as the library. Group existing taxonomy IDs without rewriting bank records. Whole-test counts use immutable release items. Keep vocabulary separately accessible and link to the same instructions and attempt engine. Reuse compatible reviewed arithmetic questions for the UTC challenge when available.
+
 ## Phase 10 · Separate code release from bank publication
 
 The owner accepts public Git history containing question sources and keys, including held material. Treat these items as open study material. They are unsuitable for exams requiring confidential answers. Worker restrictions on participant responses and editorial holds remain in force.

@@ -149,7 +149,7 @@ test("keyboard, theme persistence, FAQ and menu", async ({ page }) => {
   await expect(q).toBeFocused();
   await page.keyboard.press("Space");
   await expect(
-    page.getByText(/A learning and assessment platform/),
+    page.getByText(/Browse official tests, practise a subject/),
   ).toBeVisible();
 });
 test("code validation stays local", async ({ page }) => {
@@ -166,7 +166,7 @@ test("code validation stays local", async ({ page }) => {
     await expect(page.getByRole("alert")).toContainText("six digits");
   }
   await page.getByLabel("Exam code").fill("001234");
-  await page.keyboard.press("Enter");
+  await page.getByLabel("Exam code").press("Enter");
   await expect(page.getByRole("status")).toContainText(
     "Sign in or enter a guest name",
   );
@@ -183,7 +183,10 @@ test("category search, empty state, preview feedback and restart", async ({
   await input.fill("reasoning");
   await page.getByText("Aptitude and Reasoning").click();
   await expect(page.getByRole("status")).toContainText("No published tests");
-  await page.getByText("Try the preview").click();
+  await expect(
+    page.getByRole("heading", { name: "Aptitude and Reasoning" }),
+  ).toBeVisible();
+  await page.goto("/");
   const sample = page.locator("#sample");
   await sample.getByRole("button", { name: "6", exact: true }).click();
   await expect(sample.getByRole("status")).toContainText("Try another");
