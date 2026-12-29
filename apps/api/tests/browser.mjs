@@ -462,6 +462,23 @@ try {
   await go("/admin?view=bank");
   await page.getByText(/Official coverage ·/).click();
   if (expanded) {
+    await page.getByText("Bulk review and withdrawal").click();
+    await click("Select all matching eligible packs");
+    await expect(
+      page.getByRole("button", { name: "Approve and publish selected (607)" }),
+    ).toBeDisabled();
+    await click("Validate selected");
+    await page
+      .getByText(/16454 questions passed automated checks. 0 packs rejected/)
+      .waitFor({ timeout: 180000 });
+    await expect(
+      page.getByRole("button", { name: "Approve and publish selected (607)" }),
+    ).toBeEnabled();
+    console.log(
+      "All 607 eligible papers validated in the authenticated review queue",
+    );
+    await click("Clear packs");
+    await page.getByText("Bulk review and withdrawal").click();
     await page
       .getByLabel("Staged test")
       .selectOption("wn-programming-concepts-easy-1");
@@ -500,7 +517,27 @@ try {
     await page
       .getByText(/403 questions passed automated checks. 0 packs rejected/)
       .waitFor();
+    // Age only the synthetic fixture. Resume through the real password and TOTP form.
+    await sql(
+      "UPDATE sessions SET strong_at=unixepoch()-601 WHERE mfa=1",
+    ).run();
     await click("Approve and publish selected (11)");
+    await page.getByText(/Fresh MFA required/).waitFor();
+    const [reauthPage] = await Promise.all([
+      context.waitForEvent("page"),
+      page.getByRole("link", { name: "Open Admin Login in a new tab" }).click(),
+    ]);
+    await reauthPage.getByLabel("Email address", { exact: true }).fill(email);
+    await reauthPage.getByLabel("Password", { exact: true }).fill(password);
+    await reauthPage.getByLabel("Authenticator code").fill(otp());
+    await reauthPage
+      .getByRole("button", { name: "Admin Login", exact: true })
+      .click();
+    await reauthPage
+      .getByRole("heading", { name: "Platform totals" })
+      .waitFor({ timeout: 12000 });
+    await reauthPage.close();
+    await click("Resume confirmed publication");
     await page
       .getByText(/11 tests published. 403 questions approved/)
       .waitFor({ timeout: 45000 });
@@ -508,6 +545,7 @@ try {
     await page.getByLabel("Review collection").selectOption("applied");
     await page.getByLabel("Review category").selectOption("25");
     await click("Select all matching eligible packs");
+    await click("Validate selected");
     await click("Approve and publish selected (1)");
     await page.getByText(/1 tests published. 10 questions approved/).waitFor();
     await page.getByLabel("Review category").selectOption("");

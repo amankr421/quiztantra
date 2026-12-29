@@ -281,4 +281,9 @@ console.log(
   Object.fromEntries(languages),
   "five negative fixtures rejected",
 );
+if (process.argv.includes("--approval-report")) {
+  const { approvalReport } =
+    await import("../../../scripts/approval-report.mjs");
+  approvalReport(rows, coverage);
+}
 db.close();

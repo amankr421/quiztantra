@@ -2,7 +2,13 @@ import { ContentLanguage } from "@/components/ContentLanguage";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { api, client, useSession } from "@/lib/session";
+import {
+  api,
+  client,
+  useSession,
+  RequestFailure,
+  type Account,
+} from "@/lib/session";
 import { Run } from "@/studio/Controls";
 import type { Question } from "@/studio/shared";
 type Pack = {
@@ -17,6 +23,13 @@ type Pack = {
   n: number;
   minutes: number;
   penalty: number;
+};
+type Publication = {
+  packs: Pack[];
+  owner: string;
+  reason: string;
+  done: number;
+  n: number;
 };
 type Report = {
   staged: {
@@ -42,6 +55,8 @@ type Report = {
 };
 export default function Packs() {
   const user = useSession();
+  const [paused, pause] = useState<Publication>();
+  const [verified, setVerified] = useState("");
   const [selected, select] = useState<Pack>(),
     [release, show] = useState("");
   const [page, setPage] = useState(1);
@@ -85,15 +100,19 @@ export default function Packs() {
   const visible = scope.slice((current - 1) * 25, current * 25);
   const eligible = scope.filter((p) => !p.hold);
   const selectedPacks = eligible.filter((p) => checked.includes(p.revision));
+  const selection = selectedPacks.map((p) => p.revision).join("/");
   const validate = async (p: Pack) => {
-    const check = await api<{ revision: string; rows: { id: string }[] }>(
-      "official/packs/validate?id=" + encodeURIComponent(p.id),
-    );
+    const check = await api<{
+      revision: string;
+      rows: { id: string }[];
+      fresh: boolean;
+    }>("official/packs/validate?id=" + encodeURIComponent(p.id));
     if (check.revision !== p.revision || check.rows.length !== p.n)
       throw Error("Pack changed. Review again.");
     return check;
   };
   async function preflight() {
+    setVerified("");
     lock(true);
     const invalid: string[] = [];
     let passed = 0;
@@ -119,6 +138,7 @@ export default function Packs() {
           invalid.push(p.title + " — " + (e as Error).message);
         }
       }
+      if (!invalid.length) setVerified(selection);
       say(
         passed +
           " questions passed automated checks. " +
@@ -131,7 +151,14 @@ export default function Packs() {
     }
   }
   async function bulk() {
-    if (busy || !selectedPacks.length) return;
+    if (
+      busy ||
+      paused ||
+      !selectedPacks.length ||
+      !user.data ||
+      verified !== selection
+    )
+      return;
     const n = selectedPacks.reduce((s, p) => s + p.n, 0);
     const reason = prompt(
       "Review reason and source checks (4–300 characters)",
@@ -151,12 +178,32 @@ export default function Packs() {
       )
     )
       return;
+    await publish({
+      packs: selectedPacks,
+      reason,
+      n,
+      owner: user.data.id,
+      done: 0,
+    });
+  }
+  async function publish(run: Publication) {
     lock(true);
     select(undefined);
-    let done = 0;
+    let { done } = run;
+    const { packs, owner, n, reason } = run;
     try {
-      for (const p of selectedPacks) {
-        if (done && selectedPacks.length > 30)
+      if (paused) {
+        const session = (await user.refetch({ throwOnError: true })).data;
+        if (
+          !session?.mfa ||
+          session.id !== owner ||
+          session.role !== "super_admin"
+        )
+          throw Error("Original reviewer required. Start a new review.");
+      }
+      pause(undefined);
+      for (const p of packs.slice(done)) {
+        if (done && packs.length > 30)
           await new Promise((resolve) => setTimeout(resolve, 1100));
         say(
           "Validating " +
@@ -164,10 +211,17 @@ export default function Packs() {
             " · " +
             done +
             " of " +
-            selectedPacks.length +
+            packs.length +
             " published",
         );
         const check = await validate(p);
+        if (!check.fresh) {
+          pause({ ...run, done });
+          say(done + " of " + packs.length + " published. Fresh MFA required.");
+          return;
+        }
+        if (client.getQueryData<Account>(["session"])?.id !== owner)
+          throw Error("Reviewer changed. Start a new review.");
         const result = await api<{ release: string }>("official/review", {
           action: "publish",
           pack: { id: p.id, revision: p.revision },
@@ -182,10 +236,16 @@ export default function Packs() {
       }
       say(done + " tests published. " + n + " questions approved.");
     } catch (e) {
+      if (
+        e instanceof RequestFailure &&
+        e.status === 403 &&
+        e.message.includes("fresh authenticator code")
+      )
+        pause({ ...run, done });
       say(
         done +
           " tests published. Stopped at " +
-          selectedPacks[done]?.title +
+          packs[done]?.title +
           ". " +
           (e as Error).message,
       );
@@ -316,7 +376,53 @@ export default function Packs() {
       {user.data?.role === "super_admin" && (
         <details>
           <summary>Bulk review and withdrawal</summary>
-          <fieldset disabled={busy} style={{ minWidth: 0 }}>
+          <p>
+            {data.queue.filter((p) => !p.hold).length} eligible tests ·{" "}
+            {data.queue.reduce((sum, p) => sum + (p.hold ? 0 : p.n), 0)}{" "}
+            eligible questions · {data.queue.filter((p) => p.hold).length} held
+            tests excluded
+          </p>
+          <p>
+            Leave filters clear to review all eligible tests. Validate the
+            selection before approval. Keep this tab open for long runs.
+            Publication pauses when a fresh authenticator code is needed.
+          </p>
+          {paused && (
+            <div>
+              <p>
+                Sign in again with the same administrator account and a new
+                authenticator code. Return to this tab to continue the confirmed
+                selection.
+              </p>
+              <a
+                className="underline"
+                href="/admin/login"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open Admin Login in a new tab
+              </a>{" "}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void publish(paused)}
+              >
+                Resume confirmed publication
+              </button>{" "}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  pause(undefined);
+                  setVerified("");
+                  say("Publication stopped. Completed tests remain live.");
+                }}
+              >
+                Cancel remaining publication
+              </button>
+            </div>
+          )}
+          <fieldset disabled={busy || !!paused} style={{ minWidth: 0 }}>
             <ContentLanguage
               value={language}
               set={(v) => {
@@ -470,7 +576,7 @@ export default function Packs() {
             </button>{" "}
             <button
               type="button"
-              disabled={!selectedPacks.length}
+              disabled={!selectedPacks.length || selection !== verified}
               onClick={() => void bulk()}
             >
               Approve and publish selected ({selectedPacks.length})

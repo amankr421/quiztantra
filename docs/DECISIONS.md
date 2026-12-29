@@ -1,5 +1,11 @@
 # Architecture decision log
 
+## Phase 10 · Separate code release from bank publication
+
+The owner accepts public Git history containing question sources and keys, including held material. Treat these items as open study material. They are unsuitable for exams requiring confidential answers. Worker restrictions on participant responses and editorial holds remain in force.
+
+Require validation of the selected revisions before one bulk confirmation. Keep each paper individually audited and subject to server authorization. Pause shortly before the ten-minute MFA deadline or on a freshness rejection. Keep progress in the open tab only, check the same Super Admin on resume and revalidate each remaining revision. This preserves rate limits and avoids storing credentials or extending authentication.
+
 ## Phase 10.4 · Reuse eligible papers without copying questions
 
 The owner replaced the volume goal with a minimum of 50 standalone questions per subject. Match the first tag for primary subject membership so secondary tags such as a programming language or award field cannot silently inflate a subject. The Worker also accepts a fixed list of supplementary pack IDs per subject via published test mappings. Category, level, language, publication and reviewer predicates apply to both sources. The coverage check counts only standalone families and deduplicates each pool by ID. Full-text vocabulary, generated drills, awards and shared recall do not contribute to the minimum.

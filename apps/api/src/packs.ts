@@ -10,32 +10,10 @@ import {
   ok,
   refuse,
 } from "./core";
-import { digest } from "./security";
+import { digest, stamp } from "./security";
 import { fp, validTerms } from "./studio";
 import { question } from "../../../packages/validation/studio";
-// Immutable v2 identities. Keep the original preview for editorial remediation.
-const holds = new Map([
-  [
-    "wn-programming-concepts-easy-1",
-    "Entertainment billing and dated search services under programming",
-  ],
-  [
-    "wn-information-management-easy-1",
-    "Calendar and appraisal meanings need subject review",
-  ],
-  ["wn-concepts-and-reasoning-easy-1", "Atomic structure under reasoning"],
-  ["wn-measurements-and-units-easy-1", "Financial reserves under units"],
-  ["wn-civics-and-public-institutions-easy-1", "Laws of motion under civics"],
-  ["wn-civics-and-public-institutions-hard-1", "Laws of motion under civics"],
-  [
-    "wn-work-and-organisations-easy-1",
-    "Family circumstances under workplace studies",
-  ],
-  [
-    "wn-people-and-environment-easy-1",
-    "Particle physics under people and environment",
-  ],
-]);
+import { holds } from "./pack-holds";
 const app = new Hono<App>();
 const authorize = (c: C) => {
   const u = requireUser(c, "operations.read");
@@ -158,6 +136,7 @@ app.get("/validate", async (c) => {
   const p = await pack(c, c.req.query("id") ?? "");
   return ok(c, {
     revision: p.revision,
+    fresh: requireUser(c, "operations.read").strong_at >= stamp() - 590,
     rows: p.rows.map(({ id }) => ({ id })),
   });
 });

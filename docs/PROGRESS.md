@@ -1,8 +1,8 @@
 # Phase record
 
-## Phase 10 · Implementation complete, awaiting owner verification
+## Phase 10 · Implementation approved, in-app publication pending
 
-Edition 5 closes the revised initial requirement. All 39 subject and preparation pools supplied 50 distinct questions in the isolated publication test. The final batch adds 403 questions across 11 assessments. Of 615 local staged papers, eight retain editorial holds and none are live. See the [completion report](PHASE_10_4.md) and [inventory](CONTENT_INVENTORY.md). Larger expansion, editorial review and calibration are future work. Manual verification and explicit authorization are required before any push. No production action or Phase 11.
+Edition 5 closes the revised initial requirement. All 39 subject and preparation pools supplied 50 distinct questions in the isolated publication test. The final batch adds 403 questions across 11 assessments. Of 615 local staged papers, eight retain editorial holds and none are live. See the [completion report](PHASE_10_4.md) and [inventory](CONTENT_INVENTORY.md). Larger expansion, editorial review and calibration are future work. The owner authorized a public Phase 10 source push including answer keys. See the [validation report](CONTENT_VALIDATION.md) and [owner workflow](CONTENT.md#owner-review). The authenticated browser validated all 607 eligible papers and exercised an expired MFA window, renewed sign-in and explicit resumption against isolated data. No production action or Phase 11.
 
 ## Phase 10.3 · Historical curriculum snapshot
 

@@ -1,5 +1,14 @@
 # Official content · Phase 10
 
+## Owner review
+
+See the [consolidated pre-publication report](CONTENT_VALIDATION.md). Reproduce it before publication with `node apps/api/tests/content-release.mjs --approval-report`. The owner authorized public source distribution including the answer keys. Keep held items out of the application and use these questions only where public answers are acceptable.
+
+1. Sign in as Super Admin with fresh MFA at [Administration](http://localhost:8787/admin?view=bank). Open **Official coverage** and **Bulk review and withdrawal**. Leave filters clear. Choose **Select all matching eligible packs** and **Validate selected**. Expect 607 tests with 16,454 questions. Eight held tests containing 243 questions must stay excluded.
+2. Review the previews, answers, explanations, classification and source rights. Stop before publication until the owner explicitly confirms. For approved content only, choose **Approve and publish selected**, enter the audit reason and confirm the scope once.
+3. Keep the original tab open. If paused, use **Open Admin Login in a new tab**, sign in as the same owner with a new authenticator code, return and select **Resume confirmed publication**. Completed tests stay live if cancelled or interrupted. After a reload review and validate the remaining queue again.
+4. Check Official Tests, then draw 50 in each assessed Practice Studio subject with category, language and difficulty unrestricted. Check Learning, Mock test and compatible Gaming Arena sources. The [isolated verification](PHASE_10_4.md) covers the same edition. Local availability depends on actual approval.
+
 ## Edition 5 · Phase 10.4
 
 The initial requirement is 50 standalone problems per study subject, with 20 Easy, 20 Medium and 10 Hard as a guide. The previous volume target has been retired. See the [final review guide](PHASE_10_4.md) and [subject, topic and test inventory](CONTENT_INVENTORY.md). The same record can support several exams. Count each ID once per subject and never add subject totals together. The three game drills are format collections.

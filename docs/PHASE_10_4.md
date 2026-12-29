@@ -42,11 +42,13 @@ Reference material for review includes [Operating Systems: Three Easy Pieces](ht
 - Build, typecheck, lint, formatting, 35 unit tests, integration and 63 Chromium, Firefox and WebKit public tests passed. The integrity test simulated a visibility change after headless Chrome did not deliver the native hidden event.
 - Ten local samples per endpoint on the full eligible inventory measured median and maximum milliseconds of 86.7 and 99.8 for page ten, 110.6 and 127.6 for filtered page two, and 134.8 and 180.9 for a 50-question Computer Science draw. These are local measurements only.
 
-## Owner verification
+## Historical batch verification
+
+Use the [current owner workflow](CONTENT.md#owner-review) for the full release.
 
 1. Open [Administration](http://localhost:8787/admin?view=bank). Sign in with the existing owner account and fresh MFA. Expand Official coverage, then Bulk review and withdrawal.
 2. Choose Core subject assessments, select all matching eligible packs and validate. Expect 11 tests and 403 questions. Preview content and explanations. Stop here to keep the local bank entirely private.
-3. If choosing to publish later, include the relevant older papers and supplemental packs in the review. Approving the new papers alone will not populate the full pools. Provide the audit reason and confirm only after review. Completed papers commit individually. Reauthenticate and reselect pending papers if freshness expires.
+3. If choosing to publish later, include the relevant older papers and supplemental packs in the review. Approving the new papers alone will not populate the full pools. Provide the audit reason and confirm only after review. Completed papers commit individually. Use the new MFA pause and resume controls if freshness expires.
 4. After publication, open Practice Studio, choose Official and select a study subject. Leave category, language and level unrestricted to check the full pool. Choose 50 and draw a fresh set. Verify Learning, Mock test and relevant reviewed game sources. Select Vocabulary and Terminology explicitly to inspect that collection.
 
-No production deployment, GitHub push, machine learning functionality or subsequent phase is part of this closure.
+The owner subsequently authorized public GitHub distribution of Phase 10. No production deployment, machine learning functionality or subsequent phase is included.
