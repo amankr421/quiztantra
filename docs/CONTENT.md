@@ -1,5 +1,7 @@
 # Official content · Phase 10
 
+See the [local publication results](LOCAL_PUBLICATION.md). The workflow below describes the original pending queue. Do not repeat publication on the completed database.
+
 ## Owner review
 
 See the [consolidated pre-publication report](CONTENT_VALIDATION.md). Reproduce it before publication with `node apps/api/tests/content-release.mjs --approval-report`. The owner authorized public source distribution including the answer keys. Keep held items out of the application and use these questions only where public answers are acceptable.
