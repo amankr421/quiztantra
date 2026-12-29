@@ -1,0 +1,67 @@
+#cloud|Cloud Computing|1|14|14|7
+metering|An idle rented server still incurs hourly charges. What stops that compute charge under a per-running-hour plan?|Stop the instance;Close the browser;Hide the dashboard|Billing follows running resources rather than dashboard activity.
+regions|Users are concentrated near Mumbai. Which comparison directly helps pick a responsive hosting region?|Measured network latency;Alphabetic order;Account name|Round-trip timings reflect the path users actually take.
+elastic storage|An application needs a filesystem shared concurrently by several machines. Which service best fits?|Managed network file share;One machine's RAM;Private CPU cache|A shared filesystem exposes common paths to multiple clients.
+ephemeral disk|Can a temporary disk guarantee survival after the host is replaced?|No;Yes after renaming;Yes when half full|Its lifetime is tied to the disposable host.
+managed database|A provider manages database patching. Who still chooses which application users may read grades?|Application owner;Any visitor;Domain registrar|Business permissions remain an application responsibility.
+containers|Why package a service with its runtime libraries?|Consistent dependencies;Automatic data replication;Unlimited memory|The image carries the required user-space components.
+functions|A thumbnail should be created when an image arrives. Which trigger avoids continuous polling?|Object creation event;Monthly invoice;Manual reboot|An upload event can start processing on demand.
+read replicas|A reporting query overloads the main database. Stale data is acceptable. Where can reads move?|Read replica;DNS zone;Write-only queue|A replicated copy can absorb reporting traffic.
+monitoring|Which metric most directly measures slow requests experienced by the slowest five percent?|95th percentile latency;Total disk capacity;Instance names|The percentile marks the boundary of the slowest tail.
+tags|Teams share one bill. How can they attribute costs to projects?|Tag resources by project;Randomize resource names;Remove usage records|Allocation reports can group spend by a stable project label.
+bandwidth|A plan charges 2 units per outbound GB. Cost for 15 GB with no free allowance?|=30|Multiply fifteen gigabytes by the price per gigabyte.
+deployment|What helps recreate identical infrastructure in a new account?|Versioned configuration;Screenshots alone;A list of previous errors|A declarative specification records the desired resources.
+health checks|A backend stops responding. What should a load balancer do after the configured failure threshold?|Stop routing new traffic there;Send all traffic there;Delete every healthy node|Routing around a failed target avoids further failed requests.
+cold start|A rarely used function needs extra time on its first request. Which work can explain this?|Runtime initialization;Permanent packet duplication;Storage billing|Starting a new execution environment adds setup latency.
+availability budget|A 30-day service objective permits 0.1% downtime. Allowed minutes?|=43.2|Thirty days contain 43200 minutes. Multiply by 0.001.
+concurrency|A steady 80 requests/s each take 0.25 seconds on average. Mean requests in progress?|=20|Arrival rate times residence time gives average concurrency.
+queue age|A queue has few messages but its oldest message is a day old. What does depth alone hide?|A stalled item;A full disk necessarily;A missing DNS name necessarily|A small count does not imply timely processing.
+poison messages|One malformed event fails every retry. What protects the main consumer pipeline?|Dead-letter queue after bounded retries;Unlimited immediate retries;Reset every consumer|Isolating the failing event allows valid work to progress.
+rollout|A release should reach 2% of traffic before broader exposure. Which strategy fits?|Canary deployment;Replace all instances at once;Stop every old version first|A limited traffic share bounds the initial impact.
+rollback|An old application must run during rollback. Which schema change is safer first?|Add an optional column;Drop a required column;Rename a required field immediately|An additive migration keeps older queries working.
+connection pools|A database allows 120 connections. Six services each reserve 15. Remaining connections?|=30|Ninety connections are reserved, leaving thirty.
+autoscaling lag|Traffic predictably peaks at noon and instances take five minutes to start. What helps absorb the first wave?|Pre-scale before noon;Start after the peak;Remove minimum capacity|Provisioning ahead covers startup delay.
+cache invalidation|A public asset changes but long-lived caches serve its old bytes. Which release technique helps?|Content-versioned filename;Longer reuse of the same URL;Larger origin disk|A new URL selects a new cache entry.
+replication delay|An immediate read after saving shows the old record on a replica. Where can the app read for read-your-write behaviour with a synchronous primary commit?|Primary;Any lagging replica;An old backup|The primary already contains the acknowledged write.
+load shedding|A service is saturated and optional previews compete with checkout. Which policy protects checkout?|Defer previews;Prioritize previews;Repeat every preview twice|Shedding secondary work frees resources for critical requests.
+durability|An object is intact but temporarily unreachable. Which property failed during that interval?|Availability;Durability necessarily;Uniqueness|The data survived while access was interrupted.
+lifecycle|Logs must remain readable for rare audits for three years. Which change can cut cost after month one?|Move to approved archival storage;Delete after one month;Keep all logs in compute memory|A colder tier trades retrieval speed for lower storage cost.
+quota|Each worker can run 12 jobs concurrently but the account cap is 50. Maximum simultaneous jobs with six workers?|=50|Worker capacity is 72 but the account limit binds first.
+redundancy|Two independent replicas each fail with probability 0.02 in a period. Either alone suffices. Probability both fail in percent?|=0.04|Multiply 0.02 by itself and convert the resulting 0.0004 to percent.
+serial path|Two independent required services have 99% and 98% availability. Combined availability percentage?|=97.02|Both must be up, so multiply 0.99 by 0.98.
+break even|Reserved capacity costs 180 per month plus 0.1 per hour. On-demand costs 0.4 per hour. Equal-cost hours?|=600|The hourly saving of 0.3 must cover the fixed 180.
+egress tiers|First 20 GB free, next 80 priced at 3 each, excess at 2. Cost of 125 GB?|=290|Pay 240 for the middle tier and fifty for the remaining 25 GB.
+retry amplification|Three nested layers each make up to three attempts including the first. If every call fails, maximum innermost calls per request?|=27|Each outer attempt triggers three middle attempts and nine inner calls.
+fault domains|A system needs five healthy instances after losing any one of three zones. Minimum total if instances can be unevenly distributed?|=8|A 3,3,2 split leaves five. With seven some zone holds at least three, leaving at most four.
+restore chain|A full restore takes 20 minutes and each of four dependent incremental restores takes six. Validation takes eight after all restores. Total minutes?|=52|The dependency chain forces 20 plus 24 plus eight minutes.
+#reason|Logical Reasoning|11|12|12|6
+alternation|Tiles alternate circle and square starting with circle. Shape at position 17?|Circle;Square;Neither|Odd positions have the starting shape.
+deduction|Every red folder is locked. Folder K is red. What follows?|K is locked;K is empty;All locked folders are red|The universal condition applies to K.
+reversal|A queue reads K, L, M, N from front to back. After reversal who is second?|M;L;K|The reversed order is N, M, L, K.
+exclusion|A prize is in one of boxes A,B,C. A and C are empty. Where is it?|B;A;C|Eliminating two possibilities leaves one box.
+ordering|Nila is taller than Ria but shorter than Tara. Who is shortest?|Ria;Nila;Tara|The height order runs Tara, Nila, Ria.
+pairing|Eight people each have exactly one partner. How many distinct pairs?|=4|Each pair accounts for two people.
+sequence|Begin at 3 and repeatedly double then add one. What follows 3,7,15?|=31|Double fifteen to thirty and add one.
+negation|Which observation refutes all buses being late?|One punctual bus;Three late buses;No timetable|One counterexample disproves a universal claim.
+conditional|If the lab opens, the light comes on. The light is off. What follows under this rule?|Lab is closed;Lab is open;Light must be broken|Opening would require light, contradicting the observation.
+calendar|A workshop begins Wednesday and ends four days later. Which day does it end?|Sunday;Saturday;Monday|Thursday is day one, making Sunday day four.
+directions|A robot faces west and turns left twice. Final direction?|East;South;North|Two quarter turns reverse its heading.
+ratio logic|For every two black counters there are three white ones. With 15 counters total, how many are black?|=6|Three groups of five include two black each.
+necessary condition|A pass is required for entry. Ravi has a pass. Is entry guaranteed by this statement alone?|No;Yes;Only on Monday|A requirement can be necessary without being sufficient.
+quantifiers|Some poets are runners. No runner is idle. Which must be true?|Some poets are not idle;All poets run;No poet is idle|The poets who run supply witnesses to the first claim.
+exclusive choice|Exactly one of A and B enters. B enters only if C enters. C stays outside. Who enters?|A;B;Neither|C's absence excludes B, forcing A.
+schedule|Four talks P,Q,R,S occur once. P precedes Q, Q precedes S, and R is immediately after S. Position of Q?|=2|The three inequalities force P,Q,S,R.
+code|A code replaces each letter by its alphabet position then adds the results. Value of CAB?|=6|C contributes three, A one and B two.
+seating|Six chairs form a circle numbered clockwise. A sits at 2. Which chair is opposite A?|=5|Three steps around a six-chair circle reach the opposite side.
+ranking|A runner is seventh from the front and twelfth from the back without ties. Total runners?|=18|The runner appears in both counts, so subtract one.
+overlap|In a group of 30, 18 play chess and 17 sing. Smallest possible number who do both?|=5|There are 35 memberships but only thirty people.
+transitivity|A beats B and B beats C in separate games. Without a transitive rule, must A beat C?|No;Yes;Only if B plays first|Game outcomes can form cycles.
+odd parity|Three switches start off. One switch is toggled on each of seven moves. Can all be off at the end?|No;Yes;Only if moves repeat|Each move reverses parity of the on count. Seven moves leave it odd.
+sufficiency|What determines x uniquely among integers? I. x squared is 25. II. x is negative.|Both together only;I alone;II alone|The square permits two signs and the second statement selects minus five.
+family|Leela is Mira's only sibling. Mira is the mother of Dev. What is Leela, who is female, to Dev?|Aunt;Sister;Grandmother|A mother's sister is a maternal aunt.
+truth values|A says B is lying. B says C is lying. C says A and B are different in truthfulness. Each always lies or always tells truth. Who lies?|B alone;A alone;C alone|A and B must differ, so C speaks truth. B then lies and A tells truth.
+counting|Four distinct books are arranged in a row. Two particular books must stay adjacent in either order. How many arrangements?|=12|Treat the pair as one unit, permute three units and double for internal order.
+pigeonholes|Nine files are distributed across four folders. What is the smallest possible largest folder size?|=3|Two per folder holds only eight. A 3,2,2,2 allocation works.
+paths|From (0,0) to (3,2) move only right or up one unit. How many paths avoid (1,1)?|=4|Ten total paths exist. Two prefixes times three suffixes pass through the forbidden point.
+constraints|Three boxes contain 1,2,3 coins in some order. A has fewer than B and C has an odd count. How many assignments fit?|=2|Either odd count can go to C. Each leaves one ascending order for A and B.
+deductive search|A two-digit number has digits summing to 11. Reversing it increases the number by 27. Original number?|=47|The units digit exceeds the tens digit by three. Together they are seven and four.

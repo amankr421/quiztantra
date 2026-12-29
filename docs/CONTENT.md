@@ -1,12 +1,18 @@
 # Official content · Phase 10
 
-## Version 4 · Phase 10.3 private review
+## Edition 5 · Phase 10.4
+
+The initial requirement is 50 standalone problems per study subject, with 20 Easy, 20 Medium and 10 Hard as a guide. The previous volume target has been retired. See the [final review guide](PHASE_10_4.md) and [subject, topic and test inventory](CONTENT_INVENTORY.md). The same record can support several exams. Count each ID once per subject and never add subject totals together. The three game drills are format collections.
+
+To reproduce the release locally, use the existing schema through 0016. Back up local D1, then run `npm run content:verify`, `npm run content:stage` and `npm run content:ledger`. Staging requires no schema changes. Keep the SQL private. The generated coverage table describes the pending queue and decreases after owner publication. Use the committed snapshot to check the original totals. Inspect **Core subject assessments** under bulk review for the eleven new packs. Supplementary papers are listed separately in the guide.
+
+## Version 4 · Historical Phase 10.3 private review
 
 See the [curriculum review](PHASE_10_3.md) for scope, sources, gaps and verification. The [inventory](CONTENT_INVENTORY.md) lists pending papers and counts. Back up local D1 first. Run `npm run db:migrate` through migration 0016, `npm run content:verify`, `npm run content:stage`, then `npm run content:ledger`. The Worker and browser builds include category 29, the dedicated vocabulary collection. Use category 29 explicitly to include WordNet. Check each source and its redistribution terms before approving. Source files, SQL, release artifacts and local backups contain private material. The only new public asset is an attribution file.
 
 ## Version 3 · Historical Phase 10.2 private review
 
-Read the [quality audit and subject gaps](PHASE_10_2.md) and [current inventory](CONTENT_INVENTORY.md) first. The 522 staged papers include 42 new papers with question-specific levels. Eight older packs have editorial holds. Only the owner may inspect answer previews and publication remains explicit. The subject target is 10,100 across 22 subjects. The launch gate is open. Counts and performance measurements below are historical except for the current install commands.
+Read the [quality audit and subject gaps](PHASE_10_2.md) and [current inventory](CONTENT_INVENTORY.md) first. The 522 staged papers include 42 new papers with question-specific levels. Eight older packs have editorial holds. Only the owner may inspect answer previews and publication remains explicit. The former subject target was superseded by edition 5. Counts and performance measurements below are historical except for the current install commands.
 
 ## Version 2 · Historical staging snapshot
 
@@ -122,7 +128,7 @@ The default UTC daily Arithmetic deck uses five expression families. A 365-day l
 ## Build, check and stage locally
 
 1. Use the locked dependencies and Node with native TypeScript stripping and node:sqlite. Run `npm ci` on a new checkout. Back up existing state before migration. Stop the local app, privately copy the entire .wrangler/state directory including SQLite sidecars, then verify a copy offline. Never commit backups.
-2. Run `npm run db:migrate`, `npm run content:build` and `npm run content:verify` from the repository root. The private SQL output is .cache/official-v4.sql. Treat it as answer material. A failed build invalidates any previous output for that run.
+2. Run `npm run db:migrate`, `npm run content:build` and `npm run content:verify` from the repository root. The private SQL output is .cache/official-v5.sql. Treat it as answer material. A failed build invalidates any previous output for that run.
 3. Run `npm run content:stage` then `npm run content:report`. Staging always targets the local binding. Reporting expects exactly one local SQLite file and returns aggregates only. Repeating this install preserves IDs, prior publications and row counts. Start the integrated app with `npm run dev`.
 4. For small editorial updates use the existing official bank templates, CSV/XLSX/JSON import preview and row validation. Do not reuse a staged pack ID with revised content. Version new batches and check for overlap before staging. The SQL build uses trusted repository code only. Never run uploaded code or accept uploaded SQL.
 
@@ -150,7 +156,7 @@ npm run content:build
 if ($LASTEXITCODE) { throw "Content validation failed" }
 npm run content:verify
 if ($LASTEXITCODE) { throw "Pack checks failed" }
-Get-FileHash .cache/official-v4.sql -Algorithm SHA256
+Get-FileHash .cache/official-v5.sql -Algorithm SHA256
 npx --no-install wrangler d1 export $binding --config $productionConfig --remote --output $privateBackup
 ```
 
@@ -159,7 +165,7 @@ Stop on any error. Verify the artifact hash against the rehearsal and inspect th
 ```powershell
 npx --no-install wrangler d1 migrations apply $binding --config $productionConfig --remote
 if ($LASTEXITCODE) { throw "Migration failed" }
-npx --no-install wrangler d1 execute $binding --config $productionConfig --remote --file .cache/official-v4.sql
+npx --no-install wrangler d1 execute $binding --config $productionConfig --remote --file .cache/official-v5.sql
 if ($LASTEXITCODE) { throw "Inspect staging before retry" }
 npx --no-install wrangler d1 execute $binding --config $productionConfig --remote --command "SELECT count(*) packs,sum(json_array_length(payload)) items FROM content_packs WHERE published_work IS NULL"
 ```

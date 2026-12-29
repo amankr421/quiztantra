@@ -1,3 +1,4 @@
+import { closing } from "./closing.mjs";
 import { library } from "./v4/library.mjs";
 import { revise } from "./v4/editions.mjs";
 import { applied } from "./applied.mjs";
@@ -46,6 +47,6 @@ export function release(current = true) {
     ...concepts(),
     ...applied(),
   ];
-  return current ? [...legacy.map(revise), ...library()] : legacy;
+  return current ? [...legacy.map(revise), ...library(), ...closing()] : legacy;
 }
 export const bundle = () => compile(release());

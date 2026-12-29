@@ -1,0 +1,82 @@
+#physics|Physics|25|16|16|8
+inertia|A bus brakes and a loose bag slides forward relative to it. Why?|The bag tends to keep moving;Gravity reverses;The floor pulls it forward necessarily|The bus slows before friction has slowed the bag equally.
+weight|A rock is moved to a place with weaker gravity. What stays the same?|Mass;Weight;Gravitational force|Mass describes the object while weight depends on local gravity.
+force balance|A book rests on a horizontal desk. What balances its weight?|Normal force;Horizontal friction;Air drag|The desk supplies an upward contact force.
+friction|Why does a rolling toy slow on a level carpet?|Resistive forces dissipate energy;Gravity pulls backward;Its mass vanishes|Deformation and friction transfer mechanical energy into heat.
+work|A person holds a heavy box stationary. Mechanical work by the supporting force on the box in joules?|=0|The point of application has no displacement.
+pressure|Why do wide skis reduce sinking under the same load?|Larger contact area;Greater weight;Faster melting|Spreading the same force lowers average pressure.
+density|A sample has mass 90 g and volume 30 cubic centimetres. Density in g/cm³?|=3|Mass per unit volume is ninety divided by thirty.
+conduction|A metal spoon handle warms in hot soup. Which process carries heat along the metal?|Conduction;Evaporation;Bulk flow of metal|Energy travels through the solid without bulk movement.
+radiation|How does sunlight transfer energy through nearly empty space?|Electromagnetic radiation;Convection;Sound|Light propagates without a material medium.
+evaporation|Why does wet skin feel cooler in moving air?|Evaporation takes energy;Water creates cold matter;Air blocks gravity|Escaping water molecules carry energy away from the surface.
+reflection|Light arrives 35 degrees from a flat mirror's normal. Reflected angle from the normal in degrees?|=35|Specular reflection gives equal angles about the normal.
+refraction|A straw appears bent at the water surface. What changes the direction of its light rays?|Refraction;Magnetic attraction;Radioactivity|Oblique light changes direction between media of different optical speed.
+sound|Why would two separated astronauts need radios in vacuum?|Sound needs a medium;Light needs air;Vacuum absorbs all radio waves|Mechanical pressure waves cannot cross empty space.
+current|A wire carries 12 coulombs in four seconds. Average current in amperes?|=3|Current measures charge passing per second.
+series|One bulb opens in a simple series circuit. What happens to the other bulbs?|All go out;All become brighter;Nothing changes|The break interrupts the only conducting path.
+magnetism|Two north poles are brought together. What interaction occurs?|Repulsion;Attraction;No force at any distance|Like magnetic poles repel each other.
+kinetic energy|Speed triples at fixed mass. By what factor does kinetic energy increase?|=9|Kinetic energy depends on the square of speed.
+fall|An object falls from rest for three seconds with acceleration 10 m/s². Ignore drag. Distance in metres?|=45|Half the acceleration multiplied by time squared gives 45.
+braking|A car slows uniformly from 24 m/s to rest in six seconds. Distance in metres?|=72|Average speed is twelve metres per second over six seconds.
+torque|A perpendicular force of 15 N acts 0.4 m from a hinge. Moment in N m?|=6|Multiply the force by the perpendicular lever arm.
+balance|A 20 N weight acts 30 cm left of a pivot. What force in newtons balances it 50 cm right?|=12|Equal moments require 600 newton-centimetres on either side.
+hydrostatic|Fresh water density is 1000 kg/m³. At depth 2 m with g of 10 m/s² find gauge pressure in kPa.|=20|Density times gravity times depth gives 20000 pascals.
+floating|A block of density 600 floats in liquid of density 800 in matching units. Percent volume submerged?|=75|Displaced liquid weight balances the block, so use the density ratio.
+heating|Heat 0.5 kg of water by 4 degrees Celsius with no loss. Specific heat 4200 J/kg/K. Energy in joules?|=8400|Multiply mass by specific heat and temperature change.
+phase change|Ice melts at constant pressure at its melting point. Why can temperature stay fixed while energy enters?|Energy changes phase;No energy enters;Mass becomes zero|Latent heat changes molecular arrangement during melting.
+parallel resistors|Connect 6 ohms and 3 ohms in parallel. Equivalent resistance in ohms?|=2|The reciprocal resistances add to one half.
+resistive power|An ideal 12 V source drives a 6 ohm resistor. Power in watts?|=24|Current is two amperes. Voltage times current gives power.
+energy billing|A 750 W heater runs for 40 minutes. Electrical energy in kWh?|=0.5|Multiply 0.75 kilowatts by two thirds of an hour.
+echo|A sound echo returns in 0.6 seconds at 340 m/s. Distance to the wall in metres?|=102|The wave travels twice the wall distance in that time.
+lens|Parallel rays near the axis meet 20 cm beyond a thin converging lens. Its power in dioptres?|=5|Take the reciprocal of the focal length in metres.
+period|A pendulum completes 15 full swings in 24 seconds. Period in seconds?|=1.6|A period is the time for one complete oscillation.
+transformer|An ideal transformer has 500 primary and 100 secondary turns. With 230 V AC input find secondary voltage.|=46|Voltage follows the turns ratio of one fifth.
+projectile|A ball leaves a 20 m cliff horizontally at 12 m/s. With g of 10 and no drag, horizontal range in metres?|=24|Vertical fall takes two seconds and horizontal speed stays constant.
+incline|A 2 kg block descends a frictionless ramp of length 5 m and height 3 m. With g of 10, acceleration along ramp in m/s²?|=6|The downhill fraction of gravity is height divided by length.
+efficiency|A pump lifts 200 kg by 6 m in 30 s using 500 W. With g of 10, efficiency percentage?|=80|Useful work is 12000 joules against 15000 joules supplied.
+mixing|Mix 200 g of water at 80°C and 300 g at 20°C without heat loss. Final temperature in °C?|=44|The same specific heat cancels in the mass-weighted mean.
+internal resistance|A cell has emf 12 V and internal resistance 1 ohm. Load is 5 ohms. Terminal voltage under load?|=10|Six ohms total gives two amperes. The internal drop is two volts.
+compound circuit|A 4 ohm resistor is in series with two parallel 8 ohm resistors. With 16 V applied, current in each parallel branch in amperes?|=1|The parallel pair equals four ohms. Total current is two amperes and splits equally.
+image distance|An object stands 30 cm from a converging lens of focal length 10 cm. Real image distance in cm?|=15|The reciprocal image distance is one tenth minus one thirtieth.
+standing wave|A string fixed at both ends is 1.2 m long. Wave speed is 120 m/s. Third harmonic frequency in Hz?|=150|The fundamental is 120 divided by 2.4. Triple that frequency.
+#geo|Geography|13|16|16|8
+hemisphere|A station lies at 20° S, 45° E. Which hemispheres contain it?|Southern and eastern;Northern and eastern;Southern and western|South refers to latitude and east to longitude.
+equator|A ship moves directly north from 5° S to 5° N. Which reference line does it cross?|Equator;Prime meridian necessarily;Arctic Circle|Latitude changes sign at zero degrees.
+longitude|Two towns share longitude but differ in latitude. Which coordinate locates the more northerly one?|Latitude;Elevation;Time zone|Latitude measures position north or south of the equator.
+legend|A trail map uses a dashed green line. Where should you check its meaning?|Legend;Distance scale;Publication date|The legend associates symbols with mapped features.
+orientation|A north-up map shows the station directly left of the park. Direction from park to station?|West;East;South|Facing north puts west on the left.
+tributary|Stream A joins a larger river B. Which is the tributary in this description?|A;B;Neither because both flow|The smaller stream feeds the main river.
+divide|Rain on opposite sides of a ridge flows into different basins. What boundary does the ridge mark?|Drainage divide;Coastline;River mouth|The ridge separates runoff destinations.
+delta|A river slows where it enters a calm lake. What can build outward at its mouth?|Sediment delta;Glacial cirque;Volcanic crater|Reduced transport capacity lets sediment accumulate.
+erosion|A river cuts into the outside of a bend. Which process removes the bank?|Erosion;Condensation;Deposition only|Flow carries material away from the outer bank.
+weather|Which observation describes weather rather than long-term climate?|Rain this morning;Thirty-year mean rainfall;Typical winter temperature|Weather refers to conditions at a particular time.
+evaporation|A lake level falls in hot dry weather with no outlet. Which transfer sends water into the air?|Evaporation;Infiltration;Precipitation|Liquid water enters the atmosphere as vapour.
+coast|Which settlement has direct access to ocean shipping by location?|A coastal port;An inland plateau village;A mountain pass|A seaport connects land transport with ocean routes.
+density|A district of 80 km² has 20000 people. Residents per km²?|=250|Divide the population by the land area.
+migration|A family permanently moves from a village to a city in the same country. What type of migration is this?|Internal rural-to-urban;International;Daily commuting|The change of residence stays inside national borders.
+relief model|Which map best helps identify a mountain pass by height?|Topographic;Language distribution;Election results|Contour patterns represent changes in ground elevation.
+resources|A wind farm needs dependable power generation. Which site data matters most directly?|Long-term wind measurements;Street names;Rock colour|Power production depends on the wind regime.
+map distance|A 1 to 25000 plan shows a road 8 cm long. Ground length in km?|=2|Eight times 25000 centimetres equals two kilometres.
+scale comparison|Which map shows the greatest detail at a fixed paper size?|1 to 10000;1 to 50000;1 to 100000|The smaller denominator represents less ground per centimetre.
+interval|Six consecutive contour lines rise from 120 to 220 m. Uniform contour interval in metres?|=20|Six lines enclose five elevation steps covering 100 metres.
+aspect|On a north-up map elevations decrease directly toward the right. Which way does the slope face?|East;West;North|Aspect follows the steepest downhill direction.
+local noon|Using mean solar time, a town is 30 degrees east of another. How many hours earlier does its local noon occur?|=2|Earth rotates fifteen degrees per hour relative to the mean Sun.
+season|When the northern hemisphere tilts toward the Sun, what usually happens to daylight at mid-northern latitudes compared with winter?|Longer days;Shorter days;Exactly twelve hours everywhere|The tilted hemisphere spends more of each rotation illuminated.
+sea breeze|On a sunny afternoon the land heats faster than the sea. Which surface breeze is favoured?|Sea to land;Land to sea;No flow can occur|Air rising over warm land draws in cooler marine air.
+rain shadow|Why can the leeward side of a mountain be dry?|Descending air warms after moisture loss;Air rises and cools throughout descent;Mountains stop all sunlight|Warming lowers relative humidity after windward precipitation.
+aquifer|A town pumps groundwater faster than recharge for years. What tends to happen to groundwater levels?|Decline;Rise indefinitely;Remain fixed by rainfall alone|Persistent net removal reduces stored groundwater.
+floodplain|Why can restoring floodplain storage reduce downstream flood peaks?|It temporarily holds water;It creates more rain;It blocks infiltration everywhere|Delayed release spreads runoff over a longer period.
+soil|Why plant vegetation on a bare slope before monsoon rains?|Roots stabilize soil;Leaves increase rock density;Plants stop every storm|Roots bind particles and cover reduces direct raindrop impact.
+urban heat|Why might a paved urban core remain warm after sunset?|Stored heat is released;The Sun sets later on concrete;Buildings eliminate radiation|Built surfaces release daytime heat into the evening.
+population change|A region records 900 births, 500 deaths, 300 arrivals and 450 departures. Net population change?|=250|Natural increase is 400 and net migration is minus 150.
+land share|Forest area falls from 60 to 45 km² inside a fixed 150 km² district. Decline in forest share in percentage points?|=10|Forest cover moves from forty to thirty percent.
+imagery|Which images best isolate year-to-year crop changes?|Same season and comparable resolution;Different seasons and unrelated scales;One photograph only|Controlling season and detail reduces misleading differences.
+map choice|A planner compares unemployment rates across districts. Which display suits these area-based rates?|Shaded districts with a common legend;Unlabelled road map;Contour lines of elevation|A choropleth encodes each district's standardized value.
+population weighting|Town A has 100 people/km² over 30 km². B has 400 over 10 km². Combined density?|=175|Add populations 3000 and 4000 then divide by forty square kilometres.
+catchment|Rainfall of 20 mm covers 3 km². If 40% becomes runoff, runoff volume in cubic metres?|=24000|Multiply 0.02 metres by three million square metres and by 0.4.
+water balance|A lake receives 80 units of inflow and 15 of rain. Outflow is 60 and evaporation 42. Signed storage change?|=-7|Inputs total 95 and losses total 102.
+area scale|A rectangular plot covers 12 cm² on a 1 to 50000 map. Actual area in km²?|=3|One centimetre spans half a kilometre, so one square centimetre represents 0.25 square kilometres.
+dateline|Two ships are at 179° E and 178° W on the equator. Shorter longitude separation in degrees?|=3|Crossing the 180-degree meridian takes one degree then two more.
+lapse rate|A valley at 400 m is 24°C. Temperature falls 6°C per kilometre of ascent. Expected temperature at 2900 m in °C?|=9|A 2.5 kilometre climb subtracts fifteen degrees.
+crop yield|A farm doubles planted area while yield per hectare falls 15%. Percentage increase in total output?|=70|The output factor is two times 0.85, giving 1.7.
+aggregation|Two maps show different poverty patterns for the same households grouped into different zones. What should be checked before inferring change?|Boundary and aggregation effects;Whether the map uses blue;Only the file size|Changing reporting units can alter averages without changing household conditions.

@@ -1,38 +1,122 @@
-# Official content inventory · v4
+# Official content inventory · v5
 
 Aggregate snapshot from local D1. No applicant, account or personal content is included. Run `npm run content:ledger` after staging. Numbers describe pending rows unless marked otherwise. A distinct fingerprint does not establish educational independence.
 
-Database size 30543872 logical bytes. Quick check ok. Foreign key violations 0.
+Database size 30789632 logical bytes. Quick check ok. Foreign key violations 0.
 
-16294 pending records, 16294 IDs and 16294 prompt fingerprints. 0 official questions published. 0 live official tests. 604 staged tests.
+16697 pending records, 16697 IDs and 16697 prompt fingerprints. 0 official questions published. 0 live official tests. 615 staged tests.
+
+The initial minimum is 50 standalone questions per study subject or preparation track. Direct counts use the primary subject tag. Shared counts include selected related papers. New direct counts identify edition 5 additions within the direct column. A record counts once per pool. Pools overlap and must not be added together. Vocabulary, award records, computing recall and generated drills are excluded from this check. The launch snapshot includes pending packs only.
+
+## Standalone question coverage
+
+| subject | total | Easy | Medium | Hard | direct | shared | newDirect |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Computer Science Fundamentals | 50 | 18 | 18 | 14 | 10 | 40 | 0 |
+| C programming | 70 | 28 | 24 | 18 | 70 | 0 | 0 |
+| C++ and OOP | 70 | 28 | 24 | 18 | 70 | 0 | 0 |
+| Java | 79 | 31 | 27 | 21 | 79 | 0 | 0 |
+| Python | 161 | 62 | 74 | 25 | 161 | 0 | 0 |
+| Data Structures and Algorithms | 59 | 10 | 23 | 26 | 59 | 0 | 0 |
+| DBMS and SQL | 63 | 22 | 18 | 23 | 63 | 0 | 0 |
+| Operating Systems | 50 | 20 | 20 | 10 | 40 | 10 | 30 |
+| Computer Networks | 50 | 20 | 20 | 10 | 40 | 10 | 30 |
+| Web Development | 147 | 42 | 83 | 22 | 147 | 0 | 0 |
+| Data Science | 50 | 18 | 18 | 14 | 10 | 40 | 0 |
+| AI and ML theory | 50 | 20 | 20 | 10 | 50 | 0 | 38 |
+| Data Mining and Warehousing | 50 | 20 | 20 | 10 | 50 | 0 | 40 |
+| Cloud Computing | 50 | 20 | 20 | 10 | 50 | 0 | 35 |
+| Cyber Security | 50 | 20 | 20 | 10 | 50 | 0 | 40 |
+| IoT and Embedded Systems | 50 | 20 | 20 | 10 | 50 | 0 | 40 |
+| Quantitative Aptitude | 710 | 284 | 249 | 177 | 710 | 0 | 0 |
+| Logical Reasoning | 50 | 20 | 20 | 10 | 40 | 10 | 30 |
+| Mathematics | 610 | 244 | 214 | 152 | 610 | 0 | 0 |
+| English and Verbal Ability | 110 | 38 | 38 | 34 | 10 | 100 | 0 |
+| General Knowledge | 120 | 48 | 48 | 24 | 10 | 110 | 0 |
+| General Science | 72 | 28 | 28 | 16 | 10 | 62 | 0 |
+| Statistics | 50 | 18 | 18 | 14 | 40 | 10 | 0 |
+| Grammar | 100 | 34 | 34 | 32 | 10 | 90 | 0 |
+| Algebra | 130 | 52 | 52 | 26 | 10 | 120 | 0 |
+| Equations | 120 | 48 | 48 | 24 | 10 | 110 | 0 |
+| Linear equations | 110 | 44 | 44 | 22 | 10 | 100 | 0 |
+| Physics | 50 | 20 | 20 | 10 | 50 | 0 | 40 |
+| Geography | 50 | 20 | 20 | 10 | 50 | 0 | 40 |
+| History | 50 | 20 | 20 | 10 | 50 | 0 | 40 |
+| Placement preparation | 50 | 20 | 18 | 12 | 50 | 0 | 0 |
+| Banking | 50 | 20 | 20 | 10 | 10 | 40 | 0 |
+| Railway | 50 | 20 | 20 | 10 | 10 | 40 | 0 |
+| SSC | 50 | 18 | 18 | 14 | 10 | 40 | 0 |
+| GATE | 60 | 24 | 22 | 14 | 10 | 50 | 0 |
+| UPSC | 50 | 20 | 20 | 10 | 10 | 40 | 0 |
+| CTET | 50 | 20 | 20 | 10 | 10 | 40 | 0 |
+| STET | 50 | 20 | 20 | 10 | 10 | 40 | 0 |
+| CUET | 50 | 20 | 20 | 10 | 10 | 40 | 0 |
+
+## Edition 5 topics
+
+| subject | difficulty | questions | topics |
+| --- | --- | --- | --- |
+| AI and ML theory | Easy | 16 | prediction, features, training, validation, loss, squared error, classification, accuracy, supervision, reward, tree, nearest neighbour, underfit, overfit, generative, human review |
+| AI and ML theory | Medium | 14 | precision, specificity, imbalance, encoding, normalization, regularization, step size, folds, group split, drift, ensemble, calibration, activation, distance ties |
+| AI and ML theory | Hard | 8 | f score, cost, balanced accuracy, pruning, base rate, search, minimax, distribution mix |
+| Cloud Computing | Easy | 14 | metering, regions, elastic storage, ephemeral disk, managed database, containers, functions, read replicas, monitoring, tags, bandwidth, deployment, health checks, cold start |
+| Cloud Computing | Medium | 14 | availability budget, concurrency, queue age, poison messages, rollout, rollback, connection pools, autoscaling lag, cache invalidation, replication delay, load shedding, durability, lifecycle, quota |
+| Cloud Computing | Hard | 7 | redundancy, serial path, break even, egress tiers, retry amplification, fault domains, restore chain |
+| Computer Networks | Easy | 6 | switch, address lease, gateway, duplex, latency, broadcast |
+| Computer Networks | Medium | 16 | ttl, tcp sequence, flow control, datagrams, mtu, address resolution, ipv6, nat, prefix choice, dns cache, jitter, loop, multiplexing, loss, handshake, framing |
+| Computer Networks | Hard | 8 | fragmentation, pipelining, stop and wait, route aggregation, product, queue delay, reassembly, path choice |
+| Cyber Security | Easy | 16 | phishing, updates, screen lock, password storage, factors, backup, sharing, redaction, inventory, classification, authenticity, privacy, availability, integrity, removable media, reporting |
+| Cyber Security | Medium | 16 | access review, default deny, session expiry, tenant boundary, retention, pseudonyms, restore drills, vendor access, log correlation, monitoring, risk ranking, resilience, incident roles, evidence, consent, privileged action |
+| Cyber Security | Hard | 8 | restore objective, conflicting grants, role composition, notification scope, residual risk, revocation, metrics, continuity |
+| Data Mining and Warehousing | Easy | 16 | sales fact, dimension, calendar, slice, drill, rollup, measure, identifier, cleaning, staging, basket, pattern, outlier, grouping, lineage, refresh |
+| Data Mining and Warehousing | Medium | 16 | surrogate, conformance, role playing, overwrite, late arrival, bridge, factless, snapshot, incremental, deduplication, sparsity, binning, distance, centroid, scaling, density |
+| Data Mining and Warehousing | Hard | 8 | weighted ratio, allocation, fanout, temporal join, basket overlap, rule direction, silhouette, incremental tie |
+| Geography | Easy | 16 | hemisphere, equator, longitude, legend, orientation, tributary, divide, delta, erosion, weather, evaporation, coast, density, migration, relief model, resources |
+| Geography | Medium | 16 | map distance, scale comparison, interval, aspect, local noon, season, sea breeze, rain shadow, aquifer, floodplain, soil, urban heat, population change, land share, imagery, map choice |
+| Geography | Hard | 8 | population weighting, catchment, water balance, area scale, dateline, lapse rate, crop yield, aggregation |
+| History | Easy | 16 | century, decade, source choice, population, trade, oral account, script, authentication, monuments, chronicle, language, chronology, law, industrialization, movement, excavation |
+| History | Medium | 16 | relative dating, reused materials, period boundaries, inscription, preservation, newspapers, economic change, administration, archives, transcription, photography, trade networks, causation, calendar, restoration, law and practice |
+| History | Hard | 8 | dating interval, dating conflict, tax reconstruction, price index, demography, source linkage, comparative evidence, measurement change |
+| IoT and Embedded Systems | Easy | 16 | transducer, digital input, analog input, output, nonvolatile, firmware, timers, interrupt input, units, clock, edge processing, polling, publish subscribe, watchdog, calibration, energy |
+| IoT and Embedded Systems | Medium | 16 | pwm, frequency, aliasing, adc range, quantization, baud, bus addressing, spi, circular queue, sampling jitter, stale data, ordering, filter, bandwidth, timeouts, wear |
+| IoT and Embedded Systems | Hard | 8 | battery, storage budget, clock drift, packet budget, scheduling, atomic read, backpressure, window lag |
+| Logical Reasoning | Easy | 12 | alternation, deduction, reversal, exclusion, ordering, pairing, sequence, negation, conditional, calendar, directions, ratio logic |
+| Logical Reasoning | Medium | 12 | necessary condition, quantifiers, exclusive choice, schedule, code, seating, ranking, overlap, transitivity, odd parity, sufficiency, family |
+| Logical Reasoning | Hard | 6 | truth values, counting, pigeonholes, paths, constraints, deductive search |
+| Operating Systems | Easy | 16 | boot, blocking, ready, kernel boundary, context, path, permissions, pipe, drivers, timer, cleanup, memory, buffer, parallelism, mode, spooling |
+| Operating Systems | Medium | 6 | fork, copy on write, unlink, interrupts, translation, starvation |
+| Operating Systems | Hard | 8 | effective access, inversion, condition variable, disk motion, allocation, resource safety, page table, synchronization |
+| Physics | Easy | 16 | inertia, weight, force balance, friction, work, pressure, density, conduction, radiation, evaporation, reflection, refraction, sound, current, series, magnetism |
+| Physics | Medium | 16 | kinetic energy, fall, braking, torque, balance, hydrostatic, floating, heating, phase change, parallel resistors, resistive power, energy billing, echo, lens, period, transformer |
+| Physics | Hard | 8 | projectile, incline, efficiency, mixing, internal resistance, compound circuit, image distance, standing wave |
 
 ## Direct nodes including questions in cross-topic packs
 
 | name | total | Easy | Medium | Hard | English | Hindi | Roman |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AI | 120 | 40 | 42 | 38 | 48 | 36 | 36 |
+| AI | 158 | 56 | 56 | 46 | 86 | 36 | 36 |
 | Algebra | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
 | Algorithms | 407 | 146 | 139 | 122 | 335 | 36 | 36 |
 | Aptitude | 710 | 284 | 249 | 177 | 700 | 0 | 10 |
 | Banking | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Computer Science | 298 | 112 | 98 | 88 | 226 | 36 | 36 |
+| Computer Science | 473 | 180 | 166 | 127 | 401 | 36 | 36 |
 | CTET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | CUET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Data Science | 128 | 44 | 44 | 40 | 56 | 36 | 36 |
+| Data Science | 168 | 60 | 60 | 48 | 96 | 36 | 36 |
 | English | 130 | 124 | 4 | 2 | 66 | 64 | 0 |
 | Equations | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
 | GATE | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
 | General Knowledge | 10 | 4 | 4 | 2 | 0 | 10 | 0 |
-| Geography | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Geography | 50 | 20 | 20 | 10 | 50 | 0 | 0 |
 | Grammar | 108 | 42 | 34 | 32 | 108 | 0 | 0 |
-| History | 623 | 252 | 219 | 152 | 223 | 200 | 200 |
+| History | 663 | 268 | 235 | 160 | 263 | 200 | 200 |
 | Linear equations | 110 | 44 | 44 | 22 | 70 | 40 | 0 |
 | Mathematics | 638 | 264 | 218 | 156 | 638 | 0 | 0 |
-| Physics | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Physics | 50 | 20 | 20 | 10 | 50 | 0 | 0 |
 | Placement Preparation | 50 | 20 | 18 | 12 | 50 | 0 | 0 |
 | Programming | 643 | 235 | 268 | 140 | 571 | 36 | 36 |
 | Railway | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Reasoning | 118 | 40 | 40 | 38 | 36 | 46 | 36 |
+| Reasoning | 148 | 52 | 52 | 44 | 66 | 46 | 36 |
 | Science | 22 | 8 | 8 | 6 | 12 | 0 | 10 |
 | SSC | 40 | 14 | 14 | 12 | 40 | 0 | 0 |
 | Statistics | 100 | 34 | 34 | 32 | 90 | 10 | 0 |
@@ -45,7 +129,7 @@ Database size 30543872 logical bytes. Quick check ok. Foreign key violations 0.
 | origin | total | Easy | Medium | Hard | English | Hindi | Roman |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Adapted technical | 355 | 110 | 176 | 69 | 355 | 0 | 0 |
-| Authored problems | 1005 | 387 | 371 | 247 | 915 | 70 | 20 |
+| Authored problems | 1408 | 547 | 529 | 332 | 1318 | 70 | 20 |
 | Award records | 613 | 248 | 215 | 150 | 213 | 200 | 200 |
 | Computing recall | 24 | 10 | 8 | 6 | 24 | 0 | 0 |
 | Generated exercises | 1232 | 424 | 404 | 404 | 584 | 324 | 324 |
@@ -57,17 +141,17 @@ Database size 30543872 logical bytes. Quick check ok. Foreign key violations 0.
 
 | format | n |
 | --- | --- |
-| boolean | 1004 |
+| boolean | 1008 |
 | multiple | 20 |
-| number | 956 |
+| number | 1099 |
 | short | 604 |
-| single | 13710 |
+| single | 13966 |
 
 ## Language of prompts
 
 | language | n |
 | --- | --- |
-| en | 15092 |
+| en | 15495 |
 | hi | 658 |
 | roman | 544 |
 
@@ -100,17 +184,17 @@ Database size 30543872 logical bytes. Quick check ok. Foreign key violations 0.
 | 27 | 7 |
 | 28 | 5 |
 | 29 | 24 |
-| 30 | 32 |
+| 30 | 35 |
 | 31 | 3 |
 | 32 | 22 |
 | 33 | 16 |
 | 34 | 15 |
-| 35 | 77 |
+| 35 | 78 |
 | 36 | 12 |
 | 37 | 46 |
-| 38 | 30 |
+| 38 | 31 |
 | 39 | 12 |
-| 40 | 72 |
+| 40 | 78 |
 | 50 | 2 |
 
 Game figures below overlap. Choice includes single and boolean items before mode-specific checks. Pairs and spellings are upper bounds before checking ambiguity, board size and selected difficulty. Public access requires release.
@@ -119,14 +203,14 @@ Game figures below overlap. Choice includes single and boolean items before mode
 
 | choice | code | math | boolean | pairs | spellings |
 | --- | --- | --- | --- | --- | --- |
-| 14714 | 1061 | 702 | 1004 | 604 | 604 |
+| 14974 | 1061 | 702 | 1008 | 604 | 604 |
 
 ## Study groups by leading tag
 
 | topic | total | Easy | Medium | Hard | English | Hindi | Roman |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AI | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
-| AI and ML theory | 12 | 4 | 6 | 2 | 12 | 0 | 0 |
+| AI and ML theory | 50 | 20 | 20 | 10 | 50 | 0 | 0 |
 | Algebra | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
 | Arithmetic sprint | 12 | 4 | 4 | 4 | 12 | 0 | 0 |
 | Banking | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
@@ -136,17 +220,17 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | CTET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | CUET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Character traits | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
-| Cloud Computing | 15 | 6 | 6 | 3 | 15 | 0 | 0 |
-| Computer Networks | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Cloud Computing | 50 | 20 | 20 | 10 | 50 | 0 | 0 |
+| Computer Networks | 40 | 10 | 20 | 10 | 40 | 0 | 0 |
 | Computer Science Fundamentals | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Computer science | 30 | 10 | 10 | 10 | 30 | 0 | 0 |
 | Computing recall | 24 | 10 | 8 | 6 | 24 | 0 | 0 |
 | Control flow | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Counting vocabulary | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
-| Cyber Security | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Cyber Security | 50 | 20 | 20 | 10 | 50 | 0 | 0 |
 | DBMS and SQL | 63 | 22 | 18 | 23 | 63 | 0 | 0 |
 | Data | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
-| Data Mining and Warehousing | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Data Mining and Warehousing | 50 | 20 | 20 | 10 | 50 | 0 | 0 |
 | Data Science | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Data Structures and Algorithms | 59 | 10 | 23 | 26 | 59 | 0 | 0 |
 | Data handling | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
@@ -158,22 +242,22 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | Gates | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
 | General Knowledge | 10 | 4 | 4 | 2 | 0 | 10 | 0 |
 | General Science | 10 | 4 | 4 | 2 | 0 | 0 | 10 |
-| Geography | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Geography | 50 | 20 | 20 | 10 | 50 | 0 | 0 |
 | Geometry vocabulary | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Grammar | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Grammar toolkit | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
-| History | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| History | 50 | 20 | 20 | 10 | 50 | 0 | 0 |
 | How things move | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
-| IoT and Embedded Systems | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| IoT and Embedded Systems | 50 | 20 | 20 | 10 | 50 | 0 | 0 |
 | JS | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
 | Java | 79 | 31 | 27 | 21 | 79 | 0 | 0 |
 | Library skills | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Linear equations | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Logic | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
-| Logical Reasoning | 10 | 4 | 4 | 2 | 0 | 10 | 0 |
+| Logical Reasoning | 40 | 16 | 16 | 8 | 30 | 10 | 0 |
 | Mathematics | 610 | 244 | 214 | 152 | 610 | 0 | 0 |
-| Operating Systems | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Physics | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Operating Systems | 40 | 20 | 10 | 10 | 40 | 0 | 0 |
+| Physics | 50 | 20 | 20 | 10 | 50 | 0 | 0 |
 | Placement preparation | 50 | 20 | 18 | 12 | 50 | 0 | 0 |
 | Precision in writing | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Python | 161 | 62 | 74 | 25 | 161 | 0 | 0 |
@@ -209,29 +293,29 @@ Game figures below overlap. Choice includes single and boolean items before mode
 
 | name | authored | Hindi | Roman |
 | --- | --- | --- | --- |
-| AI | 10 | 0 | 0 |
+| AI | 48 | 0 | 0 |
 | Algebra | 10 | 0 | 0 |
 | Algorithms | 50 | 0 | 0 |
 | Aptitude | 10 | 0 | 10 |
 | Banking | 10 | 0 | 0 |
-| Computer Science | 150 | 0 | 0 |
+| Computer Science | 325 | 0 | 0 |
 | CTET | 10 | 0 | 0 |
 | CUET | 10 | 0 | 0 |
-| Data Science | 20 | 0 | 0 |
+| Data Science | 60 | 0 | 0 |
 | English | 10 | 0 | 0 |
 | Equations | 10 | 0 | 0 |
 | GATE | 10 | 0 | 0 |
 | General Knowledge | 10 | 10 | 0 |
-| Geography | 10 | 0 | 0 |
+| Geography | 50 | 0 | 0 |
 | Grammar | 100 | 0 | 0 |
-| History | 10 | 0 | 0 |
+| History | 50 | 0 | 0 |
 | Linear equations | 110 | 40 | 0 |
 | Mathematics | 22 | 0 | 0 |
-| Physics | 10 | 0 | 0 |
+| Physics | 50 | 0 | 0 |
 | Placement Preparation | 50 | 0 | 0 |
 | Programming | 231 | 0 | 0 |
 | Railway | 10 | 0 | 0 |
-| Reasoning | 10 | 10 | 0 |
+| Reasoning | 40 | 10 | 0 |
 | Science | 22 | 0 | 10 |
 | SSC | 40 | 0 | 0 |
 | Statistics | 40 | 10 | 0 |
@@ -536,6 +620,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | pack | category | title | language | difficulty | questions | minutes | penalty |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | applied-ai | AI | AI and ML theory · Model evaluation | en | Medium | 10 | 20 | 0 |
+| applied-core-ai | AI | AI and ML theory · Applied assessment | en | Medium | 38 | 57 | 0 |
 | course-prep-ai-and-ml-theory-1 | AI | AI and ML theory · Interview cases 1 | en | Medium | 2 | 5 | 0 |
 | rules-4-0-en | AI | Classifying four-bit records · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-4-0-hi | AI | Classifying four-bit records · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
@@ -608,6 +693,11 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | course-quant-10-9 | Aptitude | Quantitative Aptitude · Applied word problems 9 | en | Easy | 30 | 39 | 0 |
 | applied-bank | Banking | Banking · Account reconciliation | en | Medium | 10 | 18 | 0 |
 | applied-cloud | Computer Science | Cloud Computing · Service design | en | Medium | 10 | 16 | 0 |
+| applied-core-cloud | Computer Science | Cloud Computing · Applied assessment | en | Medium | 35 | 53 | 0 |
+| applied-core-iot | Computer Science | IoT and Embedded Systems · Applied assessment | en | Medium | 40 | 60 | 0 |
+| applied-core-net | Computer Science | Computer Networks · Applied assessment | en | Medium | 30 | 50 | 0 |
+| applied-core-os | Computer Science | Operating Systems · Applied assessment | en | Medium | 30 | 45 | 0 |
+| applied-core-security | Computer Science | Cyber Security · Applied assessment | en | Medium | 40 | 60 | 0 |
 | applied-cs | Computer Science | Computer Science Fundamentals · BCA foundations | en | Medium | 10 | 15 | 0 |
 | applied-iot | Computer Science | IoT and Embedded Systems · Sensors and devices | en | Medium | 10 | 20 | 0 |
 | applied-memory | Computer Science | Computing recall · Memory and spelling | en | Easy | 24 | 12 | 0 |
@@ -635,6 +725,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | vocab-data-handling-0 | Computer Science | Working with data | en | Easy | 8 | 8 | 0 |
 | applied-ctet | CTET | CTET · Primary classroom cases | en | Medium | 10 | 18 | 0 |
 | applied-cuet | CUET | CUET · Data interpretation | en | Medium | 10 | 18 | 0 |
+| applied-core-warehouse | Data Science | Data Mining and Warehousing · Applied assessment | en | Medium | 40 | 60 | 0 |
 | applied-ds | Data Science | Data Science · Evidence and measurement | en | Medium | 10 | 20 | 0 |
 | applied-warehouse | Data Science | Data Mining and Warehousing · Retail analytics | en | Medium | 10 | 20 | 0 |
 | rules-3-0-en | Data Science | Record selection · Easy · English | en | Easy | 10 | 20 | 0 |
@@ -672,12 +763,14 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | rules-18-2-hi | GATE | Logic gates · Hard · हिन्दी | hi | Hard | 10 | 45 | 0.25 |
 | rules-18-2-roman | GATE | Logic gates · Hard · Roman Hindi | roman | Hard | 10 | 45 | 0.25 |
 | applied-gk | General Knowledge | General Knowledge · नागरिक जीवन और भूगोल | hi | Medium | 10 | 16 | 0 |
+| applied-core-geo | Geography | Geography · Applied assessment | en | Medium | 40 | 60 | 0 |
 | applied-geo | Geography | Geography · Maps and landscapes | en | Medium | 10 | 18 | 0 |
 | applied-grammar | Grammar | Grammar · Editorial decisions | en | Medium | 10 | 16 | 0 |
 | grammar-easy | Grammar | English grammar · Foundations | en | Easy | 30 | 25 | 0 |
 | grammar-hard | Grammar | English grammar · Formal editing | en | Hard | 30 | 25 | 0 |
 | grammar-medium | Grammar | English grammar · Usage in context | en | Medium | 30 | 25 | 0 |
 | vocab-grammar-0 | Grammar | Parts of speech | en | Easy | 8 | 8 | 0 |
+| applied-core-history | History | History · Applied assessment | en | Medium | 40 | 60 | 0 |
 | applied-history | History | History · Working with evidence | en | Medium | 10 | 18 | 0 |
 | history-en-easy-0 | History | History of international awards · Fields and recipients · English 1 | en | Easy | 29 | 29 | 0 |
 | history-en-easy-1 | History | History of international awards · Fields and recipients · English 2 | en | Easy | 29 | 29 | 0 |
@@ -730,6 +823,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | course-quant-5-8 | Mathematics | Mathematics · Applied word problems 8 | en | Easy | 30 | 39 | 0 |
 | course-quant-5-9 | Mathematics | Mathematics · Applied word problems 9 | en | Medium | 30 | 65 | 0 |
 | vocab-math-terms-0 | Mathematics | Geometry and number vocabulary | en | Easy | 16 | 16 | 0 |
+| applied-core-physics | Physics | Physics · Applied assessment | en | Medium | 40 | 60 | 0 |
 | applied-physics | Physics | Physics · Mechanics and waves | en | Medium | 10 | 20 | 0 |
 | applied-placement | Placement Preparation | Placement preparation · Mixed mock • aptitude, reasoning and computing | en | Medium | 50 | 75 | 0.25 |
 | cross-easy-en | Placement Preparation | Placement mock · Data, code and logic · Easy · English | en | Easy | 18 | 60 | 0.25 |
@@ -786,6 +880,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | rules-2-2-roman | Programming | JavaScript bitwise operators · Hard · Roman Hindi | roman | Hard | 10 | 45 | 0.25 |
 | vocab-control-flow-0 | Programming | Programming vocabulary | en | Easy | 8 | 8 | 0 |
 | applied-rail | Railway | Railway · Timetables and movement | en | Medium | 10 | 20 | 0 |
+| applied-core-reason | Reasoning | Logical Reasoning · Applied assessment | en | Medium | 30 | 45 | 0 |
 | applied-reason | Reasoning | Logical Reasoning · तर्क अभ्यास | hi | Medium | 10 | 18 | 0 |
 | rules-11-0-en | Reasoning | Logical constraints · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-11-0-hi | Reasoning | Logical constraints · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |

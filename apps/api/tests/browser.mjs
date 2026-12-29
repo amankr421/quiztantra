@@ -491,6 +491,26 @@ try {
   await page.getByRole("link", { name: "Open published test" }).waitFor();
   await page.getByText("Bulk review and withdrawal").click();
   if (expanded) {
+    await page.getByLabel("Review collection").selectOption("applied-core-");
+    await click("Select all matching eligible packs");
+    await page
+      .getByText(/11 eligible · 0 on hold · 11 selected · 403 questions/)
+      .waitFor();
+    await click("Validate selected");
+    await page
+      .getByText(/403 questions passed automated checks. 0 packs rejected/)
+      .waitFor();
+    await click("Approve and publish selected (11)");
+    await page
+      .getByText(/11 tests published. 403 questions approved/)
+      .waitFor({ timeout: 45000 });
+    // One previously staged subject paper plus the new assessment make a full set.
+    await page.getByLabel("Review collection").selectOption("applied");
+    await page.getByLabel("Review category").selectOption("25");
+    await click("Select all matching eligible packs");
+    await click("Approve and publish selected (1)");
+    await page.getByText(/1 tests published. 10 questions approved/).waitFor();
+    await page.getByLabel("Review category").selectOption("");
     await page.getByLabel("Review collection").selectOption("wn-");
     await click("Select all matching eligible packs");
     await page.getByText(/320 eligible · 8 on hold · 320 selected/).waitFor();
@@ -520,6 +540,12 @@ try {
     const chooser = await page.context().newPage();
     await chooser.goto(origin + "/practice/new");
     await chooser.getByLabel("Question source").selectOption("Official");
+    await chooser.getByLabel("Study subject").selectOption("Physics");
+    await chooser
+      .getByRole("combobox", { name: "Questions", exact: true })
+      .selectOption("50");
+    await chooser.getByRole("button", { name: "Choose a fresh set" }).click();
+    await chooser.getByText("50 / 100 selected").waitFor();
     await chooser.getByLabel("Study subject").selectOption("Python");
     await chooser.getByLabel("Study topic").selectOption("Function tracing");
     await chooser.getByLabel("Study subject").selectOption("BCA revision");

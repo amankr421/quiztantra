@@ -1,4 +1,5 @@
 // Aggregate-only read of QuizTantra's local binding. No mutations, prompts or credentials.
+import { subjectCoverage } from "../content/coverage.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { readdirSync, writeFileSync } from "node:fs";
 const folder = ".wrangler/state/v3/d1/miniflare-D1DatabaseObject/";
@@ -56,7 +57,7 @@ FROM staged`,
 );
 if (process.argv.includes("--ledger")) {
   const lines = [
-    "# Official content inventory · v4",
+    "# Official content inventory · v5",
     "",
     "Aggregate snapshot from local D1. No applicant, account or personal content is included. Run `npm run content:ledger` after staging. Numbers describe pending rows unless marked otherwise. A distinct fingerprint does not establish educational independence.",
     "",
@@ -102,6 +103,20 @@ if (process.argv.includes("--ledger")) {
     );
   }
   const totals = `count(*) total,sum(difficulty='Easy') Easy,sum(difficulty='Medium') Medium,sum(difficulty='Hard') Hard,sum(language='en') English,sum(language='hi') Hindi,sum(language='roman') Roman`;
+  lines.push(
+    "The initial minimum is 50 standalone questions per study subject or preparation track. Direct counts use the primary subject tag. Shared counts include selected related papers. New direct counts identify edition 5 additions within the direct column. A record counts once per pool. Pools overlap and must not be added together. Vocabulary, award records, computing recall and generated drills are excluded from this check. The launch snapshot includes pending packs only.",
+    "",
+  );
+  table("Standalone question coverage", subjectCoverage(db));
+  table(
+    "Edition 5 topics",
+    db
+      .prepare(
+        staged +
+          "SELECT substr(tags,1,instr(tags,',')-1) subject,difficulty,count(*) questions,group_concat(substr(tags,instr(tags,',')+1,length(tags)-instr(tags,',')-8),', ') topics FROM staged WHERE pack LIKE 'applied-core-%' GROUP BY subject,difficulty ORDER BY subject,CASE difficulty WHEN 'Easy' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END",
+      )
+      .all(),
+  );
   table(
     "Direct nodes including questions in cross-topic packs",
     db

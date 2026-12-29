@@ -1,6 +1,10 @@
 # Phase record
 
-## Phase 10.3 · Curriculum expansion, open
+## Phase 10 · Implementation complete, awaiting owner verification
+
+Edition 5 closes the revised initial requirement. All 39 subject and preparation pools supplied 50 distinct questions in the isolated publication test. The final batch adds 403 questions across 11 assessments. Of 615 local staged papers, eight retain editorial holds and none are live. See the [completion report](PHASE_10_4.md) and [inventory](CONTENT_INVENTORY.md). Larger expansion, editorial review and calibration are future work. Manual verification and explicit authorization are required before any push. No production action or Phase 11.
+
+## Phase 10.3 · Historical curriculum snapshot
 
 Edition 4 adds 1,886 candidates across 82 papers. Local D1 holds 604 staged papers. The owner has published none. Vocabulary has a separate collection, and eight legacy holds remain. See [the report](PHASE_10_3.md) and [inventory](CONTENT_INVENTORY.md) for checks and remaining work. Continue with missing subjects and multilingual review inside Phase 10. Launch, push and Phase 11 remain gated.
 

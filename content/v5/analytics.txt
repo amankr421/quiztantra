@@ -1,0 +1,80 @@
+#warehouse|Data Mining and Warehousing|3|16|16|8
+sales fact|Which field can be summed across invoices?|Amount paid;Invoice identifier;Postal code|Only the amount measures a quantity sold or paid.
+dimension|A manager needs revenue by city. Where does the city name typically belong?|Location dimension;Revenue measure;Batch log|Location describes how to group the sales.
+calendar|One business week spans two months. What ensures reports use the agreed week?|Shared calendar table;Alphabetical month sort;Row order|The calendar assigns dates to consistent reporting periods.
+slice|A nationwide report fixes region to East. Which operation describes this?|Slice;Roll up;Train a classifier|One dimension is fixed to a single member.
+drill|A director expands yearly totals into months. What happened?|Drill down;Deduplication;Sampling|The report reveals a finer time level.
+rollup|Combine store totals by district. Which operation fits?|Roll up;Split records;Normalize text|Several detailed members become a higher-level summary.
+measure|Two shops sold 12 and 13 items. Total units across shops?|=25|Units from disjoint sales can be added.
+identifier|Why keep leading zeros in customer codes?|They can distinguish customers;They improve averages;They encode quantity|Codes are identifiers rather than numbers for arithmetic.
+cleaning|North and NORTH mean the same region. What avoids separate totals?|Canonical labels;More decimal places;Random ordering|Standardizing the label merges equivalent groups.
+staging|Where should malformed incoming rows wait for inspection?|Quarantine area;Published totals;Dimension key column|Separating suspect data prevents contamination of reports.
+basket|In a binary shopping basket, buying three identical pens counts as three baskets.|False|Presence is recorded once within that transaction.
+pattern|A shop seeks products frequently bought together. Which analysis fits?|Association mining;Time synchronization;Schema migration|Co-occurrence is the pattern of interest.
+outlier|One parcel weight is 1000 times typical. Best first check?|Measurement units;Delete all heavy parcels;Rename the table|Mixed grams and kilograms can create apparent extremes.
+grouping|Customers have no segment labels. Which approach groups similar spending profiles?|Clustering;Supervised grading;Sorting by ID|Similarity can form groups without known classes.
+lineage|An analyst must trace a total back to source files. What should the load preserve?|Batch and source references;Only chart colours;Sorted row numbers|Stable references connect transformations to their inputs.
+refresh|A dashboard last loaded at midnight. Can it guarantee inclusion of a sale at noon today?|No;Yes by sorting;Yes by zooming|The sale occurred after the data snapshot.
+surrogate|Two systems both use product code 27 for different goods. What prevents a collision?|Map source plus code to a warehouse key;Cast to integer;Keep the later record|A source-qualified identity distinguishes the products.
+conformance|Sales and returns reports disagree on territory boundaries. What supports comparison?|Conformed territory dimension;Separate naming schemes;Rounded amounts|Both facts need the same definitions and keys.
+role playing|Orders contain ship date and order date. How can one calendar support both?|Two role-specific joins;Average the dates;Drop the ship date|Each foreign key points to the calendar in a distinct role.
+overwrite|A misspelled town must be corrected everywhere without preserving the typo. Which dimension change fits?|Type 1 overwrite;New fact per letter;Append a second current row|Replacing the attribute corrects past joins too.
+late arrival|A fact arrives before its customer details. How can the load preserve the transaction?|Use an inferred member;Invent a customer address;Drop the sale|A placeholder keyed to the source identity can be completed later.
+bridge|A book has several authors. Which structure keeps one book row and represents all links?|Book-author bridge;One author column only;Repeated sales totals|Each bridge row records one relationship.
+factless|Attendance records contain only student, event and date keys. How is attendance counted?|Count unique attendance rows;Sum student IDs;Average date keys|The occurrence itself is the measured event.
+snapshot|A pending order moves through several milestones. Which fact design updates one row as stages finish?|Accumulating snapshot;Daily file size log;One row per warehouse|Milestone columns capture progress through a lifecycle.
+incremental|A load filters only new creation dates. Which records can it miss?|Edits to old orders;New orders tomorrow;Every unchanged order must reload|Existing rows can change without a new creation time.
+deduplication|A source repeats the same event after a timeout. What makes the load repeatable?|Merge on stable event ID;Append on every retry;Sum both amounts|The event identity lets a repeat update the same row.
+sparsity|A cube allows 10 stores, 20 products and 30 days. Only 600 cells have sales. Occupancy percentage?|=10|Six hundred of six thousand possible cells are populated.
+binning|Values 2,3,4,11,14,19 are split into two equal-frequency bins. Largest value in the lower bin?|=4|Each bin gets three sorted observations.
+distance|Points (1,5) and (4,1) are compared by Manhattan distance. Result?|=7|Add the absolute coordinate differences three and four.
+centroid|A one-dimensional cluster contains 2,5,11. New mean centre?|=6|The sum eighteen is divided by three.
+scaling|Salary values dwarf ages in Euclidean distance. What helps compare both features fairly?|Scale both features;Multiply salaries again;Sort by age|Comparable feature scales limit dominance by measurement units.
+density|A density method leaves a remote point outside every cluster. Is this necessarily a bug?|No;Always;Only with two dimensions|Density methods can label isolated observations as noise.
+weighted ratio|One store converts 9 of 10 visits, another 11 of 90. Combined conversion percentage?|=20|Pool twenty conversions and one hundred visits before dividing.
+allocation|A sale worth 120 is shared by agents with weights 2,3,5. Amount allocated to the second agent?|=36|The second share is three tenths of the total.
+fanout|An order has three lines and two independent payments. Joining both child tables by order creates how many rows?|=6|Every line pairs with each payment, multiplying rows.
+temporal join|A customer changes zone on day 8. Facts for day 5 load on day 10. Which zone is correct for an as-sold report?|Zone effective on day 5;Latest zone;Zone at load time|The event date determines the matching historical interval.
+basket overlap|Of 120 baskets, 65 contain rice, 54 tea and 21 neither. How many contain both?|=20|The union has 99 baskets. Subtract it from 119 memberships.
+rule direction|A appears in 80 baskets, B in 20, both in 16. Confidence of B implying A as a percentage?|=80|Condition on the twenty B baskets, of which sixteen contain A.
+silhouette|Mean distance inside a cluster is 2 and to the nearest other cluster is 5. Compute (b−a)/max(a,b).|=0.6|The gap is three and the larger distance is five.
+incremental tie|Several records share the last processed timestamp and more may arrive late. Which strategy avoids skipping them within a known delay bound?|Overlap the window and deduplicate by event key;Use strictly later times;Advance by a full day|Re-reading the bounded interval captures late events while stable keys prevent repeats.
+#ai|AI and ML theory|4|16|14|8
+prediction|Predicting whether a review is positive or negative needs which output?|Class label;Continuous distance;Cluster count|The two possible answers are categories.
+features|For tomorrow's rainfall prediction, which observation is available today?|Current humidity;Tomorrow's actual rainfall;Next week's average|A predictor must be observable at prediction time.
+training|Which data should adjust a model's learned weights?|Training examples;Final evaluation answers;Future production outcomes before they occur|Training observations inform parameter updates.
+validation|Where should two model settings be compared before final testing?|Validation split;Final benchmark repeatedly;A single training example|Validation guides choices while preserving an independent test.
+loss|A forecast is 14 and the observed value is 9. Absolute error?|=5|Distance between the values ignores direction.
+squared error|A prediction misses the target by three units. Squared error?|=9|Squaring the residual multiplies three by itself.
+classification|A genuine message is labelled spam. With spam positive, what occurred?|False positive;True negative;False negative|The system raised an alarm on a negative case.
+accuracy|A classifier identifies 42 of 50 cases correctly. Percentage correct?|=84|Divide 42 by 50 and multiply by one hundred.
+supervision|A tutor supplies correct categories for each practice example. Which learning setup fits?|Supervised;Unsupervised;Random search only|The target category provides direct supervision.
+reward|A game agent receives a score after a sequence of moves. Which framework studies learning from such feedback?|Reinforcement learning;Sorting;Database indexing|Actions influence later states and eventual reward.
+tree|A decision tree asks whether age exceeds 18. What determines the next branch?|The comparison result;The number of training files;The row identifier always|Each internal test directs the example to a child.
+nearest neighbour|With one nearest neighbour, distances to red and blue examples are 3 and 1 respectively. Predicted label?|Blue;Red;Tie|The blue example is closer.
+underfit|A constant predictor misses a clear trend even on its training data. What is likely?|Underfitting;Perfect memorization;Test contamination necessarily|The model cannot represent the changing relationship.
+overfit|A learner memorizes training exceptions and fails on fresh cases. What is the concern?|Overfitting;Too few predictions;Perfect calibration|Fitting incidental detail can hurt transfer.
+generative|Which task asks for generation instead of classifying an existing text?|Draft a new caption;Assign a topic;Flag a duplicate|The output is newly composed text.
+human review|A low-confidence recommendation affects scholarship selection. Which safeguard permits correction?|Human review with reasons;Hide uncertainty;Automatically reject all borderline cases|A reviewer can check relevant context and challenge errors.
+precision|Of 25 alarms, five are false. Precision percentage?|=80|Twenty true alarms divided by twenty-five predicted positives gives 0.8.
+specificity|Among 60 actual negatives there are 12 false alarms. Specificity percentage?|=80|Forty-eight negatives were correctly cleared out of sixty.
+imbalance|Only one percent of events are faults. An always-normal rule scores 99% accuracy. What is its fault recall percentage?|=0|It never detects any actual fault.
+encoding|Red, blue and yellow have no order. Which encoding avoids imposing a numeric ranking?|Separate indicator columns;Codes interpreted as magnitudes;Alphabetic rank as distance|Indicators represent membership without claiming one colour is larger.
+normalization|A feature has mean 12 and standard deviation 4. Standardized value of 6?|=-1.5|Subtract twelve then divide by four.
+regularization|What does adding a penalty on large coefficients directly change?|Training objective;Number of test cases;Target labels|The optimizer trades fit against the cost of large weights.
+step size|A simple descent update subtracts rate times gradient. Weight 5, rate 0.2, gradient −3. New weight?|=5.6|Subtracting a negative update adds 0.6.
+folds|In five equal folds of 250 records, how many train each four-fold fit?|=200|One group of fifty is held out per fit.
+group split|Several scans come from each object. To test unseen objects, how should folds be assigned?|By object;By individual scan at random;By filename length|Keeping related scans together avoids identity overlap.
+drift|A classifier trained on formal letters now receives chat messages. Which change can be checked without labels?|Input distribution shift;Exact new accuracy;New false negative count|Word frequencies can change even before outcomes arrive.
+ensemble|Three equally weighted classifiers vote cat, dog, dog. Majority decision?|Dog;Cat;Undecided|Two of three votes favour dog.
+calibration|Among many events assigned probability 0.7, what percentage should occur under perfect calibration?|=70|Observed frequency should match the assigned probability.
+activation|Why insert nonlinear activations between dense linear layers?|Represent nonlinear boundaries;Guarantee perfect accuracy;Remove all weights|Composed affine maps alone remain affine.
+distance ties|Two training samples at equal minimum distance have different classes. What makes a one-neighbour prediction reproducible?|A specified tie rule;Larger test set alone;Deleting test labels|Distance alone cannot select between equally close candidates.
+f score|Precision is 0.75 and recall 0.5. Find their harmonic mean.|=0.6|Twice their product is 0.75. Divide by their sum 1.25.
+cost|Rule A misses 3 faults and raises 9 false alarms. B misses 5 with 1 false alarm. A miss costs 6 and an alarm error 1. How much cheaper is A?|=4|A costs 27 while B costs 31.
+balanced accuracy|A detector catches 18 of 20 positives and clears 40 of 80 negatives. Mean of class recalls in percent?|=70|Average ninety percent sensitivity and fifty percent specificity equally.
+pruning|Two trees tie on validation error. One has 8 leaves, the other 80. With a positive per-leaf penalty added to that error, which wins?|Eight leaves;Eighty leaves;Still tied|The error term cancels and only the lower complexity cost remains.
+base rate|Among 1000 cases, 10 are positive. A detector finds all ten but flags 90 negatives. Positive predictive value in percent?|=10|Only ten of the hundred alarms are true positives.
+search|A search queue orders by path cost plus estimated remaining cost. A has (6,4), B (4,7), C (8,1). Which is expanded first?|C;A;B|Totals are ten, eleven and nine. The lowest estimate wins.
+minimax|A maximizing player chooses between two branches where the opponent minimizes. Leaves are (8,2) and (5,4). Guaranteed value?|=4|The opponent forces two or four. The maximizing player chooses four.
+distribution mix|Group accuracies remain 90% and 60%. The first group's share falls from 80% to 30%. Drop in overall percentage points?|=15|Weighted accuracy falls from 84 to 69 as the population mix changes.

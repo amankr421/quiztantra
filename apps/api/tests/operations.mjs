@@ -1,4 +1,5 @@
 // Synthetic identities, disposable workerd database only.
+import { assessedSubjects } from "../../../packages/validation/subjectPacks.ts";
 import { applied } from "../../../content/applied.mjs";
 import { revise } from "../../../content/v4/editions.mjs";
 import { library } from "../../../content/v4/library.mjs";
@@ -452,7 +453,19 @@ export async function operations({
     0,
   );
   if (scale) {
-    assert(published >= 10000);
+    assert.equal(published, 16454);
+    for (const subject of assessedSubjects) {
+      const { ids } = await b(
+        "official?subject=" + encodeURIComponent(subject) + "&draw=50",
+      );
+      assert.equal(new Set(ids).size, 50, subject);
+    }
+    console.log(
+      "50 distinct draws verified for",
+      assessedSubjects.length,
+      "subjects and exam tracks",
+    );
+
     const sample = await a("official?language=roman&draw=50");
     assert.equal(new Set(sample.ids).size, 50);
     assert(
@@ -619,6 +632,9 @@ export async function operations({
       );
     }
   }
+  const listed = await guest("official?subject=Equations");
+  assert.equal(listed.rows.length, 10);
+  assert(listed.rows.every((r) => !("answers" in r.doc)));
   const py = await a("official?subject=Python&category=2&language=en&draw=10");
   assert.equal(new Set(py.ids).size, 10);
   await a("official?subject=Python&language=hi&draw=10", undefined, 400);

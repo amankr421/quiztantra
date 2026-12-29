@@ -73,7 +73,9 @@ export default function Packs() {
     (p) =>
       (!family ||
         (family === "applied"
-          ? p.id.startsWith("applied-") && p.id !== "applied-memory"
+          ? p.id.startsWith("applied-") &&
+            p.id !== "applied-memory" &&
+            !p.id.startsWith("applied-core-")
           : p.id.startsWith(family))) &&
       (!category || String(p.category) === category) &&
       (!language || p.language === language),
@@ -341,7 +343,8 @@ export default function Packs() {
                 <option value="">All packs</option>
                 <option value="applied">Applied papers and drills</option>
                 <option value="applied-memory">Computing recall</option>
-                <option value="course-">Curriculum · all new papers</option>
+                <option value="applied-core-">Core subject assessments</option>
+                <option value="course-">Curriculum · edition 4</option>
                 <option value="course-quant-">Worked word problems</option>
                 <option value="course-native-">C, C++ and Java traces</option>
                 <option value="course-sql-">SQLite query lab</option>

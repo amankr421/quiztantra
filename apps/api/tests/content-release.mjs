@@ -1,4 +1,5 @@
 // Generated content only. Isolated in-memory validation, never an approval.
+import { subjectCoverage } from "../../../content/coverage.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -213,7 +214,25 @@ for (const {
     }
   }
 }
-assert(rows.length >= 604 && ids.size >= 16294 && levels.size === 29);
+assert(rows.length === 615 && ids.size === 16697 && levels.size === 29);
+const coverage = subjectCoverage(db);
+assert.equal(coverage.length, 39);
+assert.equal(
+  coverage.reduce((sum, r) => sum + r.newDirect, 0),
+  403,
+);
+for (const r of coverage) {
+  assert(r.total >= 50 && r.total === r.direct + r.shared, r.subject);
+  assert.equal(r.total, r.Easy + r.Medium + r.Hard);
+  if (r.newDirect) {
+    assert.equal(r.total, 50, r.subject);
+    assert.deepEqual([r.Easy, r.Medium, r.Hard], [20, 20, 10], r.subject);
+  }
+}
+console.log(
+  coverage.length,
+  "subject and preparation pools meet the 50-question minimum",
+);
 for (const [id, dist] of levels) {
   assert.equal(dist.size, 3, String(id));
   assert([...dist.values()].reduce((a, b) => a + b) >= 10, String(id));

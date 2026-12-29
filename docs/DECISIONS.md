@@ -1,5 +1,11 @@
 # Architecture decision log
 
+## Phase 10.4 · Reuse eligible papers without copying questions
+
+The owner replaced the volume goal with a minimum of 50 standalone questions per subject. Match the first tag for primary subject membership so secondary tags such as a programming language or award field cannot silently inflate a subject. The Worker also accepts a fixed list of supplementary pack IDs per subject via published test mappings. Category, level, language, publication and reviewer predicates apply to both sources. The coverage check counts only standalone families and deduplicates each pool by ID. Full-text vocabulary, generated drills, awards and shared recall do not contribute to the minimum.
+
+Edition 5 appends eleven mixed-difficulty assessments using the existing applied format. The private compiler checks topic uniqueness and counts and calculates numeric answers independently. No migration or new execution service is needed. Maintain the normal explicit owner review path. Implementation completion is separate from the editorial and operational launch decision.
+
 ## Phase 10.3 · Private edition changes
 
 Versioned replacement applies only to pending packs with a known predecessor digest. A database trigger archives each displaced payload and prevents revision changes on installed releases. An unexpected revision fails installation. Replays keep the same revision. Category 29 is reserved by migration 0016 for Vocabulary and Terminology. Default official discovery and practice exclude it. Saved and moderation views remain available. Older published material must be reviewed separately. No retroactive edits to attempts or release snapshots.

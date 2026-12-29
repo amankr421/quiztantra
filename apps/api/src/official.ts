@@ -1,4 +1,8 @@
 import {
+  assessedSubjects,
+  subjectPacks,
+} from "../../../packages/validation/subjectPacks";
+import {
   studyGroups,
   studyTopics,
 } from "../../../packages/validation/curriculum";
@@ -59,15 +63,25 @@ app.get("/", async (c) => {
   if (subject) {
     if (subject.length > 80 || subject.includes(","))
       refuse(400, "Invalid subject.");
-    const labels = studyGroups.get(subject) ?? [subject];
+    const canonical =
+      assessedSubjects.find((x) => x.toLowerCase() === subject.toLowerCase()) ??
+      subject;
+    const labels = studyGroups.get(canonical) ?? [canonical];
+    const supplements = [
+      ...new Set(labels.flatMap((label) => subjectPacks.get(label) ?? [])),
+    ];
     where.push(
       "(" +
         labels
-          .map(() => "instr(','||lower(json_extract(doc,'$.tags'))||',',?)>0")
+          .map(() => "instr(','||lower(json_extract(doc,'$.tags'))||',',?)=1")
           .join(" OR ") +
+        (supplements.length
+          ? " OR b.id IN (SELECT ot.source FROM official_tests ot JOIN content_packs p ON p.published_work=ot.work WHERE p.id IN (SELECT value FROM json_each(?)))"
+          : "") +
         ")",
     );
     args.push(...labels.map((label) => "," + label.toLowerCase() + ","));
+    if (supplements.length) args.push(JSON.stringify(supplements));
   }
   const topic = c.req.query("topic")?.trim();
   if (topic) {
@@ -100,7 +114,7 @@ app.get("/", async (c) => {
   }
   const { results } = await sql(
     c,
-    "SELECT id,doc FROM official_bank WHERE " +
+    "SELECT b.id,b.doc FROM official_bank b WHERE " +
       filter +
       " ORDER BY updated DESC,id LIMIT 11 OFFSET ?",
     ...args,

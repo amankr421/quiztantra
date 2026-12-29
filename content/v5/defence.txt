@@ -1,0 +1,82 @@
+#security|Cyber Security|1|16|16|8
+phishing|An urgent message asks for your sign-in code. Best response?|Report it through a known channel;Reply with the code;Forward it publicly|A one-time code can authorize access while valid.
+updates|A vendor issues a verified security fix for an installed application. Which step directly addresses the flaw?|Apply the tested update;Rename the shortcut;Clear recent documents|The update replaces the affected software.
+screen lock|You leave a shared lab desk briefly. Which action protects the open session?|Lock the screen;Minimize the window;Turn down brightness|Unlocking requires authentication before work resumes.
+password storage|Which habit limits exposure if one website leaks a password?|Use unique passwords;Reuse a memorable phrase everywhere;Share a class login|Independent passwords contain the impact to one account.
+factors|Which pair combines knowledge and possession?|Password and hardware key;PIN and password;Two security questions|A physical key supplies a factor distinct from memorized knowledge.
+backup|A laptop fails. What directly restores lost project files?|A tested backup;Screen lock;Longer password|A recoverable independent copy preserves the file contents.
+sharing|A private report must reach three named reviewers. Which setting fits?|Restricted named access;Public search listing;Anyone with link|The audience is limited to specified identities.
+redaction|A screenshot includes a student's private number. What should precede public sharing?|Remove sensitive pixels from the exported copy;Change filename;Add a caption|The shared artifact itself must exclude private information.
+inventory|A team cannot tell which devices need an update. What record helps first?|Asset and version inventory;Visitor totals;Screen resolutions only|Matching versions to devices identifies affected installations.
+classification|Which item needs restricted handling in a school portal?|Student grade sheet;Public holiday calendar;Published syllabus|Grades identify individual academic performance.
+authenticity|A caller requests an unexpected account change. How should identity be checked?|Call back through a trusted directory;Trust caller ID alone;Ask for a public name|An independently obtained contact reduces impersonation risk.
+privacy|An optional survey needs only age bands. Which collection is appropriate?|Age band;Full birth certificate;Exact date plus address|A band supplies the requested information with less identifying detail.
+availability|An outage prevents students opening exams. Which property is directly affected?|Availability;Confidentiality alone;Attribution alone|Authorized users cannot reach the service.
+integrity|A stored score changes without approval. What property was violated?|Integrity;Availability only;Compression|The recorded value no longer reflects an authorized state.
+removable media|A stranger leaves a USB drive in a classroom. What is prudent?|Hand it to campus IT;Connect it to the lab computer;Take it home to inspect|Unknown media should follow the institution's handling process.
+reporting|A staff member accidentally sends records to the wrong group. First responsible action?|Notify the designated incident team promptly;Wait for complaints;Delete the sent copy and say nothing|Early reporting enables containment and assessment.
+access review|A tutor changes departments but keeps old course permissions. Which control detects this?|Periodic entitlement review;Larger disk quota;Longer sessions|Comparing grants with current duties reveals stale access.
+default deny|A new resource has no matching permission rule. Which default avoids accidental disclosure?|Deny access;Allow any signed-in user;Allow the first request|Access requires a grant that covers the resource.
+session expiry|A user signs out on a library computer. Is closing the visible menu sufficient to end authentication?|False|The server must invalidate the session or otherwise stop accepting it.
+tenant boundary|Two colleges each have course number 42. Which lookup protects their separation?|Authorized college plus course ID;Course number only;First matching row|Course numbers alone are ambiguous across tenants.
+retention|An approved retention period expires with no applicable hold. What should a scheduled job do?|Apply the deletion policy;Keep copies indefinitely;Make the records public|Retention limits only work when enforced on stored records.
+pseudonyms|A research table replaces names with codes but retains a lookup table. Is it necessarily anonymous?|No;Yes because names vanished;Yes if sorted|The lookup can reconnect codes with identities.
+restore drills|A backup job reports success every night. Which evidence best establishes recoverability?|Successful isolated restore and checks;Increasing file size;A green upload indicator|Restoration tests whether the saved data actually works.
+vendor access|Support needs temporary access to one course. Which grant best limits exposure?|Expiring course-specific access;Permanent global role;Borrowed owner session|Both resource scope and duration match the task.
+log correlation|Services record timestamps in inconsistent local zones. What helps reconstruct incident order?|Synchronized clocks and explicit offsets;Sort by hostname;Remove timestamps|Comparable event times support an accurate timeline.
+monitoring|An alert triggers 80 times, with 12 confirmed incidents among those alerts. True-alert percentage?|=15|Twelve divided by eighty gives fifteen percent.
+risk ranking|A device faces a 0.2 annual event probability and loss of 5000 if it occurs once. Expected annual loss?|=1000|Weight the event loss by its probability under this one-event model.
+resilience|Two backup disks share a single power supply. Which risk remains?|Common power failure;Inconsistent filenames only;No remaining risk|A shared dependency can disable both copies together.
+incident roles|During an outage three teams issue conflicting instructions. Which change best coordinates action?|Assign one incident lead;Add unrelated chat channels;Suppress all updates|A named coordinator aligns decisions and communications.
+evidence|An incident record changes hands twice. What makes its custody traceable?|Document each transfer and time;Keep only the latest name;Rename it at every step|The chain needs every handoff to remain accountable.
+consent|A learner withdraws optional research consent. Under a consent-only policy, what happens to new research collection?|Stop it for that learner;Continue until graduation;Collect extra copies|The stated permission no longer covers new collection.
+privileged action|A browser was trusted a week ago. A sensitive owner action requires fresh MFA. Is browser trust sufficient?|False|Device recognition does not establish a recent factor check.
+restore objective|Backups finish at 00:00, 06:00 and 12:00. Failure occurs at 16:30 and the noon copy is corrupt. Hours of possible data loss?|=10.5|The last usable copy is at 06:00, ten and a half hours before failure.
+conflicting grants|A system gives explicit denial priority over grants. A user has a team grant and a personal denial for export. Result?|Export blocked;Export allowed;Random rule wins|The explicit-denial precedence resolves the conflict.
+role composition|A payment needs approval by someone other than its creator. A creator also holds the approver role. What must still be checked?|Actor differs from creator;Role name only;Order amount only|Two roles on one identity do not create independent approval.
+notification scope|An exposure affects two overlapping groups of 45 and 38 people, with 12 in both. Unique affected population?|=71|Adding group sizes counts the overlap twice, so subtract twelve.
+residual risk|A control cuts event probability from 0.3 to 0.1 and impact from 8000 to 5000. Reduction in expected loss?|=1900|Expected loss falls from 2400 to 500.
+revocation|Permission is checked when an export starts but revoked before a queued download. Which check respects current policy?|Authorize again at download;Trust only the original job;Trust file age|The delivery decision needs the current entitlement.
+metrics|A scanner reports 98 compliant devices among 100 checked, with 20 more unchecked. Minimum confirmed compliant percentage across all 120, rounded to one decimal?|=81.7|Only 98 are confirmed. Divide by 120 before rounding.
+continuity|A restore takes 35 minutes, validation 15 and reopening 5 in sequence. Against a 45-minute objective, how many minutes late?|=10|The complete recovery path takes 55 minutes, including validation.
+#iot|IoT and Embedded Systems|1|16|16|8
+transducer|A smart bin must estimate fill height without touching waste. Which measurement fits?|Distance to the surface;Battery voltage;Clock frequency|The gap from the lid decreases as the bin fills.
+digital input|A normally open switch connects a pin to ground when pressed. With a pull-up, what level indicates a press?|Low;High;Floating|Closing the switch ties the input to ground.
+analog input|A sensor produces a continuously varying voltage. What converts it to a numeric reading?|ADC;Status LED;Relay|An analog-to-digital converter quantizes the signal.
+output|Which component can display a simple two-state status visibly?|LED;Thermistor;Microphone|Light on or off can represent two states.
+nonvolatile|A device must keep calibration after losing power. Which storage is suitable?|Flash;Ordinary SRAM;CPU register|Flash retains data without continuous power.
+firmware|Why store a startup program locally on a disconnected controller?|It can boot offline;It increases radio range;It eliminates energy use|The processor can fetch instructions without contacting a service.
+timers|A lamp must blink regularly while the processor does other work. What hardware helps?|Timer peripheral;Larger case;Extra label|A timer can signal elapsed intervals independently.
+interrupt input|A rare button press must wake a sleeping controller. Which mechanism fits?|Wake-capable interrupt;Continuous screen refresh;Daily log export|A supported external event can wake the processor.
+units|The value 25 arrives without a unit. What addition distinguishes Celsius from Fahrenheit?|Unit field;More leading zeros;Longer device name|A number alone cannot identify its scale.
+clock|Two devices report the same event time in different zones. Which metadata aids comparison?|UTC offset;Sensor colour;Connector shape|An explicit offset lets times be converted to a common reference.
+edge processing|A gateway sends hourly averages instead of all readings. What directly decreases?|Messages sent upstream;Physical sensor count;Hours per day|Many observations are combined before transmission.
+polling|A loop checks a button every 100 ms. How many checks per second at steady rate?|=10|One second contains ten such intervals.
+publish subscribe|Several displays need one sensor update each. Which pattern decouples sender from listeners?|Publish to a subscribed topic;Manual file copying;One local variable only|A broker can distribute one publication to multiple subscribers.
+watchdog|A controller freezes and stops servicing a watchdog. What can the watchdog do?|Reset the controller;Repair a damaged sensor;Recharge a battery|Timeout recovery restarts an unresponsive program.
+calibration|A reference reads 20 and the sensor consistently reads 23. What constant should be added to correct it?|=-3|Subtract the positive bias of three units.
+energy|Two identical untethered nodes perform equal work. Which change generally extends operating time?|Sleep between tasks;Leave the radio transmitting;Keep all indicators on|Sleep reduces idle energy demand.
+pwm|A pulse is high for 3 ms of every 12 ms. Duty percentage?|=25|The high interval occupies one quarter of each period.
+frequency|A periodic timer ticks every 250 microseconds. Frequency in hertz?|=4000|One million microseconds divided by 250 yields four thousand ticks.
+aliasing|A 70 Hz sinusoid is sampled at 100 Hz. Which lower positive frequency can appear?|30 Hz;70 Hz only;170 Hz only|The sampled spectrum folds around 50 Hz, giving 100 minus 70.
+adc range|A 10-bit unsigned converter saturates at its largest code. What is that code?|=1023|The 1024 available codes begin at zero.
+quantization|An ideal 8-bit converter divides 2.56 V into equal bins. Bin width in millivolts?|=10|Divide 2560 millivolts by 256 levels.
+baud|A serial link carries 9600 bits/s with ten transmitted bits per useful byte. Maximum useful bytes/s?|=960|Framing consumes part of the raw bit budget.
+bus addressing|Two fixed-address I2C sensors conflict on one bus. Which device can isolate them?|Bus multiplexer;Larger clock crystal;Second status lamp|Selecting one bus segment at a time separates identical addresses.
+spi|Two SPI devices share clock and data. What commonly chooses which device responds?|Separate chip-select lines;Different supply labels;Identical selects held active|An individual select activates the intended peripheral.
+circular queue|A ring of eight slots reserves one empty slot. Maximum queued records?|=7|Leaving one slot unused distinguishes full from empty.
+sampling jitter|A periodic task sometimes runs late because logging blocks. What directly improves timing?|Buffer logs for later output;Print longer messages;Move the clock display|Deferring blocking output shortens the critical path.
+stale data|A dashboard shows yesterday's temperature after a node disconnects. What makes this clear?|Last reading time and stale flag;More decimal places;Larger font alone|Freshness depends on when the measurement was taken.
+ordering|Messages may arrive out of order after reconnect. What helps reconstruct event order within one boot?|Monotonic sequence numbers;Broker arrival order alone;Payload length|A sender counter reflects creation order.
+filter|Readings 10,11,90,12,13 contain one spike. Median output?|=12|Sorting places twelve in the middle and limits the effect of ninety.
+bandwidth|Twenty nodes each send 30 payload bytes twice a second. Combined payload bytes/s?|=1200|Multiply node count, message size and reporting rate.
+timeouts|An absent peripheral causes an endless wait. What lets the main loop recover?|Bound the wait and report failure;Disable all timing;Poll forever at higher speed|A finite deadline returns control when no response arrives.
+wear|A counter is written to the same flash location every millisecond. Which policy reduces write wear if some loss is acceptable?|Checkpoint periodically;Write every tick twice;Read more often only|Batching changes reduces erase and write cycles.
+battery|A node draws 50 mA for 2 seconds and 2 mA for 8 seconds per cycle. Mean mA?|=11.6|Total charge per cycle is 116 milliamp-seconds over ten seconds.
+storage budget|A 4096-byte log reserves 256 bytes and uses 15 bytes per record. How many complete records fit?|=256|Divide the remaining 3840 bytes by fifteen.
+clock drift|A clock gains 20 microseconds per second. Gain in milliseconds after two hours?|=144|Multiply 7200 seconds by twenty then convert microseconds to milliseconds.
+packet budget|A frame permits 64 bytes including a 9-byte header. Each observation takes 6 bytes. How many frames for 28 observations without splitting one?|=4|Nine whole observations fit per frame. Three frames carry only 27.
+scheduling|A single CPU needs 3 ms every 10 ms and 8 ms every 20 ms for two tasks. Remaining utilization percentage ignoring overhead?|=30|The tasks use thirty and forty percent, leaving thirty.
+atomic read|An 8-bit controller reads a shared 16-bit counter in two steps. What prevents a mixed value during an interrupt update?|Atomic snapshot mechanism;Read high byte only;Convert to text afterward|Protecting both bytes as one operation prevents an intervening write.
+backpressure|A sensor produces 75 records/s while storage drains 50. A 500-record buffer starts half full. Seconds until full?|=10|There are 250 free slots and the net increase is 25 per second.
+window lag|A four-sample moving average contains four zeros. New readings are all eight. After how many new readings does the average first exceed five?|=3|The successive averages are two, four, six and eight.

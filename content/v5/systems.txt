@@ -1,0 +1,62 @@
+#os|Operating Systems|1|16|6|8
+boot|After firmware hands off to a boot loader, what does the loader typically load?|Kernel;User spreadsheet;Printer queue|The kernel needs to enter memory before it can manage processes.
+blocking|A task waits for a disk read. What should a scheduler do if other jobs are ready?|Run a ready job;Freeze all jobs;Discard the read|The waiting job cannot use the processor productively.
+ready|A read completes while another task owns the CPU. Where can the newly runnable reader wait?|Ready queue;Disk surface;Swap file only|The event it required has occurred, so it can compete for CPU time.
+kernel boundary|Which operation normally requires a system call?|Opening a file;Adding registers;Comparing two integers|The kernel checks permissions and manages the file handle.
+context|A paused calculation must continue at the right instruction. What must be saved?|Program counter;Monitor brightness;File extension|The counter records the instruction position for resumption.
+path|From /home/ira, which relative path reaches /home/shared?|../shared;./shared;../../shared|One parent step reaches /home before descending.
+permissions|A report must be readable but uneditable through its existing file handle. Which opening mode fits?|Read only;Append;Read and write|A read-only handle does not grant write access.
+pipe|A shell connects one program's standard output directly to another's input. Which mechanism fits?|Pipe;Page table;Boot sector|The pipe buffers bytes between producer and consumer.
+drivers|A new printer needs device-specific command translation. Which component normally supplies it?|Driver;Scheduler;Linker|The driver maps system requests to hardware operations.
+timer|What allows a kernel to regain control from a CPU-bound loop at regular intervals?|Timer interrupt;File rename;Page compression|A hardware timer can interrupt execution independently of the loop.
+cleanup|A process exits normally. Its open file descriptors stay allocated to it until reboot.|False|The kernel releases the process's descriptor references at exit.
+memory|Power is lost suddenly. Which ordinary storage is most likely to lose unsaved edits?|DRAM;SSD;Optical disk|DRAM needs power and refresh to retain bits.
+buffer|A keyboard delivers bursts faster than a reader consumes them. What absorbs a brief mismatch?|Input buffer;Scheduler priority alone;Page protection|A queue holds pending characters until the reader catches up.
+parallelism|How many single-threaded jobs can run simultaneously on four single-thread cores at most?|=4|Each core can execute one such job at a time.
+mode|An application tries a privileged instruction in user mode. Which response protects the machine?|Processor exception;Automatic promotion;Ignore permissions|The hardware transfers control to a privileged handler.
+spooling|Why queue print jobs on disk before a slow printer finishes?|Let applications continue;Increase paper capacity;Remove page margins|The spooler delivers queued work asynchronously.
+fork|A successful fork returns zero to which process?|Child;Parent;Both|The parent receives the child identifier instead.
+copy on write|Two processes share a private page after fork. What triggers separation under copy-on-write?|First write;First read;Every context switch|Reads preserve shared contents. A write requires a private copy.
+unlink|A Unix file loses its final directory entry while a reader holds it open. Can that reader continue?|Yes;Only after reboot;Only with a new pathname|The open descriptor retains a reference to the underlying file.
+interrupts|Why avoid waiting for a slow device inside a time-critical interrupt handler?|It delays other urgent work;It enlarges device memory;It prevents compilation|A short handler can defer lengthy processing to a worker.
+translation|A TLB lookup misses but the page table shows a resident page. Must disk I/O follow?|No;Always;Only for reads|The address translation can be refilled from memory.
+starvation|Short jobs keep overtaking one long waiting job. What policy raises its chance of service over time?|Priority aging;Fixed shortest first;Lower its priority|Aging increases priority as waiting time accumulates.
+effective access|Serial TLB lookup costs 5 ns. A hit adds 40 ns and a miss adds 120 ns. At 90% hits find mean ns.|=53|Add five to 0.9 times forty plus 0.1 times 120.
+inversion|A high-priority task waits on a lock held by a low-priority task preempted by medium work. What helps?|Priority inheritance;Lower the holder further;Spin at highest priority|Temporarily boosting the holder lets it release the lock sooner.
+condition variable|Another consumer can empty a queue after a waiter wakes. How should the waiter proceed?|Recheck the predicate under lock;Remove blindly;Discard the lock|A notification does not reserve the item for this waiter.
+disk motion|A disk head starts at 50. With pending tracks 10,55,80, serve nearest first. Total track movement?|=100|Travel 5 to 55, then 25 to 80 and 70 back to 10.
+allocation|Free holes in order are 8,14,5 KiB. First fit takes 6 then 10 KiB, splitting holes. Largest remaining hole in KiB?|=5|The first two holes shrink to two and four. The last five remains intact.
+resource safety|Two jobs each need up to four identical units and hold two each. One unit is free. Can the banker certify safety from these maxima?|No;Yes by granting one;Yes by simultaneous completion|Either job may need two more before releasing any, exceeding the free pool.
+page table|A single-level table covers a 24-bit byte space with 4 KiB pages and four-byte entries. Size in KiB?|=16|Twelve offset bits leave 4096 entries of four bytes each.
+synchronization|Two threads each increment twice. A mutex guards every read but not the later write. Is four guaranteed from zero?|No;Yes because reads serialize;Yes if both finish|Both can read an old value before either writes, losing an increment.
+#net|Computer Networks|1|6|16|8
+switch|Within one Ethernet LAN, which address guides a switch forwarding a known unicast frame?|Destination MAC;URL;TCP sequence number|The forwarding table associates MAC addresses with ports.
+address lease|A laptop joins a managed LAN and needs an IPv4 lease. Which service typically provides it?|DHCP;SMTP;NTP|DHCP supplies time-limited address configuration.
+gateway|A host sends to a different subnet without a specific route. Which next hop does it normally choose?|Default gateway;Local DNS server;Its own loopback|The default route handles otherwise unmatched destinations.
+duplex|Both ends transmit at once on a full-duplex link. Is that expected?|Yes;Only after a collision;Only for broadcasts|Independent send and receive paths allow simultaneous traffic.
+latency|A game has plenty of bandwidth but responses arrive late. Which measure directly captures round-trip delay?|Ping time;Link width;Storage capacity|Elapsed request and reply time captures path delay.
+broadcast|Which device normally bounds an Ethernet broadcast domain without bridging?|Router;Repeater;Simple hub|Routing separates link-layer networks instead of repeating their broadcasts.
+ttl|An IPv4 packet arrives at a forwarding router with TTL 1. What happens normally?|It is discarded;TTL resets;It skips the next router|Forwarding would exhaust the remaining hop budget.
+tcp sequence|A TCP segment begins at byte sequence 800 and carries 150 bytes without flags consuming sequence space. Next expected sequence?|=950|Bytes 800 through 949 are covered.
+flow control|A TCP receiver advertises a zero window. What resource is it protecting?|Receive buffer;Router bandwidth;DNS cache|It cannot currently accept more normal stream data.
+datagrams|Two UDP datagrams arrive in reverse order. Which layer must restore order if required?|Application using sequence tags;Ethernet automatically;IP automatically|UDP provides no stream reassembly or ordering guarantee.
+mtu|A 1500-byte IP packet includes 20 bytes of IPv4 header and 20 of TCP header. Application payload in bytes?|=1460|Remove both protocol headers from the packet budget.
+address resolution|A host knows the IPv4 address of its next hop on Ethernet. What can resolve its MAC address?|ARP;DNS MX query;NTP|ARP requests the local link address corresponding to an IPv4 address.
+ipv6|How many bits remain after the network prefix in a 128-bit IPv6 address with /64?|=64|Subtract the prefix length from the entire address width.
+nat|Two internal clients share one public IPv4 address for connections to the same service. What can distinguish their translated flows?|Different external source ports;Same complete tuple;Identical timestamps|Port translation maintains distinct return mappings.
+prefix choice|A router has matching /8 and /24 routes without policy overrides. Which wins?|The /24;The /8;The oldest route|Longest-prefix matching chooses the more specific route.
+dns cache|A resolver caches an answer for 300 seconds. After 125 seconds, how many seconds of normal TTL remain?|=175|The remaining lifetime decreases by elapsed time.
+jitter|A voice receiver delays playback slightly to smooth uneven arrival times. What cost does this introduce?|Extra latency;More link capacity;Fewer source samples|A jitter buffer waits before rendering packets.
+loop|Two switches have redundant links. What prevents endless frame circulation in a conventional bridged LAN?|Spanning tree;Larger MTU;Longer DNS TTL|A loop-free active topology blocks redundant forwarding paths.
+multiplexing|A web server accepts many TCP clients on port 443. What identifies each established connection?|Both endpoint address and port pairs;Server port alone;Client IP alone|Source and destination sockets together distinguish flows.
+loss|A datagram crosses two independent links each delivering 90% of packets. End-to-end delivery percentage?|=81|Both transmissions must succeed, so multiply the probabilities.
+handshake|In a normal active TCP open, what follows the server's SYN-ACK if it is accepted?|Client ACK;Client FIN;Server RST|The client acknowledges the server's initial sequence number.
+framing|An application sends two messages using separate writes on TCP. Can one read contain parts of both?|Yes;Never;Only if packets were lost|TCP preserves byte order without preserving application message boundaries.
+fragmentation|IPv4 payload 3000 bytes crosses MTU 1500 with 20-byte headers. Using maximum aligned fragments, last payload in bytes?|=40|1480 is divisible by eight. Two full payloads leave forty bytes.
+pipelining|Four 1-kbit packets cross three identical 1-Mbit/s store-and-forward links. No other delays. Completion time in ms?|=6|The first packet takes three slots, then three more emerge one slot apart.
+stop and wait|A frame takes 2 ms to send. The ACK arrives 18 ms after transmission ends. Busy percentage for one outstanding frame?|=10|Two milliseconds of each twenty are used for data transmission.
+route aggregation|Which single exact aggregate covers 10.0.4.0/24 through 10.0.7.0/24?|10.0.4.0/22;10.0.0.0/22;10.0.4.0/23|Four aligned consecutive blocks share the first 22 bits.
+product|A 40 Mb/s path has an 80 ms round trip. How many decimal kB must be in flight to fill it?|=400|Multiply 40 million by 0.08 then divide by eight thousand.
+queue delay|A packet joins behind three full 1200-byte frames on a 12 Mb/s link just before service begins. Wait in ms?|=2.4|There are 28800 bits ahead at 12000 bits per millisecond.
+reassembly|A TCP receiver expects 200. It gets bytes 250–299 then 200–249. With no other gaps, cumulative ACK number now?|=300|The missing bridge completes a contiguous run through byte 299.
+path choice|Routes cost A–B 3, B–D 7, A–C 5, C–D 4 and B–C 1. Minimum undirected cost A to D?|=8|Going through B and then C costs 3 plus 1 plus 4, beating either two-edge route.
