@@ -504,6 +504,19 @@ try {
     );
   };
   page.on("dialog", approve);
+  async function confirmBulk(count) {
+    await click("Approve and publish selected (" + count + ")");
+    const submit = page.getByRole("button", {
+      name: "Confirm and publish tests",
+    });
+    await expect(submit).toBeDisabled();
+    await page
+      .getByLabel(/Review reason and source checks/)
+      .fill("Synthetic workflow verification");
+    await expect(submit).toBeDisabled();
+    await page.getByLabel(/I have reviewed all selected tests/).check();
+    await submit.click();
+  }
   await click("Approve and publish test");
   await page.getByRole("link", { name: "Open published test" }).waitFor();
   await page.getByText("Bulk review and withdrawal").click();
@@ -521,7 +534,7 @@ try {
     await sql(
       "UPDATE sessions SET strong_at=unixepoch()-601 WHERE mfa=1",
     ).run();
-    await click("Approve and publish selected (11)");
+    await confirmBulk(11);
     await page.getByText(/Fresh MFA required/).waitFor();
     const [reauthPage] = await Promise.all([
       context.waitForEvent("page"),
@@ -546,7 +559,7 @@ try {
     await page.getByLabel("Review category").selectOption("25");
     await click("Select all matching eligible packs");
     await click("Validate selected");
-    await click("Approve and publish selected (1)");
+    await confirmBulk(1);
     await page.getByText(/1 tests published. 10 questions approved/).waitFor();
     await page.getByLabel("Review category").selectOption("");
     await page.getByLabel("Review collection").selectOption("wn-");
@@ -572,7 +585,7 @@ try {
     .getByText(/30 questions passed automated checks. 0 packs rejected/)
     .waitFor();
   if (expanded) await check("bulk-review");
-  await click("Approve and publish selected (3)");
+  await confirmBulk(3);
   await page.getByText(/3 tests published. 30 questions approved/).waitFor();
   if (expanded) {
     const chooser = await page.context().newPage();

@@ -56,6 +56,11 @@ type Report = {
 export default function Packs() {
   const user = useSession();
   const [paused, pause] = useState<Publication>();
+  const [review, setReview] = useState<{
+    selection: string;
+    reason: string;
+    confirmed: boolean;
+  }>();
   const [verified, setVerified] = useState("");
   const [selected, select] = useState<Pack>(),
     [release, show] = useState("");
@@ -112,6 +117,7 @@ export default function Packs() {
     return check;
   };
   async function preflight() {
+    setReview(undefined);
     setVerified("");
     lock(true);
     const invalid: string[] = [];
@@ -160,24 +166,10 @@ export default function Packs() {
     )
       return;
     const n = selectedPacks.reduce((s, p) => s + p.n, 0);
-    const reason = prompt(
-      "Review reason and source checks (4–300 characters)",
-    )?.trim();
-    if (!reason) return;
-    if (reason.length < 4 || reason.length > 300) {
-      say("Enter a reason of 4–300 characters.");
-      return;
-    }
-    if (
-      !confirm(
-        "I have reviewed all selected tests, answers and distribution rights. Approve and publicly release " +
-          n +
-          " questions across " +
-          selectedPacks.length +
-          " tests? Each test commits separately.",
-      )
-    )
-      return;
+    if (!review?.confirmed || review.selection !== selection) return;
+    const reason = review.reason.trim();
+    if (reason.length < 4 || reason.length > 300) return;
+    setReview(undefined);
     await publish({
       packs: selectedPacks,
       reason,
@@ -577,10 +569,57 @@ export default function Packs() {
             <button
               type="button"
               disabled={!selectedPacks.length || selection !== verified}
-              onClick={() => void bulk()}
+              onClick={() =>
+                setReview({ selection, reason: "", confirmed: false })
+              }
             >
               Approve and publish selected ({selectedPacks.length})
             </button>
+            {review &&
+              review.selection === selection &&
+              verified === selection && (
+                <fieldset>
+                  <legend>Confirm public release</legend>
+                  <p>
+                    {selectedPacks.length} tests ·{" "}
+                    {selectedPacks.reduce((sum, p) => sum + p.n, 0)} questions.
+                    Each test commits separately.
+                  </p>
+                  <label>
+                    Review reason and source checks (4–300 characters)
+                    <textarea
+                      maxLength={300}
+                      value={review.reason}
+                      onChange={(e) =>
+                        setReview({ ...review, reason: e.target.value })
+                      }
+                    />
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={review.confirmed}
+                      onChange={(e) =>
+                        setReview({ ...review, confirmed: e.target.checked })
+                      }
+                    />{" "}
+                    I have reviewed all selected tests, answers and distribution
+                    rights.
+                  </label>
+                  <button
+                    type="button"
+                    disabled={
+                      !review.confirmed || review.reason.trim().length < 4
+                    }
+                    onClick={() => void bulk()}
+                  >
+                    Confirm and publish tests
+                  </button>{" "}
+                  <button type="button" onClick={() => setReview(undefined)}>
+                    Cancel approval
+                  </button>
+                </fieldset>
+              )}
             <p role="status">{status}</p>
             {data.live
               .filter((p) => !category || String(p.category) === category)
