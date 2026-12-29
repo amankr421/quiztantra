@@ -44,6 +44,7 @@ export default function Packs() {
   const user = useSession();
   const [selected, select] = useState<Pack>(),
     [release, show] = useState("");
+  const [page, setPage] = useState(1);
   const [family, setFamily] = useState("");
   const [failures, setFailures] = useState<Record<string, string>>({});
   const [language, setLanguage] = useState("");
@@ -57,7 +58,7 @@ export default function Packs() {
     gcTime: 0,
   });
   const preview = useQuery({
-    queryKey: ["pack", selected?.id, user.data?.id],
+    queryKey: ["pack", selected?.id, selected?.revision, user.data?.id],
     enabled: !!selected && user.data?.role === "super_admin",
     gcTime: 0,
     retry: false,
@@ -77,7 +78,11 @@ export default function Packs() {
       (!category || String(p.category) === category) &&
       (!language || p.language === language),
   );
-  const selectedPacks = scope.filter((p) => checked.includes(p.id));
+  const pages = Math.max(1, Math.ceil(scope.length / 25));
+  const current = Math.min(page, pages);
+  const visible = scope.slice((current - 1) * 25, current * 25);
+  const eligible = scope.filter((p) => !p.hold);
+  const selectedPacks = eligible.filter((p) => checked.includes(p.revision));
   const validate = async (p: Pack) => {
     const check = await api<{ revision: string; rows: { id: string }[] }>(
       "official/packs/validate?id=" + encodeURIComponent(p.id),
@@ -92,7 +97,14 @@ export default function Packs() {
     let passed = 0;
     try {
       for (const p of selectedPacks) {
-        say("Checking " + p.title);
+        say(
+          "Checking " +
+            (selectedPacks.indexOf(p) + 1) +
+            " of " +
+            selectedPacks.length +
+            " · " +
+            p.title,
+        );
         try {
           await validate(p);
           passed += p.n;
@@ -144,7 +156,15 @@ export default function Packs() {
       for (const p of selectedPacks) {
         if (done && selectedPacks.length > 30)
           await new Promise((resolve) => setTimeout(resolve, 1100));
-        say("Validating " + p.title + " · " + done + " published");
+        say(
+          "Validating " +
+            p.title +
+            " · " +
+            done +
+            " of " +
+            selectedPacks.length +
+            " published",
+        );
         const check = await validate(p);
         const result = await api<{ release: string }>("official/review", {
           action: "publish",
@@ -156,7 +176,7 @@ export default function Packs() {
         });
         show(result.release);
         done++;
-        choose((old) => old.filter((id) => id !== p.id));
+        choose((old) => old.filter((id) => id !== p.revision));
       }
       say(done + " tests published. " + n + " questions approved.");
     } catch (e) {
@@ -244,17 +264,21 @@ export default function Packs() {
               <strong>{rows[0]?.name}</strong> · {live} published{" "}
               {live < 100 ? "(below 100)" : ""} ·{" "}
               {waiting.reduce((n, p) => n + p.n, 0)} staged.{" "}
-              {["Authored", "Variations", "Terminology", "Award facts"].map(
-                (origin) => (
-                  <span key={origin}>
-                    {origin}{" "}
-                    {waiting
-                      .filter((p) => p.origin === origin)
-                      .reduce((s, p) => s + p.n, 0)}{" "}
-                    ·{" "}
-                  </span>
-                ),
-              )}{" "}
+              {[
+                "Authored",
+                "Adapted",
+                "Variations",
+                "Terminology",
+                "Award facts",
+              ].map((origin) => (
+                <span key={origin}>
+                  {origin}{" "}
+                  {waiting
+                    .filter((p) => p.origin === origin)
+                    .reduce((s, p) => s + p.n, 0)}{" "}
+                  ·{" "}
+                </span>
+              ))}{" "}
               {rejected.length > 0 && (
                 <strong>
                   Failed checks this session:{" "}
@@ -296,6 +320,8 @@ export default function Packs() {
               set={(v) => {
                 setLanguage(v);
                 choose([]);
+                setPage(1);
+                say("");
                 select(undefined);
               }}
             />
@@ -307,13 +333,26 @@ export default function Packs() {
                 onChange={(event) => {
                   setFamily(event.target.value);
                   choose([]);
+                  setPage(1);
+                  say("");
                   select(undefined);
                 }}
               >
                 <option value="">All packs</option>
                 <option value="applied">Applied papers and drills</option>
                 <option value="applied-memory">Computing recall</option>
-                <option value="wn-">WordNet terminology</option>
+                <option value="course-">Curriculum · all new papers</option>
+                <option value="course-quant-">Worked word problems</option>
+                <option value="course-native-">C, C++ and Java traces</option>
+                <option value="course-sql-">SQLite query lab</option>
+                <option value="course-js-">JavaScript interview</option>
+                <option value="course-trace-">Python walkthroughs</option>
+                <option value="course-prep-">Interview cases</option>
+                <option value="course-algorithm-">
+                  Algorithm walkthroughs
+                </option>
+                <option value="cross-">Mixed rule tests</option>
+                <option value="wn-">Vocabulary and Terminology</option>
                 <option value="history-">Awards</option>
                 <option value="rules-">Rule exercises</option>
               </select>
@@ -326,6 +365,8 @@ export default function Packs() {
                 onChange={(e) => {
                   filter(e.target.value);
                   choose([]);
+                  setPage(1);
+                  say("");
                   select(undefined);
                 }}
               >
@@ -352,27 +393,59 @@ export default function Packs() {
             <button
               type="button"
               onClick={() =>
-                choose(scope.filter((p) => !p.hold).map((p) => p.id))
+                choose([
+                  ...new Set([
+                    ...checked,
+                    ...visible.filter((p) => !p.hold).map((p) => p.revision),
+                  ]),
+                ])
               }
             >
               Select visible packs
             </button>{" "}
+            <button
+              type="button"
+              disabled={!eligible.length}
+              onClick={() => choose(eligible.map((p) => p.revision))}
+            >
+              Select all matching eligible packs
+            </button>{" "}
             <button type="button" onClick={() => choose([])}>
               Clear packs
             </button>
-            <div style={{ maxHeight: 320, overflow: "auto" }}>
-              {scope.map((p) => (
+            <p aria-live="polite">
+              {eligible.length} eligible · {scope.length - eligible.length} on
+              hold · {selectedPacks.length} selected ·{" "}
+              {selectedPacks.reduce((sum, p) => sum + p.n, 0)} questions
+            </p>
+            <button
+              type="button"
+              disabled={current === 1}
+              onClick={() => setPage(current - 1)}
+            >
+              Previous packs
+            </button>{" "}
+            Page {current} of {pages}{" "}
+            <button
+              type="button"
+              disabled={current === pages}
+              onClick={() => setPage(current + 1)}
+            >
+              Next packs
+            </button>
+            <div key={current} style={{ maxHeight: 320, overflow: "auto" }}>
+              {visible.map((p) => (
                 <div key={p.id}>
                   <label>
                     <input
                       type="checkbox"
                       disabled={!!p.hold}
-                      checked={checked.includes(p.id)}
+                      checked={checked.includes(p.revision)}
                       onChange={(e) =>
                         choose(
                           e.target.checked
-                            ? [...checked, p.id]
-                            : checked.filter((id) => id !== p.id),
+                            ? [...checked, p.revision]
+                            : checked.filter((id) => id !== p.revision),
                         )
                       }
                     />

@@ -58,7 +58,7 @@ export function compile(packs = initial()) {
       ids.has(id) ||
       !Number.isInteger(category) ||
       category < 1 ||
-      category > 28 ||
+      category > 29 ||
       !["en", "hi", "roman"].includes(language) ||
       !rows.length ||
       rows.length > 50
@@ -135,7 +135,12 @@ export function compile(packs = initial()) {
       ]
         .map(escape)
         .join(",") +
-      ") ON CONFLICT(id) DO UPDATE SET revision=CASE WHEN revision=excluded.revision THEN revision ELSE NULL END";
+      ") ON CONFLICT(id) DO UPDATE SET " +
+      (p.predecessor && /^[a-f0-9]{64}$/.test(p.predecessor)
+        ? "category=excluded.category,title=excluded.title,payload=excluded.payload,revision=CASE WHEN revision=" +
+          escape(p.predecessor) +
+          " AND difficulty=excluded.difficulty AND language=excluded.language AND minutes=excluded.minutes AND penalty=excluded.penalty THEN excluded.revision ELSE NULL END WHERE published_work IS NULL AND revision<>excluded.revision"
+        : "revision=CASE WHEN revision=excluded.revision THEN revision ELSE NULL END");
     if (Buffer.byteLength(statement) > 95000)
       throw Error("Split oversized pack " + id);
     statements.push(statement);

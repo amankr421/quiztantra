@@ -1,5 +1,7 @@
 // Synthetic identities, disposable workerd database only.
 import { applied } from "../../../content/applied.mjs";
+import { revise } from "../../../content/v4/editions.mjs";
+import { library } from "../../../content/v4/library.mjs";
 import { concepts } from "../../../content/concepts.mjs";
 import { bundle } from "../../../content/release.mjs";
 import { compile, initial } from "../../../content/index.mjs";
@@ -301,12 +303,15 @@ export async function operations({
     : compile([
         ...initial(),
         ...applied(),
-        ...concepts().filter((p) =>
-          [
-            "wn-chemistry-and-matter-easy-3",
-            "wn-programming-concepts-easy-1",
-          ].includes(p.id),
-        ),
+        ...library().filter((p) => p.id.endsWith("-1")),
+        ...concepts()
+          .map(revise)
+          .filter((p) =>
+            [
+              "wn-chemistry-and-matter-easy-3",
+              "wn-programming-concepts-easy-1",
+            ].includes(p.id),
+          ),
       ]);
   for (const statement of [...statements, ...statements])
     await sql(statement).run();
@@ -372,6 +377,12 @@ export async function operations({
         setTimeout(r, Math.max(0, windowStart + 61500 - Date.now())),
       );
       inWindow = 0;
+      // Renew the disposable MFA fixture for runs longer than the freshness window.
+      if (scale && Date.now() - firstWindow > 480000)
+        await sql(
+          "UPDATE sessions SET strong_at=unixepoch() WHERE user_id=? AND mfa=1",
+          superId,
+        ).run();
       windowStart = Date.now();
     }
     inWindow++;
@@ -484,7 +495,12 @@ export async function operations({
     settings: {
       ...play,
       mode: "Survival",
-      topic: reviewed.find((t) => !t.language && t.type === "math").topic,
+      topic: reviewed.find(
+        (t) =>
+          !t.language &&
+          t.type === "math" &&
+          Math.min(t.Easy, t.Medium, t.Hard) >= 4,
+      ).topic,
       count: 12,
     },
   });
@@ -572,6 +588,37 @@ export async function operations({
   assert(!fresh.ids.some((id) => pool50.ids.includes(id)));
   await a("official?draw=50&category=28&level=Hard", undefined, 400);
   const undo = queue.find((p) => p.id === "linear-hi1");
+  for (const group of ["BCA", "MCA", "Placement"])
+    assert.equal(
+      (await a("official?subject=" + group + "%20revision&draw=10")).ids.length,
+      10,
+    );
+  await a("official?subject=Python&topic=React", undefined, 400);
+  assert.equal(
+    (await a("official?subject=Python&topic=Function%20tracing&draw=10")).ids
+      .length,
+    10,
+  );
+  assert(
+    (await guest("catalog?collection=Official&category=29")).rows.length > 0,
+  );
+  for (const [route, vocab] of [
+    ["official?category=29", true],
+    ["official?page=1", false],
+  ]) {
+    const { rows } = await guest(route);
+    assert(rows.length);
+    for (const row of rows) {
+      assert(!("answers" in row.doc) && !("category" in row.doc));
+      assert.equal(
+        (await sql(
+          "SELECT json_extract(doc,'$.category') category FROM official_bank WHERE id=?",
+          row.id,
+        ).first("category")) === 29,
+        vocab,
+      );
+    }
+  }
   const py = await a("official?subject=Python&category=2&language=en&draw=10");
   assert.equal(new Set(py.ids).size, 10);
   await a("official?subject=Python&language=hi&draw=10", undefined, 400);

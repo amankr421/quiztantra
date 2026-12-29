@@ -40,6 +40,32 @@ async function fit(page: Page) {
   });
   expect(issues).toEqual([]);
 }
+test("a dismissible announcement fits a narrow screen", async ({ page }) => {
+  await page.route("**/community/announcements", (route) =>
+    route.fulfill({
+      json: {
+        data: [
+          {
+            id: "synthetic",
+            version: 1,
+            kind: "Update",
+            title: "Test notice",
+            message: "Review the new practice material.",
+            dismissible: 1,
+            expires: null,
+          },
+        ],
+      },
+    }),
+  );
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/");
+  const dismiss = page.getByRole("button", { name: "Dismiss", exact: true });
+  await expect(dismiss).toBeVisible();
+  await fit(page);
+  await dismiss.click();
+  await expect(dismiss).toHaveCount(0);
+});
 for (const theme of ["light", "dark"] as const) {
   for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
     test(theme + " layout " + width, async ({ page }) => {

@@ -1,5 +1,11 @@
 # Architecture decision log
 
+## Phase 10.3 · Private edition changes
+
+Versioned replacement applies only to pending packs with a known predecessor digest. A database trigger archives each displaced payload and prevents revision changes on installed releases. An unexpected revision fails installation. Replays keep the same revision. Category 29 is reserved by migration 0016 for Vocabulary and Terminology. Default official discovery and practice exclude it. Saved and moderation views remain available. Older published material must be reviewed separately. No retroactive edits to attempts or release snapshots.
+
+Use exact tag predicates for subject groups and a bounded list of related topics. The group selectors combine existing pools without additional question records. Approval stays per revision and per paper with an explicit owner confirmation, recent MFA and an audit record. Checked items in the UI are keyed by digest so a changed pack loses selection. No answer keys, source extracts or query results are embedded in the web bundle.
+
 ## Phase 10.2 · Applied assessments
 
 Preserve immutable content IDs and use the existing 28 categories. Subject and subtopic tags distinguish courses. The Worker matches the complete subject tag with a bound argument. The applied pack family allows different item levels inside one test while legacy validation retains same-level enforcement. The release uses the paper level. Report question distributions from row metadata. Isolate ambiguous legacy packs with server-enforced editorial holds and retain their owner previews. The local compiler and runtime checks process only authored sources. No executable code is received from students.

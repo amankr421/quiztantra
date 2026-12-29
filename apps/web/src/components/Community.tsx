@@ -39,7 +39,7 @@ export function Notices() {
         {a.message}{" "}
         {a.dismissible ? (
           <button
-            className="underline"
+            className="min-h-[44px] underline"
             onClick={() => {
               hide([...closed, key]);
               sessionStorage.setItem(key, "1");

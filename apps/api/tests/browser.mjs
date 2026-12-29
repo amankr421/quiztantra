@@ -491,6 +491,17 @@ try {
   await page.getByRole("link", { name: "Open published test" }).waitFor();
   await page.getByText("Bulk review and withdrawal").click();
   if (expanded) {
+    await page.getByLabel("Review collection").selectOption("wn-");
+    await click("Select all matching eligible packs");
+    await page.getByText(/320 eligible · 8 on hold · 320 selected/).waitFor();
+    await click("Next packs");
+    await expect(
+      page.locator(".pack-review input[type=checkbox]:enabled:not(:checked)"),
+    ).toHaveCount(0);
+    await click("Clear packs");
+    await page.getByLabel("Review collection").selectOption("");
+  }
+  if (expanded) {
     await page
       .locator(".pack-review")
       .getByLabel("Language", { exact: true })
@@ -510,6 +521,9 @@ try {
     await chooser.goto(origin + "/practice/new");
     await chooser.getByLabel("Question source").selectOption("Official");
     await chooser.getByLabel("Study subject").selectOption("Python");
+    await chooser.getByLabel("Study topic").selectOption("Function tracing");
+    await chooser.getByLabel("Study subject").selectOption("BCA revision");
+    await expect(chooser.getByLabel("Study topic")).toHaveCount(0);
     await chooser.getByLabel("Study subject").selectOption("");
     await chooser
       .getByRole("combobox", { name: "Questions", exact: true })

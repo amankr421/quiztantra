@@ -614,12 +614,13 @@ app.get("/catalog", async (c) => {
  FROM releases r JOIN works w ON w.id=r.work JOIN revisions v ON v.work=r.work AND v.version=r.version JOIN users u ON u.id=w.owner
  WHERE ` +
       where +
-      ` AND (?!='Official' OR r.official=1) AND (?!='Community' OR r.official=0) AND (?!='Saved' OR saved=1)
+      ` AND (?<>0 OR r.official=0 OR json_extract(v.doc,'$.category')<>29) AND (?!='Official' OR r.official=1) AND (?!='Community' OR r.official=0) AND (?!='Saved' OR saved=1)
  AND (?='' OR (r.official=1 AND EXISTS(SELECT 1 FROM official_tests ot WHERE ot.work=r.work) AND NOT EXISTS(SELECT 1 FROM official_tests ot JOIN official_bank ob ON ob.id=ot.source WHERE ot.work=r.work AND ob.content_language<>?)))
  AND (?=0 OR json_extract(v.doc,'$.category') IN (WITH RECURSIVE branch(id) AS (SELECT ? UNION ALL SELECT t.id FROM taxonomy t JOIN branch b ON t.parent=b.id) SELECT id FROM branch))
  AND (?='' OR json_extract(v.doc,'$.difficulty')=?)
  AND (?='' OR w.kind=?) AND (?='' OR r.state=? OR (?='reported' AND EXISTS(SELECT 1 FROM reports WHERE release=r.id AND resolution IS NULL))) AND instr(lower(json_extract(v.doc,'$.title')),?) ORDER BY r.rowid DESC LIMIT 11 OFFSET ?`,
     viewer,
+    review || collection === "Saved" ? 1 : category,
     collection,
     collection,
     collection,

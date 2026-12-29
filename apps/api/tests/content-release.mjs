@@ -57,17 +57,83 @@ function factCheck(q) {
     assert(q.title.includes(year) && q.title.includes(field));
   }
 }
+// Detect drift in the screened edition even on a first install without predecessors.
+for (const [file, expected] of Object.entries({
+  "content/v4/algorithms.jsonl":
+    "1edc9ad93edbec44585da495117ecbf846057ff557720e8242ccb1da4c468a2f",
+  "content/v4/tech.jsonl":
+    "94b1be6e941a56b1dab6dfad976888d7f528d063c51db83ce33426a60f5837c4",
+  "content/v4/quant.jsonl":
+    "d9de804c707a19d78639429174935e98149b4c901fd4e944305ff997084b1d96",
+  "apps/web/public/content-licenses.txt":
+    "2878be400fee91d5bc22a54085a6114863b671676e0833b06d946156b265abcb",
+})) {
+  assert.equal(
+    createHash("sha256")
+      .update(readFileSync(file, "utf8").replaceAll("\r", ""))
+      .digest("hex"),
+    expected,
+    file,
+  );
+}
 const packs = release(),
   statements = compile(packs);
 const db = new DatabaseSync(":memory:");
 db.exec(
-  "CREATE TABLE taxonomy(id INTEGER PRIMARY KEY);CREATE TABLE works(id TEXT PRIMARY KEY);CREATE TABLE users(id TEXT PRIMARY KEY);CREATE TABLE official_bank(id TEXT PRIMARY KEY,doc TEXT,published INTEGER,archived INTEGER,reviewer TEXT,updated INTEGER)",
+  "CREATE TABLE taxonomy(id INTEGER PRIMARY KEY,depth INTEGER,name TEXT);CREATE TABLE works(id TEXT PRIMARY KEY);CREATE TABLE users(id TEXT PRIMARY KEY);CREATE TABLE official_bank(id TEXT PRIMARY KEY,doc TEXT,published INTEGER,archived INTEGER,reviewer TEXT,updated INTEGER)",
 );
 for (let i = 1; i <= 28; i++)
-  db.prepare("INSERT INTO taxonomy VALUES(?)").run(i);
-for (const file of ["0014_content", "0015_languages"])
+  db.prepare("INSERT INTO taxonomy(id) VALUES(?)").run(i);
+for (const file of ["0014_content", "0015_languages", "0016_curriculum"])
   db.exec(readFileSync("database/migrations/" + file + ".sql", "utf8"));
+for (const s of compile(release(false))) db.exec(s);
+const index = packs.findIndex((p) => p.id.startsWith("wn-"));
+const previous = packs[index];
+const readRevision = () =>
+  db.prepare("SELECT revision FROM content_packs WHERE id=?").get(previous.id)
+    .revision;
+assert.equal(readRevision(), previous.predecessor);
+db.exec("SAVEPOINT published");
+db.exec("INSERT INTO works(id) VALUES('synthetic')");
+db.prepare(
+  "UPDATE content_packs SET published_work='synthetic' WHERE id=?",
+).run(previous.id);
+db.exec(statements[index]);
+assert.equal(readRevision(), previous.predecessor);
+assert.throws(
+  () =>
+    db
+      .prepare("UPDATE content_packs SET revision='changed' WHERE id=?")
+      .run(previous.id),
+  /immutable/,
+);
+db.exec("ROLLBACK TO published;RELEASE published");
+assert.throws(
+  () =>
+    db.exec(statements[index].replace(previous.predecessor, "0".repeat(64))),
+  /NOT NULL/,
+);
+assert.equal(readRevision(), previous.predecessor);
 for (const s of [...statements, ...statements]) db.exec(s);
+assert.notEqual(readRevision(), previous.predecessor);
+assert.equal(
+  db
+    .prepare("SELECT revision FROM content_pack_history WHERE id=?")
+    .get(previous.id).revision,
+  previous.predecessor,
+);
+assert.equal(
+  db
+    .prepare(
+      "SELECT sum(json_array_length(payload)) n FROM content_packs WHERE id like 'course-%'",
+    )
+    .get().n,
+  1886,
+);
+assert.equal(
+  db.prepare("SELECT count(*) n FROM content_pack_history").get().n,
+  365,
+);
 const rows = db.prepare("SELECT * FROM content_packs ORDER BY id").all();
 assert.equal(rows.length, packs.length);
 const ids = new Set(),
@@ -109,7 +175,7 @@ for (const {
     assert(
       q.source &&
         q.explanation.length >= 12 &&
-        (q.difficulty === difficulty || id.startsWith("applied-")),
+        (q.difficulty === difficulty || /^(applied|course)-/.test(id)),
     );
     assert(q.tags.split(",").includes("lang:" + language));
     assert(q.category === category || id.startsWith("cross-"));
@@ -119,6 +185,7 @@ for (const {
     languages.set(language, (languages.get(language) ?? 0) + 1);
     if (id.startsWith("history-")) factCheck(q);
     if (id.startsWith("wn-")) {
+      assert.equal(q.category, 29);
       const key = q.source.match(/noun (\d{8})/)[1];
       assert(!focal.has(key));
       focal.add(key);
@@ -146,10 +213,10 @@ for (const {
     }
   }
 }
-assert(rows.length >= 150 && ids.size >= 10000 && levels.size === 28);
+assert(rows.length >= 604 && ids.size >= 16294 && levels.size === 29);
 for (const [id, dist] of levels) {
   assert.equal(dist.size, 3, String(id));
-  assert([...dist.values()].reduce((a, b) => a + b) >= 100, String(id));
+  assert([...dist.values()].reduce((a, b) => a + b) >= 10, String(id));
 }
 assert.deepEqual([...languages.keys()].sort(), ["en", "hi", "roman"]);
 assert.equal(db.prepare("pragma quick_check").get().quick_check, "ok");

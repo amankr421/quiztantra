@@ -1,0 +1,61 @@
+E string repetition|@"ab".repeat(2)|abab ab2 aabb|Repeat concatenates two copies in their original order.
+E string slicing|@"library".substring(2,5)|bra br rar|Start index two is inclusive and end index five is exclusive.
+E character access|@"quiz".charAt(2)|i u z|The first character is indexed zero. The third is i.
+E equality|@"java".equalsIgnoreCase("JAVA")|true false 0|The case-insensitive comparison matches all four letters.
+E concatenation|@"x"+2*3|x6 x23 x5|The multiplication is evaluated before string concatenation.
+E object defaults|String[] a=new String[3];@a[1]|null empty undefined|A fresh reference array contains null in every slot.
+E wrapper conversion|@Integer.parseInt("101",2)|5 101 3|The radix is two, so the outer bits contribute four and one.
+E arithmetic|@Math.round(2.5)|3 2 2.5|Rounding at a half tie moves toward positive infinity.
+E casting|@(double)7/2|3.5 3 4|Converting seven before division causes floating-point division.
+E booleans|@Boolean.parseBoolean("yes")|false true null|Only the text true, ignoring case, maps to the Boolean true.
+E builder|@new StringBuilder("read").reverse()|daer read dare|The builder reverses the four characters in place.
+E list positions|var a=List.of(2,3,2);@a.indexOf(2)|0 1 2|indexOf reports the first matching zero-based position.
+E last index|@"banana".lastIndexOf("na")|4 2 5|The later match begins at character index four.
+E array sort|int[] a={5,1,8};Arrays.sort(a);@a[1]|5 1 8|Sorting produces one, five, eight, with five in the middle.
+E hash set|var s=new HashSet<Integer>();s.add(4);@s.add(4)|false true 2|The second add leaves the set unchanged and reports false.
+E deque|var q=new ArrayDeque<Integer>();q.addLast(2);q.addFirst(8);@q.peekLast()|2 8 0|Adding at the front leaves the old element at the tail.
+E contains|@"paper".contains("pe")|true false 2|The substring begins at position two and the method returns a Boolean.
+E empty check|@" ".isEmpty()|false true null|One space still counts as a character, so the string is nonempty.
+E replace|@"level".replace('e','a')|laval lavel level|The character replacement affects both occurrences.
+E for loop|int s=0;for(int i=1;i<=3;i++)s+=i*i;@s|14 9 6|The squares one, four and nine sum to fourteen.
+E enum|enum Phase{START,RUN,END}@Phase.END.ordinal()|2 3 1|Ordinal positions start at zero in declaration order.
+E map size|var m=new HashMap<String,Integer>();m.put("a",1);m.put("a",2);@m.size()|1 2 3|The second put replaces the previous value at the same key.
+E comparison|@Integer.compare(3,8)|-1 1 5|The first integer is smaller, producing a negative comparison result.
+E modular clock|@Math.floorMod(-2,7)|5 -2 2|The floor-based remainder with positive divisor lies between zero and six.
+M immutable wrapper|Integer a=4;Integer b=a;a++;@b|4 5 6|Increment rebinds a after unboxing and adding. The old immutable value remains in b.
+M array alias|int[] a={4,3};int[] b=a.clone();b[0]=7;@a[0]|4 7 3|The cloned primitive array has its own element storage.
+M nested alias|int[][] a={{2}};int[][] b=a.clone();b[0][0]=5;@a[0][0]|5 2 0|Only the outer array was cloned. Both arrays point to the same first row.
+M split|@"a:b:".split(":").length|2 3 4|The default regular expression split drops trailing empty strings.
+M string pool|String x="quiz";String y="qu"+"iz";@x==y|true false null|The constant expression is folded and interned like the literal.
+M builder identity|@new StringBuilder("q").equals(new StringBuilder("q"))|false true 1|StringBuilder uses identity equality, and the two instances differ.
+M optional map|@Optional.of("code").map(String::length).orElse(9)|4 9 null|The present string maps to its length, leaving the fallback unused.
+M map default|var m=new HashMap<String,Integer>();m.put("k",null);@m.getOrDefault("k",8)|null 8 0|The key exists with a null mapping, so the absent-key default does not apply.
+M remove overload|var a=new ArrayList<>(List.of(7,2,9));@a.remove(2)|9 true 2|A primitive int chooses removal by index. Index two holds nine.
+M object removal|var a=new ArrayList<>(List.of(7,2,9));@a.remove(Integer.valueOf(2))|true 9 2|An Integer argument selects removal by object and reports success.
+M sublist|var a=new ArrayList<>(List.of(2,4,6,8));a.subList(1,3).clear();@a.size()|2 4 1|The sublist is a backed view. It removes the half-open range containing four and six.
+M conditional promotion|@true?1:2.0|1.0 1 2.0|The numeric alternatives give the conditional expression type double.
+M shift sign|@-8>>2|-2 2 -4|An arithmetic shift preserves the sign bit and divides this multiple of four by four.
+M unsigned shift|@-1>>>30|3 -1 1|Zero fill leaves two low one bits from the original all-ones int.
+M string code points|String s="A\uD834\uDD1E";@s.codePointCount(0,s.length())|2 3 1|The surrogate pair is one Unicode code point in addition to A.
+M streams|@List.of(3,4,3,5).stream().distinct().filter(n->n>3).count()|2 3 4|Removing duplicates leaves three, four and five. Only the last two pass.
+M short circuit|int x=0;boolean b=false && (++x>0);@x|0 1 -1|The right operand cannot change a false conjunction, so it is skipped.
+M finally return|class A{int f(){try{return 2;}finally{return 4;}}}@new A().f()|4 2 6|The abrupt completion in finally replaces the earlier return.
+M sorted set|var s=new TreeSet<>(List.of(4,8,12));@s.ceiling(5)|8 4 12|Ceiling finds the smallest stored value greater than or equal to five.
+M generics|var a=Arrays.asList(new int[]{1,2,3});@a.size()|1 3 0|The primitive array is one object argument rather than three boxed integers.
+M record equality|record Point(int x,int y){}@new Point(1,2).equals(new Point(1,2))|true false null|Records compare components for instances of the same record type.
+H overload resolution|class A{int f(long x){return 1;}int f(Integer x){return 2;}}@new A().f(8)|1 2 8|Primitive widening is considered before boxing during overload resolution.
+H field hiding|class A{int x=1;}class B extends A{int x=2;}A a=new B();@a.x|1 2 0|Fields are selected using the declared reference type, which is A.
+H virtual call|class A{int f(){return 1;}}class B extends A{int f(){return 2;}}A a=new B();@a.f()|2 1 0|The instance method is dispatched according to the runtime class B.
+H initialization|class A{int x=f();int y=7;int f(){return y;}}@new A().x|0 7 null|The method runs before the initializer for y, so it reads the default integer value.
+H evaluation order|int x=4;@x++ + ++x|10 9 11|Java evaluates the left operand as four and increments to five. Prefix increment then yields six.
+H boxed null|Integer x=null;int result;try{result=x;}catch(NullPointerException ex){result=7;}@result|7 null 0|Unboxing the null reference throws, transferring control to the handler.
+H integer overflow|@Integer.MAX_VALUE+1|-2147483648 2147483648 0|Int arithmetic wraps to the most negative signed 32-bit value.
+H long arithmetic|long v=50000*50000;@v|-1794967296 2500000000 0|The product overflows as an int before assignment widens the already wrapped value.
+H signed zero|@Double.valueOf(-0.0).equals(Double.valueOf(0.0))|false true 0|Double object equality distinguishes the bit patterns of the two zeros.
+H NaN|double x=Double.NaN;@x==x|false true NaN|Primitive floating-point equality is false when either operand is NaN.
+H stream laziness|int[] n={0};var stream=List.of(1,2).stream().map(x->++n[0]);@n[0]|0 2 1|No terminal operation requests elements, so the mapping function never runs.
+H reduction|@List.of(2,3,4).stream().reduce(1,(a,b)->a*b)|24 9 10|The sequential reduction multiplies the identity by two, three and four.
+H merging|var m=new HashMap<String,Integer>();m.put("x",7);m.merge("x",5,(a,b)->null);@m.containsKey("x")|false true null|Returning null from the remapping function removes the entry.
+H exception order|int n=0;try{n=2;throw new RuntimeException();}catch(Exception e){n+=3;}finally{n*=2;}@n|10 7 4|The handler adds three to two and finally doubles the result.
+H alias evaluation|int[] a={2,4};int i=0;a[i++]+=i;@a[0]|3 2 4|The target index is zero. The post-increment completes before the right side reads one.
+H capture|int[] a={3};java.util.function.IntSupplier s=()->a[0];a[0]=8;@s.getAsInt()|8 3 0|The lambda captures an unchanged array reference whose element is read at invocation.

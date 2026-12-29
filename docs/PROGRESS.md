@@ -1,5 +1,9 @@
 # Phase record
 
+## Phase 10.3 · Curriculum expansion, open
+
+Edition 4 adds 1,886 candidates across 82 papers. Local D1 holds 604 staged papers. The owner has published none. Vocabulary has a separate collection, and eight legacy holds remain. See [the report](PHASE_10_3.md) and [inventory](CONTENT_INVENTORY.md) for checks and remaining work. Continue with missing subjects and multilingual review inside Phase 10. Launch, push and Phase 11 remain gated.
+
 ## Phase 10.2 · Educational quality, open
 
 [Subject gaps and verification](PHASE_10_2.md) · [local inventory](CONTENT_INVENTORY.md). Added 478 private rows across 42 packs, covering all 28 direct nodes. These include 454 authored exercises and 24 computing pairs. Mixed papers retain individual difficulty. The bank holds 522 private packs, 14,408 distinct fingerprints and no official publications. Eight v2 packs are on editorial hold. All 22 priority subjects have a ten-item standalone assessment. Curriculum depth, language parity, longer mocks and expert verification remain incomplete. Use new immutable packs for future additions. Resume with the gap table, not the raw row count. No ML, production or Phase 11. Local commits only.

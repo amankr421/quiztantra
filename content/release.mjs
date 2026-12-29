@@ -1,3 +1,5 @@
+import { library } from "./v4/library.mjs";
+import { revise } from "./v4/editions.mjs";
 import { applied } from "./applied.mjs";
 import { courses } from "./courses.mjs";
 import { initial, compile } from "./index.mjs";
@@ -5,7 +7,7 @@ import { awards } from "./awards.mjs";
 import { logic } from "./logic.mjs";
 import { concepts } from "./concepts.mjs";
 
-export function release() {
+export function release(current = true) {
   const rules = logic(),
     combined = [];
   // Reserve two disjoint exercises from each subject for a cross-topic paper.
@@ -35,7 +37,7 @@ export function release() {
       });
     }
   }
-  return [
+  const legacy = [
     ...initial(),
     ...courses(),
     ...awards(),
@@ -44,5 +46,6 @@ export function release() {
     ...concepts(),
     ...applied(),
   ];
+  return current ? [...legacy.map(revise), ...library()] : legacy;
 }
 export const bundle = () => compile(release());

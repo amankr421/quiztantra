@@ -1,0 +1,50 @@
+E missing values|count(score)|4|COUNT ignores the missing score of row 3.
+E unique values|count(distinct score)|3|Only 4, 6 and 10 are distinct non-null scores.
+E totals|sum(score)|24|The two fours both contribute, alongside six and ten.
+E mean|avg(score)|6|Divide 24 by four recorded scores.
+E spread|max(score)-min(score)|6|The extremes are 10 and 4.
+E comparison|count(*) where score<>4|2|Only rows 4 and 5 pass. A comparison with NULL is unknown.
+E closed interval|count(*) where score between 4 and 6|3|Both bounds count. Two fours and one six qualify.
+E membership|sum(id) where team in ('B','C')|12|Add the identifiers 3, 4 and 5.
+E missing score|id where score is null|3|Only the first B row has no score.
+E patterns|sum(score) where team like 'A%'|8|The two A scores total eight.
+E offset|score order by score desc limit 1 offset 1|6|Skip the maximum of ten, then take the next score.
+E arithmetic|sum(id*score)|86|The products are 4, 8, NULL, 24 and 50.
+E scalar function|length(printf('%03d',score)) where id=2|3|Zero padding turns four into a three-character string.
+E branch|sum(case when score>=6 then 3 else 1 end)|9|Two rows earn three each. The other three, including NULL, earn one each.
+E sorting|id order by score asc limit 1|3|SQLite sorts NULL first by default in ascending order.
+M conditional aggregation|count(*) filter(where score>id)|4|Each recorded score exceeds its row identifier.
+M substitution|avg(coalesce(score,1))|5|The replacement adds one and raises the denominator to five.
+M removal|sum(nullif(score,4))|16|Both fours become NULL, leaving six and ten.
+M distinct total|sum(distinct score)|20|Each score contributes once, including only one four.
+M boolean sum|sum(team='A' or score>7)|3|Both A rows and row 5 contribute one. Unknown adds nothing.
+M unknown membership|count(*) where score not in (6,NULL)|0|A nonmatching value still has an unknown comparison with NULL.
+M operator order|sum(id) where team='A' or team='B' and score>5|7|AND binds first. Rows 1, 2 and 4 survive.
+M integer division|sum(score)/count(*)|4|Both operands are integers so 24 divided by five truncates.
+M modulo|sum(score) where id%2=1|14|Rows 1, 3 and 5 qualify. The middle score is missing.
+M grouped filter|sum(score) group by team having count(*)=1|10|Only C has a single row.
+M all versus known|sum(id) group by team having count(*)>count(score)|7|B has a missing score. Its identifiers sum to seven.
+M aggregate ordering|count(*) group by team order by sum(score) desc limit 1|1|Team C leads with ten points from a single row.
+M scalar subquery|count(*) where score>(select avg(score) from t)|1|Only ten exceeds the mean of six.
+M conditional minimum|min(id) filter(where score=(select max(score) from t))|5|The largest recorded score occurs at identifier five.
+M null-safe equality|count(*) where score is not 4|3|Unlike inequality, IS NOT includes the missing score.
+H pair generation|count(*) join t b on t.id<b.id|10|Choose an unordered pair from five. The inequality selects one orientation.
+H self join|count(*) join t b on t.team=b.team|9|A and B each produce a two-by-two block. C contributes one.
+H duplicate pairs|count(*) join t b on t.score=b.score and t.id<>b.id|2|The two fours join in both directions. NULL does not match.
+H left join|count(*) left join t b on t.id<b.id|11|Ten increasing pairs plus one preserved last row give eleven.
+H anti join|sum(t.id) left join t b on t.id=b.id+1 where b.id is null|1|Only the first row has no predecessor.
+H cross join|sum(t.score) cross join t b where b.team='B'|48|The two B rows each duplicate the full total of 24.
+H correlated maximum|sum(id) where score=(select max(b.score) from t b where b.team=t.team)|12|Both A rows tie. Add their identifiers to 4 and 5.
+H existence|count(*) where exists(select 1 from t b where b.team=t.team and b.id<t.id)|2|Only the second A and second B have an earlier teammate.
+H ranking|rank() over(order by score desc) order by id limit 1|3|Ten and six precede the tied fours. The first four ranks third.
+H dense ranking|dense_rank() over(order by score desc) order by id limit 1 offset 2|4|NULL follows three distinct recorded scores with no gaps.
+H row number|row_number() over(partition by team order by id desc) order by id limit 1|2|Within A, row 2 comes before row 1 in descending order.
+H preceding row|lag(score,1,99) over(order by id) order by id limit 1 offset 3|NULL|Row 3 exists but has a missing value. The default only handles absent rows.
+H following row|lead(id,2,0) over(partition by team order by id) order by id limit 1|0|No team has a third row. The default is used.
+H running total|sum(score) over(order by id) order by id limit 1 offset 3|14|The first four scores contribute four, four, nothing and six.
+H peer frame|sum(id) over(order by team) order by id limit 1|3|The default frame includes both peers from A even on the first row.
+H moving frame|sum(score) over(order by id rows 1 preceding) order by id desc limit 1|16|The final frame contains scores six and ten.
+H window after filter|count(*) over() where score is not null limit 1|4|WHERE removes the missing row before the window runs.
+H grouped window|count(*) over() group by team limit 1|3|The window operates on three team groups.
+H last value|last_value(id) over(order by id rows between current row and unbounded following) order by id limit 1|5|The explicit frame extends through the final identifier.
+H tiles|ntile(2) over(order by id) order by id limit 1 offset 2|1|The larger bucket comes first and contains identifiers one through three.

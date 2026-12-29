@@ -8,13 +8,13 @@ const files = readdirSync(folder).filter((f) =>
 if (files.length !== 1) throw Error("Expected exactly one local D1 binding");
 const db = new DatabaseSync(folder + files[0], { readOnly: true });
 const one = (q) => db.prepare(q).get();
-const staged = `WITH staged AS (SELECT t.id category,t.name,p.language,json_extract(j.value,'$.doc.difficulty') difficulty,json_extract(j.value,'$.id') id,json_extract(j.value,'$.doc.type') format,
+const staged = `WITH staged AS (SELECT p.id pack,t.id category,t.name,p.language,json_extract(j.value,'$.doc.difficulty') difficulty,json_extract(j.value,'$.id') id,json_extract(j.value,'$.doc.type') format,
 json_extract(j.value,'$.fingerprint') fingerprint,
 json_extract(j.value,'$.doc.code')<>'' coding,
 instr(','||json_extract(j.value,'$.doc.tags')||',',',math,')>0 math,
 json_extract(j.value,'$.doc.answers[0]') answer,
 json_extract(j.value,'$.doc.tags') tags,
-CASE WHEN p.id LIKE 'wn-%' THEN 'WordNet terms' WHEN p.id LIKE 'history-%' THEN 'Award records' WHEN p.id LIKE 'js-trace-%' OR p.id LIKE 'rules-%' OR p.id LIKE 'cross-%' OR p.id LIKE 'dice-%' THEN 'Generated exercises' WHEN p.id='applied-memory' THEN 'Computing recall' WHEN p.id LIKE 'vocab-%' THEN 'Shared vocabulary' ELSE 'Authored problems' END origin
+CASE WHEN p.id LIKE 'course-native-%' OR p.id LIKE 'course-sql-%' THEN 'Authored problems' WHEN p.id LIKE 'course-quant-%' THEN 'Worked arithmetic' WHEN p.id LIKE 'course-%' THEN 'Adapted technical' WHEN p.id LIKE 'wn-%' THEN 'WordNet terms' WHEN p.id LIKE 'history-%' THEN 'Award records' WHEN p.id LIKE 'js-trace-%' OR p.id LIKE 'rules-%' OR p.id LIKE 'cross-%' OR p.id LIKE 'dice-%' THEN 'Generated exercises' WHEN p.id='applied-memory' THEN 'Computing recall' WHEN p.id LIKE 'vocab-%' THEN 'Shared vocabulary' ELSE 'Authored problems' END origin
 FROM content_packs p JOIN json_each(p.payload) j JOIN taxonomy t ON t.id=json_extract(j.value,'$.doc.category') WHERE published_work IS NULL) `;
 const result = {
   bytes:
@@ -56,7 +56,7 @@ FROM staged`,
 );
 if (process.argv.includes("--ledger")) {
   const lines = [
-    "# Official content inventory · v3",
+    "# Official content inventory · v4",
     "",
     "Aggregate snapshot from local D1. No applicant, account or personal content is included. Run `npm run content:ledger` after staging. Numbers describe pending rows unless marked otherwise. A distinct fingerprint does not establish educational independence.",
     "",
@@ -152,6 +152,28 @@ if (process.argv.includes("--ledger")) {
       coalesce(sum(s.language='hi'),0) Hindi, coalesce(sum(s.language='roman'),0) Roman
       FROM taxonomy t LEFT JOIN staged s ON s.category=t.id AND s.origin='Authored problems'
       WHERE t.retired=0 GROUP BY t.id ORDER BY t.name`,
+      )
+      .all(),
+  );
+  table(
+    "Edition 4 by subject",
+    db
+      .prepare(
+        staged +
+          "SELECT substr(tags,1,instr(tags,',')-1) subject," +
+          totals +
+          " FROM staged WHERE pack LIKE 'course-%' GROUP BY subject ORDER BY subject",
+      )
+      .all(),
+  );
+  table(
+    "Edition 4 by subject and topic",
+    db
+      .prepare(
+        staged +
+          "SELECT replace(replace(tags,',lang:en',''),',math','') syllabus," +
+          totals +
+          " FROM staged WHERE pack LIKE 'course-%' GROUP BY syllabus ORDER BY syllabus",
       )
       .all(),
   );

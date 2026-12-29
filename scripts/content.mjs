@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 const statements = bundle();
 mkdirSync(".cache", { recursive: true });
-const file = ".cache/official-v3.sql";
+const file = ".cache/official-v4.sql";
 writeFileSync(file, statements.join(";\n") + ";\n");
 console.log(statements.length, "validated packs. Private staging file:", file);
 if (process.argv[2] === "--local") {

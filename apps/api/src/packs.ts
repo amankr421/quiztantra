@@ -64,7 +64,7 @@ app.get("/coverage", async (c) => {
     ),
     sql(
       c,
-      `SELECT json_extract(j.value,'$.doc.category') category,json_extract(j.value,'$.doc.difficulty') difficulty,p.language,count(*) n, CASE WHEN p.id LIKE 'wn-%' OR p.id LIKE 'vocab-%' OR p.id='applied-memory' THEN 'Terminology' WHEN p.id LIKE 'history-%' THEN 'Award facts' WHEN p.id LIKE 'rules-%' OR p.id LIKE 'js-trace-%' OR p.id LIKE 'cross-%' OR p.id LIKE 'dice-%' THEN 'Variations' ELSE 'Authored' END origin
+      `SELECT json_extract(j.value,'$.doc.category') category,json_extract(j.value,'$.doc.difficulty') difficulty,p.language,count(*) n, CASE WHEN p.id LIKE 'course-native-%' OR p.id LIKE 'course-sql-%' THEN 'Authored' WHEN p.id LIKE 'course-%' THEN 'Adapted' WHEN p.id LIKE 'wn-%' OR p.id LIKE 'vocab-%' OR p.id='applied-memory' THEN 'Terminology' WHEN p.id LIKE 'history-%' THEN 'Award facts' WHEN p.id LIKE 'rules-%' OR p.id LIKE 'js-trace-%' OR p.id LIKE 'cross-%' OR p.id LIKE 'dice-%' THEN 'Variations' ELSE 'Authored' END origin
  FROM content_packs p JOIN json_each(p.payload) j WHERE p.published_work IS NULL GROUP BY 1,2,3,5`,
     ),
   ]);
@@ -130,7 +130,7 @@ export async function pack(c: C, id: string, preview = false) {
       keys.has(r.fingerprint) ||
       (r.doc.category !== p.category &&
         !(p.category === 22 && p.id.startsWith("cross-"))) ||
-      (r.doc.difficulty !== p.difficulty && !p.id.startsWith("applied-")) ||
+      (r.doc.difficulty !== p.difficulty && !/^(applied|course)-/.test(p.id)) ||
       r.doc.explanation.trim().length < 12 ||
       !r.doc.source.trim() ||
       r.doc.answers.some(

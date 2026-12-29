@@ -1,0 +1,60 @@
+E list initialization|vector<int> a{4,2};@a.size()|2 4 6|Braces select the initializer list with elements four and two.
+E string size|@string("a b").size()|3 2 4|The space is part of the string and its terminator is excluded.
+E pair|pair<int,int> p{8,3};@p.first-p.second|5 -5 11|The first member is eight and the second is three.
+E range reference|vector<int> a{1,2};for(auto& x:a)x*=3;@a.back()|6 2 3|The loop variable refers to each actual element, so two becomes six.
+E set uniqueness|set<int> s{4,4,2,4};@s.size()|2 3 4|A set stores one element for each distinct key.
+E multiset|multiset<int> s{1,3,1,1};@s.count(1)|3 1 4|A multiset retains each occurrence. Three entries equal one.
+E dequeue|deque<int> d{2,5};d.push_front(7);@d[1]|2 5 7|Insertion at the front shifts the old first element to index one.
+E stack|stack<int> s;s.push(4);s.push(9);@s.top()|9 4 2|The last value pushed is available at the top.
+E queue|queue<int> q;q.push(7);q.push(4);q.pop();@q.front()|4 7 0|Removal takes the oldest value, leaving four at the front.
+E priority queue|priority_queue<int> q;for(int x:{8,2,9,5})q.push(x);@q.top()|9 2 5|The default comparison places the largest value at the top.
+E fill|vector<int> a(5);fill(a.begin(),a.end(),7);@a[3]|7 0 5|Fill assigns the supplied value across the entire iterator range.
+E strings|@string("academic").find("dem")|3 4 2|The substring starts at the zero-based index of d.
+E append|string s="abc";s+="de";@s.size()|5 3 6|Concatenation adds the two characters to the original three.
+E swap|int x=3,y=7;swap(x,y);@x-y|4 -4 0|The call exchanges values, so the expression subtracts three from seven.
+E pointer owner|auto p=make_unique<int>(12);@*p|12 1 0|Dereference accesses the managed integer initialized to twelve.
+E boolean formatting|@boolalpha<<(3>4)|false 0 true|The boolalpha manipulator prints words for Boolean values.
+E min element|vector<int> a{8,6,1,4};@*min_element(a.begin(),a.end())|1 2 8|Dereferencing the returned iterator gives the minimum value.
+E reverse iterator|vector<int> a{9,3,5};@*a.rbegin()|5 9 3|The reverse range begins at the final element.
+E map order|map<int,int> a{{8,2},{1,9}};@a.begin()->second|9 2 1|The first entry by key is the pair with key one and value nine.
+E fixed array|array<int,4> a{7};@a[3]|0 7 4|Remaining integer elements are value-initialized to zero.
+E default argument|auto f=[](int n=4){return n+1;};@f()|5 4 1|Omitting the argument uses the declared default of four.
+E literal type|@is_same<decltype(2.0),double>::value|1 0 2|An unsuffixed floating literal has type double.
+E tuple|auto t=make_tuple(7,8,9);@get<1>(t)|8 7 9|Tuple indices start at zero, so one refers to the middle element.
+E sorting|vector<int> a{2,7,4};sort(a.begin(),a.end(),greater<int>());@a[0]|7 2 4|The greater comparator puts larger values first.
+M accumulate|vector<int> a{1,2,3};@accumulate(a.begin(),a.end(),10)|16 6 13|Accumulation starts at ten and adds each element in sequence.
+M transform|vector<int> a{2,4};transform(a.begin(),a.end(),a.begin(),[](int x){return x*x;});@a[0]+a[1]|20 36 6|The operation writes squares four and sixteen back to the vector.
+M lower bound|vector<int> a{1,2,2,4};@lower_bound(a.begin(),a.end(),2)-a.begin()|1 2 3|Lower bound points to the first element at least two.
+M upper bound|vector<int> a{1,2,2,4};@upper_bound(a.begin(),a.end(),2)-a.begin()|3 1 2|Upper bound skips both equal elements to the first value greater than two.
+M count predicate|vector<int> a{2,5,8,11};@count_if(a.begin(),a.end(),[](int x){return x%3==2;})|4 2 3|All four numbers leave two on division by three.
+M erase range|vector<int> a{3,5,7,9};a.erase(a.begin()+1,a.begin()+3);@a.back()+a.front()|12 10 8|The half-open range removes five and seven, leaving three and nine.
+M rotation|vector<int> a{4,6,8,9};rotate(a.begin(),a.begin()+2,a.end());@a[1]|9 8 6|Eight becomes the first element, followed by nine, four and six.
+M next permutation|vector<int> a{1,3,2};next_permutation(a.begin(),a.end());@a[0]<<a[1]<<a[2]|213 231 312|The smallest lexicographic successor increases the first digit to two and sorts the suffix.
+M string erase|string s="pencil";s.erase(1,3);@s|pil pcl pen|Three characters starting at position one are removed, leaving p, i and l.
+M map insert|map<int,int> m{{3,8}};m.insert({3,6});@m.at(3)|8 6 14|Inserting a duplicate key leaves the existing mapping unchanged.
+M map overwrite|map<int,int> m{{4,6}};m[4]=3;@m.at(4)|3 6 9|Assignment through subscript replaces the mapped value for the existing key.
+M reserve|vector<int> a{2,3};a.reserve(20);@a.size()|2 20 22|Reserve changes available capacity without constructing more elements.
+M reference capture|int v=2;auto f=[&v]{return ++v;};f();@v|3 2 1|The closure updates the original variable through a reference.
+M mutable lambda|int v=2;auto f=[v]()mutable{return ++v;};f();@f()+v|6 5 8|The captured copy reaches four after two calls. The outer value remains two.
+M move ownership|auto p=make_unique<int>(5);auto q=move(p);@(p==nullptr)|1 0 5|Moving a unique pointer transfers ownership and empties the source.
+M shared ownership|auto a=make_shared<int>(5);auto b=a;auto c=b;b.reset();@a.use_count()|2 1 3|Only a and c retain shared ownership after b resets.
+M missing key|map<int,int> m;int v=0;try{v=m.at(3);}catch(const out_of_range&){v=8;}@v|8 0 3|The checked lookup throws on an absent key, so the catch block assigns eight.
+M class dispatch|struct A{int f(){return 4;}};struct B:A{int f(){return 9;}};B b;A& a=b;@a.f()|4 9 13|The function is nonvirtual. Lookup through a base reference selects the base implementation.
+M assignment by tie|int a=1,b=4;tie(a,b)=make_pair(b,a);@a|4 1 0|The value pair captures both original numbers before assigning through the tuple of references.
+M bitset|bitset<8> bits(42);@bits.count()|3 6 4|Forty-two is 32 plus eight plus two, giving three set positions.
+M stream parsing|istringstream in("17 25");int x,y;in>>x>>y;@x+y|42 1725 17|Formatted extraction reads two separate integers using whitespace.
+H erase remove|vector<int> a{2,4,2,8};auto it=remove(a.begin(),a.end(),2);@a.size()<<(it-a.begin())|42 22 24|Remove returns a new logical end at index two. The vector still contains four slots.
+H unique range|vector<int> a{1,1,2,1,1};auto e=unique(a.begin(),a.end());@e-a.begin()|3 2 5|Only adjacent duplicates collapse, leaving the logical sequence one, two, one.
+H partial sum|vector<int> a{2,1,3,4};partial_sum(a.begin(),a.end(),a.begin());@a[2]+a[3]|16 10 7|The cumulative sequence is two, three, six and ten. Add the last two.
+H fold type|vector<double> a{1.8,2.8};@accumulate(a.begin(),a.end(),0)|3 4 4.6|The initial integer forces truncation at each accumulation step, giving one then three.
+H iterator validity|list<int> a{1,5,9};auto it=next(a.begin());a.push_front(7);a.pop_back();@*it|5 1 7|The list operations leave the middle node and its iterator valid.
+H default dispatch|struct A{virtual int f(int x=2){return x;}};struct B:A{int f(int x=6) override{return x+1;}};B b;A& a=b;@a.f()|3 7 2|The default argument comes from A while the virtual body comes from B.
+H virtual base|struct A{int x=1;};struct B:virtual A{};struct C:virtual A{};struct D:B,C{};D d;d.B::x=8;@d.C::x|8 1 0|Virtual inheritance shares the single A subobject across both paths.
+H binding syntax|int x=4;decltype((x)) y=x;y=10;@x|10 4 0|The parenthesized lvalue makes decltype produce an int reference.
+H exception unwinding|int x=0;struct T{int& x;~T(){++x;}};try{T t{x};throw 1;}catch(int){x*=3;}@x|3 0 1|Stack unwinding runs the destructor before the handler multiplies the updated value.
+H overloaded choice|struct F{int operator()(long){return 1;}int operator()(double){return 2;}};@F{}(3.0f)|2 1 3|Promotion from float to double outranks conversion to long.
+H weak ownership|auto a=make_shared<int>(3);weak_ptr<int> w=a;a.reset();@w.expired()|1 0 3|A weak pointer cannot keep the managed object alive after its last shared owner releases it.
+H custom comparator|set<int,greater<int>> s{9,4,7};@*s.lower_bound(6)|4 7 9|In descending order the first element not preceding six is four.
+H vector bool|vector<bool> b{true,false};auto x=b[0];x=false;@b[0]|0 1 false|The specialization returns a proxy. Copying that proxy preserves access to the bit.
+H reference wrapper|int x=2;auto t=make_tuple(ref(x));get<0>(t)=9;@x|9 2 0|make_tuple unwraps the reference wrapper into a stored reference.
+H merge|vector<int>a{1,3,3},b{2,3},c;set_union(a.begin(),a.end(),b.begin(),b.end(),back_inserter(c));@c.size()|4 3 5|Sorted set union preserves the maximum multiplicity per key, so three occurs twice.

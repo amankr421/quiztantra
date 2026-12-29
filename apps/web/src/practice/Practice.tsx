@@ -1,3 +1,7 @@
+import {
+  studyGroups,
+  studyTopics,
+} from "../../../../packages/validation/curriculum";
 import { subjects } from "./subjects";
 import { ContentLanguage } from "@/components/ContentLanguage";
 import { useState, useEffect } from "react";
@@ -280,6 +284,7 @@ function Setup() {
   const [category, filterCategory] = useState("0"),
     [level, filterLevel] = useState(""),
     [language, setLanguage] = useState(""),
+    [topicFilter, setTopicFilter] = useState(""),
     [subjectFilter, setSubjectFilter] = useState(""),
     [draw, setDraw] = useState("10");
   const filters =
@@ -290,7 +295,9 @@ function Setup() {
     "&language=" +
     language +
     "&subject=" +
-    encodeURIComponent(subjectFilter);
+    encodeURIComponent(subjectFilter) +
+    "&topic=" +
+    encodeURIComponent(topicFilter);
   const resetSelection = () => {
     pick([]);
     go(1);
@@ -456,15 +463,37 @@ function Setup() {
                       value={subjectFilter}
                       onChange={(e) => {
                         setSubjectFilter(e.target.value);
+                        setTopicFilter("");
                         resetSelection();
                       }}
                     >
                       <option value="">All subjects</option>
-                      {subjects.map((v) => (
+                      {[...studyGroups.keys(), ...subjects].map((v) => (
                         <option key={v}>{v}</option>
                       ))}
                     </select>
                   </label>
+                  {studyTopics.has(subjectFilter) && (
+                    <label style={{ minWidth: 0 }}>
+                      Study topic
+                      <select
+                        style={{ maxWidth: "100%" }}
+                        value={topicFilter}
+                        onChange={(e) => {
+                          setTopicFilter(e.target.value);
+                          resetSelection();
+                        }}
+                      >
+                        <option value="">All topics</option>
+                        {studyTopics.get(subjectFilter)?.map((v) => (
+                          <option key={v}>{v}</option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {studyGroups.has(subjectFilter) && (
+                    <small>{studyGroups.get(subjectFilter)?.join(" · ")}</small>
+                  )}
                   <label>
                     Difficulty
                     <select

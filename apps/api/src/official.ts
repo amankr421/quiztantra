@@ -1,3 +1,7 @@
+import {
+  studyGroups,
+  studyTopics,
+} from "../../../packages/validation/curriculum";
 import packs, { pack } from "./packs";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -28,6 +32,7 @@ app.get("/", async (c) => {
     refuse(400, "Invalid practice filters.");
   const args: unknown[] = [],
     where = ["published=1", "archived=0", "reviewer IS NOT NULL"];
+  if (!category) where.push("json_extract(doc,'$.category')<>29");
   if (category) {
     where.push(
       "json_extract(doc,'$.category') IN (WITH RECURSIVE branch(id) AS (SELECT ? UNION ALL SELECT t.id FROM taxonomy t JOIN branch b ON t.parent=b.id) SELECT id FROM branch)",
@@ -54,8 +59,22 @@ app.get("/", async (c) => {
   if (subject) {
     if (subject.length > 80 || subject.includes(","))
       refuse(400, "Invalid subject.");
+    const labels = studyGroups.get(subject) ?? [subject];
+    where.push(
+      "(" +
+        labels
+          .map(() => "instr(','||lower(json_extract(doc,'$.tags'))||',',?)>0")
+          .join(" OR ") +
+        ")",
+    );
+    args.push(...labels.map((label) => "," + label.toLowerCase() + ","));
+  }
+  const topic = c.req.query("topic")?.trim();
+  if (topic) {
+    if (!studyTopics.get(subject)?.includes(topic))
+      refuse(400, "Choose a topic within the selected subject.");
     where.push("instr(','||lower(json_extract(doc,'$.tags'))||',',?)>0");
-    args.push("," + subject.toLowerCase() + ",");
+    args.push("," + topic.toLowerCase() + ",");
   }
   const filter = where.join(" AND ");
   if (size) {

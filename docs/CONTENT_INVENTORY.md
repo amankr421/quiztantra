@@ -1,70 +1,73 @@
-# Official content inventory · v3
+# Official content inventory · v4
 
 Aggregate snapshot from local D1. No applicant, account or personal content is included. Run `npm run content:ledger` after staging. Numbers describe pending rows unless marked otherwise. A distinct fingerprint does not establish educational independence.
 
-Database size 15659008 logical bytes. Quick check ok. Foreign key violations 0.
+Database size 30543872 logical bytes. Quick check ok. Foreign key violations 0.
 
-14408 pending records, 14408 IDs and 14408 prompt fingerprints. 0 official questions published. 0 live official tests. 522 staged tests.
+16294 pending records, 16294 IDs and 16294 prompt fingerprints. 0 official questions published. 0 live official tests. 604 staged tests.
 
 ## Direct nodes including questions in cross-topic packs
 
 | name | total | Easy | Medium | Hard | English | Hindi | Roman |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AI | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
-| Algebra | 129 | 40 | 51 | 38 | 57 | 36 | 36 |
-| Algorithms | 358 | 140 | 120 | 98 | 286 | 36 | 36 |
-| Aptitude | 404 | 162 | 142 | 100 | 394 | 0 | 10 |
-| Banking | 469 | 188 | 164 | 117 | 469 | 0 | 0 |
-| Computer Science | 277 | 107 | 94 | 76 | 205 | 36 | 36 |
-| CTET | 143 | 57 | 51 | 35 | 143 | 0 | 0 |
-| CUET | 172 | 69 | 61 | 42 | 172 | 0 | 0 |
-| Data Science | 279 | 104 | 97 | 78 | 207 | 36 | 36 |
-| English | 1930 | 844 | 634 | 452 | 1866 | 64 | 0 |
+| AI | 120 | 40 | 42 | 38 | 48 | 36 | 36 |
+| Algebra | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
+| Algorithms | 407 | 146 | 139 | 122 | 335 | 36 | 36 |
+| Aptitude | 710 | 284 | 249 | 177 | 700 | 0 | 10 |
+| Banking | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Computer Science | 298 | 112 | 98 | 88 | 226 | 36 | 36 |
+| CTET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| CUET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Data Science | 128 | 44 | 44 | 40 | 56 | 36 | 36 |
+| English | 130 | 124 | 4 | 2 | 66 | 64 | 0 |
 | Equations | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
-| GATE | 718 | 280 | 250 | 188 | 646 | 36 | 36 |
-| General Knowledge | 2025 | 809 | 711 | 505 | 2015 | 10 | 0 |
-| Geography | 1210 | 484 | 424 | 302 | 1210 | 0 | 0 |
-| Grammar | 122 | 42 | 48 | 32 | 122 | 0 | 0 |
-| History | 640 | 252 | 236 | 152 | 240 | 200 | 200 |
+| GATE | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
+| General Knowledge | 10 | 4 | 4 | 2 | 0 | 10 | 0 |
+| Geography | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Grammar | 108 | 42 | 34 | 32 | 108 | 0 | 0 |
+| History | 623 | 252 | 219 | 152 | 223 | 200 | 200 |
 | Linear equations | 110 | 44 | 44 | 22 | 70 | 40 | 0 |
-| Mathematics | 198 | 88 | 64 | 46 | 198 | 0 | 0 |
-| Physics | 379 | 152 | 133 | 94 | 379 | 0 | 0 |
-| Placement Preparation | 605 | 242 | 212 | 151 | 605 | 0 | 0 |
-| Programming | 275 | 108 | 90 | 77 | 203 | 36 | 36 |
-| Railway | 589 | 236 | 206 | 147 | 589 | 0 | 0 |
-| Reasoning | 281 | 105 | 97 | 79 | 199 | 46 | 36 |
-| Science | 1822 | 728 | 638 | 456 | 1812 | 0 | 10 |
-| SSC | 111 | 42 | 39 | 30 | 111 | 0 | 0 |
-| Statistics | 114 | 34 | 48 | 32 | 104 | 10 | 0 |
-| STET | 284 | 114 | 100 | 70 | 284 | 0 | 0 |
-| UPSC | 528 | 211 | 186 | 131 | 528 | 0 | 0 |
+| Mathematics | 638 | 264 | 218 | 156 | 638 | 0 | 0 |
+| Physics | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Placement Preparation | 50 | 20 | 18 | 12 | 50 | 0 | 0 |
+| Programming | 643 | 235 | 268 | 140 | 571 | 36 | 36 |
+| Railway | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Reasoning | 118 | 40 | 40 | 38 | 36 | 46 | 36 |
+| Science | 22 | 8 | 8 | 6 | 12 | 0 | 10 |
+| SSC | 40 | 14 | 14 | 12 | 40 | 0 | 0 |
+| Statistics | 100 | 34 | 34 | 32 | 90 | 10 | 0 |
+| STET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| UPSC | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Vocabulary and Terminology | 11605 | 4620 | 4100 | 2885 | 11605 | 0 | 0 |
 
 ## Source families
 
 | origin | total | Easy | Medium | Hard | English | Hindi | Roman |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Authored problems | 774 | 300 | 293 | 181 | 684 | 70 | 20 |
+| Adapted technical | 355 | 110 | 176 | 69 | 355 | 0 | 0 |
+| Authored problems | 1005 | 387 | 371 | 247 | 915 | 70 | 20 |
 | Award records | 613 | 248 | 215 | 150 | 213 | 200 | 200 |
 | Computing recall | 24 | 10 | 8 | 6 | 24 | 0 | 0 |
 | Generated exercises | 1232 | 424 | 404 | 404 | 584 | 324 | 324 |
 | Shared vocabulary | 160 | 160 | 0 | 0 | 96 | 64 | 0 |
 | WordNet terms | 11605 | 4620 | 4100 | 2885 | 11605 | 0 | 0 |
+| Worked arithmetic | 1300 | 520 | 455 | 325 | 1300 | 0 | 0 |
 
 ## Formats
 
 | format | n |
 | --- | --- |
-| boolean | 991 |
-| multiple | 15 |
-| number | 239 |
+| boolean | 1004 |
+| multiple | 20 |
+| number | 956 |
 | short | 604 |
-| single | 12559 |
+| single | 13710 |
 
 ## Language of prompts
 
 | language | n |
 | --- | --- |
-| en | 13206 |
+| en | 15092 |
 | hi | 658 |
 | roman | 544 |
 
@@ -72,18 +75,22 @@ Database size 15659008 logical bytes. Quick check ok. Foreign key violations 0.
 
 | size | n |
 | --- | --- |
-| 8 | 3 |
+| 2 | 1 |
+| 3 | 1 |
+| 5 | 1 |
+| 6 | 1 |
+| 8 | 4 |
 | 9 | 1 |
 | 10 | 132 |
 | 11 | 1 |
 | 12 | 2 |
 | 13 | 1 |
 | 14 | 2 |
-| 15 | 1 |
-| 16 | 1 |
-| 17 | 1 |
-| 18 | 10 |
-| 20 | 15 |
+| 15 | 4 |
+| 16 | 13 |
+| 17 | 12 |
+| 18 | 11 |
+| 20 | 21 |
 | 21 | 1 |
 | 22 | 2 |
 | 23 | 1 |
@@ -92,8 +99,8 @@ Database size 15659008 logical bytes. Quick check ok. Foreign key violations 0.
 | 26 | 4 |
 | 27 | 7 |
 | 28 | 5 |
-| 29 | 4 |
-| 30 | 8 |
+| 29 | 24 |
+| 30 | 32 |
 | 31 | 3 |
 | 32 | 22 |
 | 33 | 16 |
@@ -112,92 +119,65 @@ Game figures below overlap. Choice includes single and boolean items before mode
 
 | choice | code | math | boolean | pairs | spellings |
 | --- | --- | --- | --- | --- | --- |
-| 13550 | 575 | 62 | 991 | 604 | 604 |
+| 14714 | 1061 | 702 | 1004 | 604 | 604 |
 
 ## Study groups by leading tag
 
 | topic | total | Easy | Medium | Hard | English | Hindi | Roman |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AI | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
-| AI and ML theory | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Actions and activities | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
+| AI and ML theory | 12 | 4 | 6 | 2 | 12 | 0 | 0 |
 | Algebra | 118 | 40 | 40 | 38 | 46 | 36 | 36 |
-| Algebra vocabulary | 11 | 0 | 11 | 0 | 11 | 0 | 0 |
-| Architecture and design | 281 | 112 | 99 | 70 | 281 | 0 | 0 |
 | Arithmetic sprint | 12 | 4 | 4 | 4 | 12 | 0 | 0 |
 | Banking | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Building words | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
-| C programming | 10 | 4 | 3 | 3 | 10 | 0 | 0 |
-| C++ and OOP | 10 | 4 | 3 | 3 | 10 | 0 | 0 |
+| C programming | 70 | 28 | 24 | 18 | 70 | 0 | 0 |
+| C++ and OOP | 70 | 28 | 24 | 18 | 70 | 0 | 0 |
 | CTET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | CUET | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Character traits | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
-| Chemistry and matter | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
-| Civics and public institutions | 71 | 28 | 25 | 18 | 71 | 0 | 0 |
-| Cloud Computing | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Cloud Computing | 15 | 6 | 6 | 3 | 15 | 0 | 0 |
 | Computer Networks | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Computer Science Fundamentals | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Computer science | 30 | 10 | 10 | 10 | 30 | 0 | 0 |
-| Computing | 37 | 15 | 13 | 9 | 37 | 0 | 0 |
 | Computing recall | 24 | 10 | 8 | 6 | 24 | 0 | 0 |
-| Concepts and reasoning | 163 | 65 | 57 | 41 | 163 | 0 | 0 |
 | Control flow | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Counting vocabulary | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Cyber Security | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| DBMS and SQL | 10 | 4 | 3 | 3 | 10 | 0 | 0 |
+| DBMS and SQL | 63 | 22 | 18 | 23 | 63 | 0 | 0 |
 | Data | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
 | Data Mining and Warehousing | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Data Science | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Data Structures and Algorithms | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
+| Data Structures and Algorithms | 59 | 10 | 23 | 26 | 59 | 0 | 0 |
 | Data handling | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
-| Engineering and instruments | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
 | English and Verbal Ability | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | English grammar | 90 | 30 | 30 | 30 | 90 | 0 | 0 |
 | Equation | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
 | Equations | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Finance and commerce | 459 | 184 | 160 | 115 | 459 | 0 | 0 |
-| Food and agriculture | 461 | 184 | 162 | 115 | 461 | 0 | 0 |
 | GATE | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Games and sport | 272 | 109 | 95 | 68 | 272 | 0 | 0 |
 | Gates | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
 | General Knowledge | 10 | 4 | 4 | 2 | 0 | 10 | 0 |
 | General Science | 10 | 4 | 4 | 2 | 0 | 0 | 10 |
 | Geography | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Geometry vocabulary | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Grammar | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Grammar and syntax | 14 | 0 | 14 | 0 | 14 | 0 | 0 |
 | Grammar toolkit | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
-| Historical periods and events | 17 | 0 | 17 | 0 | 17 | 0 | 0 |
 | History | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | How things move | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
-| Human anatomy | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
-| Humanities and scholarship | 162 | 65 | 57 | 40 | 162 | 0 | 0 |
-| Information management | 151 | 60 | 53 | 38 | 151 | 0 | 0 |
 | IoT and Embedded Systems | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | JS | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
-| Java | 10 | 4 | 3 | 3 | 10 | 0 | 0 |
-| Language studies | 274 | 110 | 96 | 68 | 274 | 0 | 0 |
+| Java | 79 | 31 | 27 | 21 | 79 | 0 | 0 |
 | Library skills | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | Linear equations | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Living systems | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
 | Logic | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
 | Logical Reasoning | 10 | 4 | 4 | 2 | 0 | 10 | 0 |
-| Mathematical ideas | 160 | 64 | 56 | 40 | 160 | 0 | 0 |
-| Mathematics | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Measurements and units | 394 | 158 | 138 | 98 | 394 | 0 | 0 |
-| Music and the arts | 401 | 160 | 141 | 100 | 401 | 0 | 0 |
-| Objects and structures | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
+| Mathematics | 610 | 244 | 214 | 152 | 610 | 0 | 0 |
 | Operating Systems | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| People and environment | 518 | 207 | 182 | 129 | 518 | 0 | 0 |
-| Physical geography | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
-| Physics | 379 | 152 | 133 | 94 | 379 | 0 | 0 |
+| Physics | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Placement preparation | 50 | 20 | 18 | 12 | 50 | 0 | 0 |
-| Places and regions | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
 | Precision in writing | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
-| Programming concepts | 109 | 44 | 38 | 27 | 109 | 0 | 0 |
-| Python | 10 | 4 | 3 | 3 | 10 | 0 | 0 |
-| Qualities and relationships | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
-| Quantitative Aptitude | 10 | 4 | 4 | 2 | 0 | 0 | 10 |
+| Python | 161 | 62 | 74 | 25 | 161 | 0 | 0 |
+| Quantitative Aptitude | 710 | 284 | 249 | 177 | 700 | 0 | 10 |
 | Railway | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
 | Reading stories | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | SQL | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
@@ -207,14 +187,10 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | Scan | 108 | 36 | 36 | 36 | 36 | 36 | 36 |
 | Scientific reasoning | 12 | 4 | 4 | 4 | 12 | 0 | 0 |
 | Sounds | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
-| Statistical concepts | 14 | 0 | 14 | 0 | 14 | 0 | 0 |
 | Statistics | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Teaching and learning | 133 | 53 | 47 | 33 | 133 | 0 | 0 |
-| Transport and machinery | 579 | 232 | 202 | 145 | 579 | 0 | 0 |
 | UPSC | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Web Development | 10 | 4 | 4 | 2 | 10 | 0 | 0 |
-| Words and communication | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
-| Work and organisations | 555 | 222 | 194 | 139 | 555 | 0 | 0 |
+| Vocabulary and Terminology | 11605 | 4620 | 4100 | 2885 | 11605 | 0 | 0 |
+| Web Development | 147 | 42 | 83 | 22 | 147 | 0 | 0 |
 | algorithms | 40 | 20 | 20 | 0 | 40 | 0 | 0 |
 | history of awards | 613 | 248 | 215 | 150 | 213 | 200 | 200 |
 | javascript | 200 | 80 | 60 | 60 | 200 | 0 | 0 |
@@ -238,7 +214,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | Algorithms | 50 | 0 | 0 |
 | Aptitude | 10 | 0 | 10 |
 | Banking | 10 | 0 | 0 |
-| Computer Science | 100 | 0 | 0 |
+| Computer Science | 150 | 0 | 0 |
 | CTET | 10 | 0 | 0 |
 | CUET | 10 | 0 | 0 |
 | Data Science | 20 | 0 | 0 |
@@ -253,7 +229,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | Mathematics | 22 | 0 | 0 |
 | Physics | 10 | 0 | 0 |
 | Placement Preparation | 50 | 0 | 0 |
-| Programming | 50 | 0 | 0 |
+| Programming | 231 | 0 | 0 |
 | Railway | 10 | 0 | 0 |
 | Reasoning | 10 | 10 | 0 |
 | Science | 22 | 0 | 10 |
@@ -261,12 +237,306 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | Statistics | 40 | 10 | 0 |
 | STET | 10 | 0 | 0 |
 | UPSC | 10 | 0 | 0 |
+| Vocabulary and Terminology | 0 | 0 | 0 |
+
+## Edition 4 by subject
+
+| subject | total | Easy | Medium | Hard | English | Hindi | Roman |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AI and ML theory | 2 | 0 | 2 | 0 | 2 | 0 | 0 |
+| C programming | 60 | 24 | 21 | 15 | 60 | 0 | 0 |
+| C++ and OOP | 60 | 24 | 21 | 15 | 60 | 0 | 0 |
+| Cloud Computing | 5 | 2 | 2 | 1 | 5 | 0 | 0 |
+| DBMS and SQL | 53 | 18 | 15 | 20 | 53 | 0 | 0 |
+| Data Structures and Algorithms | 49 | 6 | 19 | 24 | 49 | 0 | 0 |
+| Java | 69 | 27 | 24 | 18 | 69 | 0 | 0 |
+| Mathematics | 600 | 240 | 210 | 150 | 600 | 0 | 0 |
+| Python | 151 | 58 | 71 | 22 | 151 | 0 | 0 |
+| Quantitative Aptitude | 700 | 280 | 245 | 175 | 700 | 0 | 0 |
+| Web Development | 137 | 38 | 79 | 20 | 137 | 0 | 0 |
+
+## Edition 4 by subject and topic
+
+| syllabus | total | Easy | Medium | Hard | English | Hindi | Roman |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AI and ML theory,AI Engineering | 2 | 0 | 2 | 0 | 2 | 0 | 0 |
+| C programming,alias struct | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,arithmetic conversion | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,array count | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,array pointer | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,binary search | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,bit extraction | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,bit field | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,bit mask | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,block scope | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,break | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,chained comparison | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,character arithmetic | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,character location | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,comma operator | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,compound division | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,compound literal | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,compound product | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,conditional | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,continue | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,copy overlap | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,dangling else | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,decimal conversion | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,embedded zero | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,enum | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,fallthrough | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,formatted length | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,increment | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,increment target | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,indexing | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,indirection | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,left shift | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,logical negation | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,matrix | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,narrow mask | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,negative remainder | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,nested conditional | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,nested loops | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,pointer increment | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,pointer offsets | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,population count | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,precedence | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,prefix comparison | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,prefix decrement | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,quotient | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,relational | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,remainder condition | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,right association | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,sentinel | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,short circuit or | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,single iteration | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,sscanf | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,static duration | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,string length | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,string spans | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C programming,structure copy | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,structure field | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,swap | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,switch | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C programming,toggling | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C programming,unsigned wrap | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,accumulate | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,append | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,assignment by tie | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,binding syntax | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,bitset | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,boolean formatting | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,class dispatch | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,count predicate | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,custom comparator | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,default argument | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,default dispatch | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,dequeue | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,erase range | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,erase remove | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,exception unwinding | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,fill | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,fixed array | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,fold type | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,iterator validity | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,list initialization | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,literal type | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,lower bound | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,map insert | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,map order | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,map overwrite | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,merge | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,min element | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,missing key | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,move ownership | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,multiset | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,mutable lambda | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,next permutation | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,overloaded choice | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,pair | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,partial sum | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,pointer owner | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,priority queue | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,queue | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,range reference | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,reference capture | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,reference wrapper | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,reserve | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,reverse iterator | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,rotation | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,set uniqueness | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,shared ownership | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,sorting | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,stack | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,stream parsing | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,string erase | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,string size | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,strings | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,swap | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,transform | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,tuple | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| C++ and OOP,unique range | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,upper bound | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| C++ and OOP,vector bool | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,virtual base | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| C++ and OOP,weak ownership | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Cloud Computing,System Design | 5 | 2 | 2 | 1 | 5 | 0 | 0 |
+| DBMS and SQL,Databases & SQL | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| DBMS and SQL,aggregate ordering | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,all versus known | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,anti join | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,arithmetic | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,boolean sum | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,branch | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,closed interval | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,comparison | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,conditional aggregation | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,conditional minimum | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,correlated maximum | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,cross join | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,dense ranking | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,distinct total | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,duplicate pairs | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,existence | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,following row | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,grouped filter | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,grouped window | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,integer division | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,last value | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,left join | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,mean | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,membership | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,missing score | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,missing values | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,modulo | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,moving frame | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,null-safe equality | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,offset | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,operator order | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,pair generation | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,patterns | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,peer frame | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,preceding row | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,ranking | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,removal | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,row number | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,running total | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,scalar function | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,scalar subquery | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,self join | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,sorting | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,spread | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,substitution | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,tiles | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| DBMS and SQL,totals | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,unique values | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,unknown membership | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| DBMS and SQL,window after filter | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Data Structures and Algorithms,data structures,Python | 2 | 0 | 2 | 0 | 2 | 0 | 0 |
+| Data Structures and Algorithms,divide and conquer,Python | 2 | 1 | 1 | 0 | 2 | 0 | 0 |
+| Data Structures and Algorithms,dynamic programming,Python | 12 | 1 | 2 | 9 | 12 | 0 | 0 |
+| Data Structures and Algorithms,greedy methods,Python | 4 | 1 | 3 | 0 | 4 | 0 | 0 |
+| Data Structures and Algorithms,matrix,Python | 2 | 0 | 0 | 2 | 2 | 0 | 0 |
+| Data Structures and Algorithms,searches,Python | 9 | 2 | 5 | 2 | 9 | 0 | 0 |
+| Data Structures and Algorithms,slidingwindow,Java | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Data Structures and Algorithms,sorts,Python | 17 | 1 | 5 | 11 | 17 | 0 | 0 |
+| Java,NaN | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,alias evaluation | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,arithmetic | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,array alias | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,array sort | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,bitmanipulation | 4 | 3 | 1 | 0 | 4 | 0 | 0 |
+| Java,booleans | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,boxed null | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,builder | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,builder identity | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,capture | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,casting | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,character access | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,comparison | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,concatenation | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,conditional promotion | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,contains | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,conversions | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,deque | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,empty check | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,enum | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,equality | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,evaluation order | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,exception order | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,field hiding | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,finally return | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,for loop | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,generics | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,hash set | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,immutable wrapper | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,initialization | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,integer overflow | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,last index | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,list positions | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,long arithmetic | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,map default | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,map size | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,merging | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,modular clock | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,nested alias | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,object defaults | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,object removal | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,optional map | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,overload resolution | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,record equality | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,reduction | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,remove overload | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,replace | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,shift sign | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,short circuit | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,signed zero | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,sorted set | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,split | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,stream laziness | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,streams | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,string code points | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,string pool | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,string repetition | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,string slicing | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Java,strings | 3 | 0 | 1 | 2 | 3 | 0 | 0 |
+| Java,sublist | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,unsigned shift | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Java,virtual call | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Java,wrapper conversion | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Mathematics,Calendars and totals | 100 | 40 | 35 | 25 | 100 | 0 | 0 |
+| Mathematics,Combining quantities | 100 | 40 | 35 | 25 | 100 | 0 | 0 |
+| Mathematics,Comparisons | 100 | 40 | 35 | 25 | 100 | 0 | 0 |
+| Mathematics,Fractional quantities | 100 | 40 | 35 | 25 | 100 | 0 | 0 |
+| Mathematics,Grouping and distribution | 100 | 40 | 35 | 25 | 100 | 0 | 0 |
+| Mathematics,Measurement | 100 | 40 | 35 | 25 | 100 | 0 | 0 |
+| Python | 6 | 3 | 2 | 1 | 6 | 0 | 0 |
+| Python,Function tracing | 64 | 26 | 25 | 13 | 64 | 0 | 0 |
+| Python,bit manipulation | 18 | 7 | 11 | 0 | 18 | 0 | 0 |
+| Python,conversions | 13 | 5 | 6 | 2 | 13 | 0 | 0 |
+| Python,physics | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| Python,strings | 13 | 6 | 6 | 1 | 13 | 0 | 0 |
+| Pythons | 36 | 11 | 20 | 5 | 36 | 0 | 0 |
+| Quantitative Aptitude,Budgets and balances | 116 | 46 | 41 | 29 | 116 | 0 | 0 |
+| Quantitative Aptitude,Discounts and percentages | 118 | 47 | 41 | 30 | 118 | 0 | 0 |
+| Quantitative Aptitude,Elapsed time | 117 | 47 | 41 | 29 | 117 | 0 | 0 |
+| Quantitative Aptitude,Motion and distance | 117 | 47 | 41 | 29 | 117 | 0 | 0 |
+| Quantitative Aptitude,Purchases and unit costs | 115 | 46 | 40 | 29 | 115 | 0 | 0 |
+| Quantitative Aptitude,Work and rates | 117 | 47 | 41 | 29 | 117 | 0 | 0 |
+| Web Development,CSS | 3 | 1 | 2 | 0 | 3 | 0 | 0 |
+| Web Development,HTTP & APIs | 3 | 1 | 1 | 1 | 3 | 0 | 0 |
+| Web Development,JavaScript | 106 | 26 | 62 | 18 | 106 | 0 | 0 |
+| Web Development,Node.js | 6 | 3 | 3 | 0 | 6 | 0 | 0 |
+| Web Development,React | 6 | 2 | 4 | 0 | 6 | 0 | 0 |
+| Web Development,TypeScript | 6 | 2 | 3 | 1 | 6 | 0 | 0 |
+| Web Development,Web Platform | 7 | 3 | 4 | 0 | 7 | 0 | 0 |
 
 ## Pending test manifest
 
 | pack | category | title | language | difficulty | questions | minutes | penalty |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | applied-ai | AI | AI and ML theory · Model evaluation | en | Medium | 10 | 20 | 0 |
+| course-prep-ai-and-ml-theory-1 | AI | AI and ML theory · Interview cases 1 | en | Medium | 2 | 5 | 0 |
 | rules-4-0-en | AI | Classifying four-bit records · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-4-0-hi | AI | Classifying four-bit records · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
 | rules-4-0-roman | AI | Classifying four-bit records · Easy · Roman Hindi | roman | Easy | 10 | 20 | 0 |
@@ -286,8 +556,10 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | rules-23-2-en | Algebra | Boolean algebra · Hard · English | en | Hard | 10 | 45 | 0.25 |
 | rules-23-2-hi | Algebra | Boolean algebra · Hard · हिन्दी | hi | Hard | 10 | 45 | 0.25 |
 | rules-23-2-roman | Algebra | Boolean algebra · Hard · Roman Hindi | roman | Hard | 10 | 45 | 0.25 |
-| wn-algebra-vocabulary-medium-1 | Algebra | Algebra vocabulary · Definitions in context | en | Medium | 11 | 11 | 0 |
 | applied-dsa | Algorithms | Data Structures and Algorithms · Interview cases | en | Medium | 10 | 22 | 0 |
+| course-algorithm-dsa-1 | Algorithms | Data Structures and Algorithms · Algorithm walkthroughs 1 | en | Medium | 16 | 41 | 0.25 |
+| course-algorithm-dsa-2 | Algorithms | Data Structures and Algorithms · Algorithm walkthroughs 2 | en | Medium | 17 | 40 | 0 |
+| course-algorithm-dsa-3 | Algorithms | Data Structures and Algorithms · Algorithm walkthroughs 3 | en | Hard | 16 | 42 | 0.25 |
 | decisions | Algorithms | Reasoning about ordered data | en | Easy | 10 | 10 | 0 |
 | invariants | Algorithms | Algorithm claims and counterexamples | en | Medium | 10 | 20 | 0 |
 | js-trace-1 | Algorithms | JavaScript fundamentals · Revision | en | Easy | 30 | 40 | 0.25 |
@@ -310,30 +582,31 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | select | Algorithms | Algorithms · Select every valid case | en | Medium | 10 | 20 | 0 |
 | terms | Algorithms | Algorithms · Complete the term | en | Easy | 10 | 10 | 0 |
 | applied-apt | Aptitude | Quantitative Aptitude · Placement practice | roman | Medium | 10 | 20 | 0 |
-| wn-measurements-and-units-easy-1 | Aptitude | Measurements and units · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-measurements-and-units-easy-2 | Aptitude | Measurements and units · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-measurements-and-units-easy-3 | Aptitude | Measurements and units · Recognition 3 | en | Easy | 39 | 30 | 0 |
-| wn-measurements-and-units-easy-4 | Aptitude | Measurements and units · Recognition 4 | en | Easy | 39 | 30 | 0 |
-| wn-measurements-and-units-hard-1 | Aptitude | Measurements and units · Three-way distinctions 1 | en | Hard | 33 | 58 | 0.25 |
-| wn-measurements-and-units-hard-2 | Aptitude | Measurements and units · Three-way distinctions 2 | en | Hard | 33 | 58 | 0.25 |
-| wn-measurements-and-units-hard-3 | Aptitude | Measurements and units · Three-way distinctions 3 | en | Hard | 32 | 56 | 0.25 |
-| wn-measurements-and-units-medium-1 | Aptitude | Measurements and units · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
-| wn-measurements-and-units-medium-2 | Aptitude | Measurements and units · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-measurements-and-units-medium-3 | Aptitude | Measurements and units · Definitions in context 3 | en | Medium | 34 | 34 | 0 |
-| wn-measurements-and-units-medium-4 | Aptitude | Measurements and units · Definitions in context 4 | en | Medium | 34 | 34 | 0 |
+| course-quant-10-1 | Aptitude | Quantitative Aptitude · Applied word problems 1 | en | Easy | 29 | 38 | 0 |
+| course-quant-10-10 | Aptitude | Quantitative Aptitude · Applied word problems 10 | en | Easy | 29 | 48 | 0 |
+| course-quant-10-11 | Aptitude | Quantitative Aptitude · Applied word problems 11 | en | Medium | 29 | 63 | 0 |
+| course-quant-10-12 | Aptitude | Quantitative Aptitude · Applied word problems 12 | en | Medium | 29 | 63 | 0 |
+| course-quant-10-13 | Aptitude | Quantitative Aptitude · Applied word problems 13 | en | Medium | 29 | 63 | 0 |
+| course-quant-10-14 | Aptitude | Quantitative Aptitude · Applied word problems 14 | en | Medium | 29 | 63 | 0 |
+| course-quant-10-15 | Aptitude | Quantitative Aptitude · Applied word problems 15 | en | Medium | 30 | 65 | 0 |
+| course-quant-10-16 | Aptitude | Quantitative Aptitude · Applied word problems 16 | en | Medium | 29 | 63 | 0 |
+| course-quant-10-17 | Aptitude | Quantitative Aptitude · Applied word problems 17 | en | Medium | 29 | 63 | 0 |
+| course-quant-10-18 | Aptitude | Quantitative Aptitude · Applied word problems 18 | en | Medium | 29 | 63 | 0 |
+| course-quant-10-19 | Aptitude | Quantitative Aptitude · Applied word problems 19 | en | Hard | 29 | 87 | 0.25 |
+| course-quant-10-2 | Aptitude | Quantitative Aptitude · Applied word problems 2 | en | Easy | 29 | 38 | 0 |
+| course-quant-10-20 | Aptitude | Quantitative Aptitude · Applied word problems 20 | en | Hard | 29 | 87 | 0.25 |
+| course-quant-10-21 | Aptitude | Quantitative Aptitude · Applied word problems 21 | en | Hard | 30 | 90 | 0.25 |
+| course-quant-10-22 | Aptitude | Quantitative Aptitude · Applied word problems 22 | en | Hard | 29 | 87 | 0.25 |
+| course-quant-10-23 | Aptitude | Quantitative Aptitude · Applied word problems 23 | en | Hard | 29 | 87 | 0.25 |
+| course-quant-10-24 | Aptitude | Quantitative Aptitude · Applied word problems 24 | en | Hard | 29 | 87 | 0.25 |
+| course-quant-10-3 | Aptitude | Quantitative Aptitude · Applied word problems 3 | en | Easy | 30 | 39 | 0 |
+| course-quant-10-4 | Aptitude | Quantitative Aptitude · Applied word problems 4 | en | Easy | 29 | 38 | 0 |
+| course-quant-10-5 | Aptitude | Quantitative Aptitude · Applied word problems 5 | en | Easy | 29 | 38 | 0 |
+| course-quant-10-6 | Aptitude | Quantitative Aptitude · Applied word problems 6 | en | Easy | 29 | 38 | 0 |
+| course-quant-10-7 | Aptitude | Quantitative Aptitude · Applied word problems 7 | en | Easy | 29 | 38 | 0 |
+| course-quant-10-8 | Aptitude | Quantitative Aptitude · Applied word problems 8 | en | Easy | 29 | 38 | 0 |
+| course-quant-10-9 | Aptitude | Quantitative Aptitude · Applied word problems 9 | en | Easy | 30 | 39 | 0 |
 | applied-bank | Banking | Banking · Account reconciliation | en | Medium | 10 | 18 | 0 |
-| wn-finance-and-commerce-easy-1 | Banking | Finance and commerce · Recognition 1 | en | Easy | 37 | 28 | 0 |
-| wn-finance-and-commerce-easy-2 | Banking | Finance and commerce · Recognition 2 | en | Easy | 37 | 28 | 0 |
-| wn-finance-and-commerce-easy-3 | Banking | Finance and commerce · Recognition 3 | en | Easy | 37 | 28 | 0 |
-| wn-finance-and-commerce-easy-4 | Banking | Finance and commerce · Recognition 4 | en | Easy | 37 | 28 | 0 |
-| wn-finance-and-commerce-easy-5 | Banking | Finance and commerce · Recognition 5 | en | Easy | 36 | 27 | 0 |
-| wn-finance-and-commerce-hard-1 | Banking | Finance and commerce · Three-way distinctions 1 | en | Hard | 39 | 69 | 0.25 |
-| wn-finance-and-commerce-hard-2 | Banking | Finance and commerce · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-finance-and-commerce-hard-3 | Banking | Finance and commerce · Three-way distinctions 3 | en | Hard | 38 | 67 | 0.25 |
-| wn-finance-and-commerce-medium-1 | Banking | Finance and commerce · Definitions in context 1 | en | Medium | 40 | 40 | 0 |
-| wn-finance-and-commerce-medium-2 | Banking | Finance and commerce · Definitions in context 2 | en | Medium | 40 | 40 | 0 |
-| wn-finance-and-commerce-medium-3 | Banking | Finance and commerce · Definitions in context 3 | en | Medium | 40 | 40 | 0 |
-| wn-finance-and-commerce-medium-4 | Banking | Finance and commerce · Definitions in context 4 | en | Medium | 40 | 40 | 0 |
 | applied-cloud | Computer Science | Cloud Computing · Service design | en | Medium | 10 | 16 | 0 |
 | applied-cs | Computer Science | Computer Science Fundamentals · BCA foundations | en | Medium | 10 | 15 | 0 |
 | applied-iot | Computer Science | IoT and Embedded Systems · Sensors and devices | en | Medium | 10 | 20 | 0 |
@@ -342,6 +615,11 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | applied-os | Computer Science | Operating Systems · Process and memory decisions | en | Medium | 10 | 20 | 0 |
 | applied-security | Computer Science | Cyber Security · Defensive design | en | Medium | 10 | 16 | 0 |
 | applied-sql | Computer Science | DBMS and SQL · SQLite query results | en | Medium | 10 | 25 | 0 |
+| course-prep-cloud-computing-1 | Computer Science | Cloud Computing · Interview cases 1 | en | Medium | 5 | 10 | 0 |
+| course-prep-dbms-and-sql-1 | Computer Science | DBMS and SQL · Interview cases 1 | en | Easy | 3 | 4 | 0 |
+| course-sql-1-1 | Computer Science | DBMS and SQL · SQLite query lab 1 | en | Easy | 17 | 24 | 0 |
+| course-sql-1-2 | Computer Science | DBMS and SQL · SQLite query lab 2 | en | Medium | 16 | 37 | 0 |
+| course-sql-1-3 | Computer Science | DBMS and SQL · SQLite query lab 3 | en | Hard | 17 | 51 | 0.25 |
 | rules-1-0-en | Computer Science | SQL filters · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-1-0-hi | Computer Science | SQL filters · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
 | rules-1-0-roman | Computer Science | SQL filters · Easy · Roman Hindi | roman | Easy | 10 | 20 | 0 |
@@ -355,21 +633,8 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | systems-hard | Computer Science | Computer science · Web application reasoning | en | Hard | 10 | 20 | 0 |
 | systems-medium | Computer Science | Computer science · Operating systems | en | Medium | 10 | 20 | 0 |
 | vocab-data-handling-0 | Computer Science | Working with data | en | Easy | 8 | 8 | 0 |
-| wn-computing-easy-1 | Computer Science | Computing · Recognition | en | Easy | 15 | 12 | 0 |
-| wn-computing-hard-1 | Computer Science | Computing · Three-way distinctions | en | Hard | 9 | 16 | 0.25 |
-| wn-computing-medium-1 | Computer Science | Computing · Definitions in context | en | Medium | 13 | 13 | 0 |
 | applied-ctet | CTET | CTET · Primary classroom cases | en | Medium | 10 | 18 | 0 |
-| wn-teaching-and-learning-easy-1 | CTET | Teaching and learning · Recognition 1 | en | Easy | 27 | 21 | 0 |
-| wn-teaching-and-learning-easy-2 | CTET | Teaching and learning · Recognition 2 | en | Easy | 26 | 20 | 0 |
-| wn-teaching-and-learning-hard-1 | CTET | Teaching and learning · Three-way distinctions | en | Hard | 33 | 58 | 0.25 |
-| wn-teaching-and-learning-medium-1 | CTET | Teaching and learning · Definitions in context 1 | en | Medium | 24 | 24 | 0 |
-| wn-teaching-and-learning-medium-2 | CTET | Teaching and learning · Definitions in context 2 | en | Medium | 23 | 23 | 0 |
 | applied-cuet | CUET | CUET · Data interpretation | en | Medium | 10 | 18 | 0 |
-| wn-humanities-and-scholarship-easy-1 | CUET | Humanities and scholarship · Recognition 1 | en | Easy | 33 | 25 | 0 |
-| wn-humanities-and-scholarship-easy-2 | CUET | Humanities and scholarship · Recognition 2 | en | Easy | 32 | 24 | 0 |
-| wn-humanities-and-scholarship-hard-1 | CUET | Humanities and scholarship · Three-way distinctions | en | Hard | 40 | 70 | 0.25 |
-| wn-humanities-and-scholarship-medium-1 | CUET | Humanities and scholarship · Definitions in context 1 | en | Medium | 29 | 29 | 0 |
-| wn-humanities-and-scholarship-medium-2 | CUET | Humanities and scholarship · Definitions in context 2 | en | Medium | 28 | 28 | 0 |
 | applied-ds | Data Science | Data Science · Evidence and measurement | en | Medium | 10 | 20 | 0 |
 | applied-warehouse | Data Science | Data Mining and Warehousing · Retail analytics | en | Medium | 10 | 20 | 0 |
 | rules-3-0-en | Data Science | Record selection · Easy · English | en | Easy | 10 | 20 | 0 |
@@ -381,64 +646,11 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | rules-3-2-en | Data Science | Record selection · Hard · English | en | Hard | 10 | 45 | 0.25 |
 | rules-3-2-hi | Data Science | Record selection · Hard · हिन्दी | hi | Hard | 10 | 45 | 0.25 |
 | rules-3-2-roman | Data Science | Record selection · Hard · Roman Hindi | roman | Hard | 10 | 45 | 0.25 |
-| wn-information-management-easy-1 | Data Science | Information management · Recognition 1 | en | Easy | 30 | 23 | 0 |
-| wn-information-management-easy-2 | Data Science | Information management · Recognition 2 | en | Easy | 30 | 23 | 0 |
-| wn-information-management-hard-1 | Data Science | Information management · Three-way distinctions | en | Hard | 38 | 67 | 0.25 |
-| wn-information-management-medium-1 | Data Science | Information management · Definitions in context 1 | en | Medium | 27 | 27 | 0 |
-| wn-information-management-medium-2 | Data Science | Information management · Definitions in context 2 | en | Medium | 26 | 26 | 0 |
 | applied-verbal | English | English and Verbal Ability · Reading and revision | en | Medium | 10 | 16 | 0 |
 | vocab-bilingual-0 | English | हिंदी से अंग्रेज़ी · शब्द अभ्यास · 1 | hi | Easy | 32 | 32 | 0 |
 | vocab-bilingual-32 | English | हिंदी से अंग्रेज़ी · शब्द अभ्यास · 2 | hi | Easy | 32 | 32 | 0 |
 | vocab-english-0 | English | English vocabulary in context · 1 | en | Easy | 32 | 32 | 0 |
 | vocab-english-32 | English | English vocabulary in context · 2 | en | Easy | 24 | 24 | 0 |
-| wn-actions-and-activities-easy-1 | English | Actions and activities · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-actions-and-activities-easy-2 | English | Actions and activities · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-actions-and-activities-easy-3 | English | Actions and activities · Recognition 3 | en | Easy | 40 | 30 | 0 |
-| wn-actions-and-activities-easy-4 | English | Actions and activities · Recognition 4 | en | Easy | 40 | 30 | 0 |
-| wn-actions-and-activities-easy-5 | English | Actions and activities · Recognition 5 | en | Easy | 40 | 30 | 0 |
-| wn-actions-and-activities-easy-6 | English | Actions and activities · Recognition 6 | en | Easy | 40 | 30 | 0 |
-| wn-actions-and-activities-hard-1 | English | Actions and activities · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
-| wn-actions-and-activities-hard-2 | English | Actions and activities · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-actions-and-activities-hard-3 | English | Actions and activities · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
-| wn-actions-and-activities-hard-4 | English | Actions and activities · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
-| wn-actions-and-activities-medium-1 | English | Actions and activities · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
-| wn-actions-and-activities-medium-2 | English | Actions and activities · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-actions-and-activities-medium-3 | English | Actions and activities · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
-| wn-actions-and-activities-medium-4 | English | Actions and activities · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
-| wn-actions-and-activities-medium-5 | English | Actions and activities · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
-| wn-actions-and-activities-medium-6 | English | Actions and activities · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
-| wn-qualities-and-relationships-easy-1 | English | Qualities and relationships · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-qualities-and-relationships-easy-2 | English | Qualities and relationships · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-qualities-and-relationships-easy-3 | English | Qualities and relationships · Recognition 3 | en | Easy | 40 | 30 | 0 |
-| wn-qualities-and-relationships-easy-4 | English | Qualities and relationships · Recognition 4 | en | Easy | 40 | 30 | 0 |
-| wn-qualities-and-relationships-easy-5 | English | Qualities and relationships · Recognition 5 | en | Easy | 40 | 30 | 0 |
-| wn-qualities-and-relationships-easy-6 | English | Qualities and relationships · Recognition 6 | en | Easy | 40 | 30 | 0 |
-| wn-qualities-and-relationships-hard-1 | English | Qualities and relationships · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
-| wn-qualities-and-relationships-hard-2 | English | Qualities and relationships · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-qualities-and-relationships-hard-3 | English | Qualities and relationships · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
-| wn-qualities-and-relationships-hard-4 | English | Qualities and relationships · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
-| wn-qualities-and-relationships-medium-1 | English | Qualities and relationships · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
-| wn-qualities-and-relationships-medium-2 | English | Qualities and relationships · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-qualities-and-relationships-medium-3 | English | Qualities and relationships · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
-| wn-qualities-and-relationships-medium-4 | English | Qualities and relationships · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
-| wn-qualities-and-relationships-medium-5 | English | Qualities and relationships · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
-| wn-qualities-and-relationships-medium-6 | English | Qualities and relationships · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
-| wn-words-and-communication-easy-1 | English | Words and communication · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-words-and-communication-easy-2 | English | Words and communication · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-words-and-communication-easy-3 | English | Words and communication · Recognition 3 | en | Easy | 40 | 30 | 0 |
-| wn-words-and-communication-easy-4 | English | Words and communication · Recognition 4 | en | Easy | 40 | 30 | 0 |
-| wn-words-and-communication-easy-5 | English | Words and communication · Recognition 5 | en | Easy | 40 | 30 | 0 |
-| wn-words-and-communication-easy-6 | English | Words and communication · Recognition 6 | en | Easy | 40 | 30 | 0 |
-| wn-words-and-communication-hard-1 | English | Words and communication · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
-| wn-words-and-communication-hard-2 | English | Words and communication · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-words-and-communication-hard-3 | English | Words and communication · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
-| wn-words-and-communication-hard-4 | English | Words and communication · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
-| wn-words-and-communication-medium-1 | English | Words and communication · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
-| wn-words-and-communication-medium-2 | English | Words and communication · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-words-and-communication-medium-3 | English | Words and communication · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
-| wn-words-and-communication-medium-4 | English | Words and communication · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
-| wn-words-and-communication-medium-5 | English | Words and communication · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
-| wn-words-and-communication-medium-6 | English | Words and communication · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
 | applied-eq | Equations | Equations · Roots and constraints | en | Medium | 10 | 20 | 0 |
 | rules-27-0-en | Equations | Binary equations · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-27-0-hi | Equations | Binary equations · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
@@ -459,118 +671,13 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | rules-18-2-en | GATE | Logic gates · Hard · English | en | Hard | 10 | 45 | 0.25 |
 | rules-18-2-hi | GATE | Logic gates · Hard · हिन्दी | hi | Hard | 10 | 45 | 0.25 |
 | rules-18-2-roman | GATE | Logic gates · Hard · Roman Hindi | roman | Hard | 10 | 45 | 0.25 |
-| wn-engineering-and-instruments-easy-1 | GATE | Engineering and instruments · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-engineering-and-instruments-easy-2 | GATE | Engineering and instruments · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-engineering-and-instruments-easy-3 | GATE | Engineering and instruments · Recognition 3 | en | Easy | 40 | 30 | 0 |
-| wn-engineering-and-instruments-easy-4 | GATE | Engineering and instruments · Recognition 4 | en | Easy | 40 | 30 | 0 |
-| wn-engineering-and-instruments-easy-5 | GATE | Engineering and instruments · Recognition 5 | en | Easy | 40 | 30 | 0 |
-| wn-engineering-and-instruments-easy-6 | GATE | Engineering and instruments · Recognition 6 | en | Easy | 40 | 30 | 0 |
-| wn-engineering-and-instruments-hard-1 | GATE | Engineering and instruments · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
-| wn-engineering-and-instruments-hard-2 | GATE | Engineering and instruments · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-engineering-and-instruments-hard-3 | GATE | Engineering and instruments · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
-| wn-engineering-and-instruments-hard-4 | GATE | Engineering and instruments · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
-| wn-engineering-and-instruments-medium-1 | GATE | Engineering and instruments · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
-| wn-engineering-and-instruments-medium-2 | GATE | Engineering and instruments · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-engineering-and-instruments-medium-3 | GATE | Engineering and instruments · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
-| wn-engineering-and-instruments-medium-4 | GATE | Engineering and instruments · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
-| wn-engineering-and-instruments-medium-5 | GATE | Engineering and instruments · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
-| wn-engineering-and-instruments-medium-6 | GATE | Engineering and instruments · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
 | applied-gk | General Knowledge | General Knowledge · नागरिक जीवन और भूगोल | hi | Medium | 10 | 16 | 0 |
-| wn-architecture-and-design-easy-1 | General Knowledge | Architecture and design · Recognition 1 | en | Easy | 38 | 29 | 0 |
-| wn-architecture-and-design-easy-2 | General Knowledge | Architecture and design · Recognition 2 | en | Easy | 37 | 28 | 0 |
-| wn-architecture-and-design-easy-3 | General Knowledge | Architecture and design · Recognition 3 | en | Easy | 37 | 28 | 0 |
-| wn-architecture-and-design-hard-1 | General Knowledge | Architecture and design · Three-way distinctions 1 | en | Hard | 35 | 62 | 0.25 |
-| wn-architecture-and-design-hard-2 | General Knowledge | Architecture and design · Three-way distinctions 2 | en | Hard | 35 | 62 | 0.25 |
-| wn-architecture-and-design-medium-1 | General Knowledge | Architecture and design · Definitions in context 1 | en | Medium | 33 | 33 | 0 |
-| wn-architecture-and-design-medium-2 | General Knowledge | Architecture and design · Definitions in context 2 | en | Medium | 33 | 33 | 0 |
-| wn-architecture-and-design-medium-3 | General Knowledge | Architecture and design · Definitions in context 3 | en | Medium | 33 | 33 | 0 |
-| wn-food-and-agriculture-easy-1 | General Knowledge | Food and agriculture · Recognition 1 | en | Easy | 37 | 28 | 0 |
-| wn-food-and-agriculture-easy-2 | General Knowledge | Food and agriculture · Recognition 2 | en | Easy | 37 | 28 | 0 |
-| wn-food-and-agriculture-easy-3 | General Knowledge | Food and agriculture · Recognition 3 | en | Easy | 37 | 28 | 0 |
-| wn-food-and-agriculture-easy-4 | General Knowledge | Food and agriculture · Recognition 4 | en | Easy | 37 | 28 | 0 |
-| wn-food-and-agriculture-easy-5 | General Knowledge | Food and agriculture · Recognition 5 | en | Easy | 36 | 27 | 0 |
-| wn-food-and-agriculture-hard-1 | General Knowledge | Food and agriculture · Three-way distinctions 1 | en | Hard | 39 | 69 | 0.25 |
-| wn-food-and-agriculture-hard-2 | General Knowledge | Food and agriculture · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-food-and-agriculture-hard-3 | General Knowledge | Food and agriculture · Three-way distinctions 3 | en | Hard | 38 | 67 | 0.25 |
-| wn-food-and-agriculture-medium-1 | General Knowledge | Food and agriculture · Definitions in context 1 | en | Medium | 33 | 33 | 0 |
-| wn-food-and-agriculture-medium-2 | General Knowledge | Food and agriculture · Definitions in context 2 | en | Medium | 33 | 33 | 0 |
-| wn-food-and-agriculture-medium-3 | General Knowledge | Food and agriculture · Definitions in context 3 | en | Medium | 32 | 32 | 0 |
-| wn-food-and-agriculture-medium-4 | General Knowledge | Food and agriculture · Definitions in context 4 | en | Medium | 32 | 32 | 0 |
-| wn-food-and-agriculture-medium-5 | General Knowledge | Food and agriculture · Definitions in context 5 | en | Medium | 32 | 32 | 0 |
-| wn-games-and-sport-easy-1 | General Knowledge | Games and sport · Recognition 1 | en | Easy | 37 | 28 | 0 |
-| wn-games-and-sport-easy-2 | General Knowledge | Games and sport · Recognition 2 | en | Easy | 36 | 27 | 0 |
-| wn-games-and-sport-easy-3 | General Knowledge | Games and sport · Recognition 3 | en | Easy | 36 | 27 | 0 |
-| wn-games-and-sport-hard-1 | General Knowledge | Games and sport · Three-way distinctions 1 | en | Hard | 34 | 60 | 0.25 |
-| wn-games-and-sport-hard-2 | General Knowledge | Games and sport · Three-way distinctions 2 | en | Hard | 34 | 60 | 0.25 |
-| wn-games-and-sport-medium-1 | General Knowledge | Games and sport · Definitions in context 1 | en | Medium | 32 | 32 | 0 |
-| wn-games-and-sport-medium-2 | General Knowledge | Games and sport · Definitions in context 2 | en | Medium | 32 | 32 | 0 |
-| wn-games-and-sport-medium-3 | General Knowledge | Games and sport · Definitions in context 3 | en | Medium | 31 | 31 | 0 |
-| wn-music-and-the-arts-easy-1 | General Knowledge | Music and the arts · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-music-and-the-arts-easy-2 | General Knowledge | Music and the arts · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-music-and-the-arts-easy-3 | General Knowledge | Music and the arts · Recognition 3 | en | Easy | 40 | 30 | 0 |
-| wn-music-and-the-arts-easy-4 | General Knowledge | Music and the arts · Recognition 4 | en | Easy | 40 | 30 | 0 |
-| wn-music-and-the-arts-hard-1 | General Knowledge | Music and the arts · Three-way distinctions 1 | en | Hard | 34 | 60 | 0.25 |
-| wn-music-and-the-arts-hard-2 | General Knowledge | Music and the arts · Three-way distinctions 2 | en | Hard | 33 | 58 | 0.25 |
-| wn-music-and-the-arts-hard-3 | General Knowledge | Music and the arts · Three-way distinctions 3 | en | Hard | 33 | 58 | 0.25 |
-| wn-music-and-the-arts-medium-1 | General Knowledge | Music and the arts · Definitions in context 1 | en | Medium | 36 | 36 | 0 |
-| wn-music-and-the-arts-medium-2 | General Knowledge | Music and the arts · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-music-and-the-arts-medium-3 | General Knowledge | Music and the arts · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
-| wn-music-and-the-arts-medium-4 | General Knowledge | Music and the arts · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
-| wn-objects-and-structures-easy-1 | General Knowledge | Objects and structures · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-objects-and-structures-easy-2 | General Knowledge | Objects and structures · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-objects-and-structures-easy-3 | General Knowledge | Objects and structures · Recognition 3 | en | Easy | 40 | 30 | 0 |
-| wn-objects-and-structures-easy-4 | General Knowledge | Objects and structures · Recognition 4 | en | Easy | 40 | 30 | 0 |
-| wn-objects-and-structures-easy-5 | General Knowledge | Objects and structures · Recognition 5 | en | Easy | 40 | 30 | 0 |
-| wn-objects-and-structures-easy-6 | General Knowledge | Objects and structures · Recognition 6 | en | Easy | 40 | 30 | 0 |
-| wn-objects-and-structures-hard-1 | General Knowledge | Objects and structures · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
-| wn-objects-and-structures-hard-2 | General Knowledge | Objects and structures · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-objects-and-structures-hard-3 | General Knowledge | Objects and structures · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
-| wn-objects-and-structures-hard-4 | General Knowledge | Objects and structures · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
-| wn-objects-and-structures-medium-1 | General Knowledge | Objects and structures · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
-| wn-objects-and-structures-medium-2 | General Knowledge | Objects and structures · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-objects-and-structures-medium-3 | General Knowledge | Objects and structures · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
-| wn-objects-and-structures-medium-4 | General Knowledge | Objects and structures · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
-| wn-objects-and-structures-medium-5 | General Knowledge | Objects and structures · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
-| wn-objects-and-structures-medium-6 | General Knowledge | Objects and structures · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
 | applied-geo | Geography | Geography · Maps and landscapes | en | Medium | 10 | 18 | 0 |
-| wn-physical-geography-easy-1 | Geography | Physical geography · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-physical-geography-easy-2 | Geography | Physical geography · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-physical-geography-easy-3 | Geography | Physical geography · Recognition 3 | en | Easy | 40 | 30 | 0 |
-| wn-physical-geography-easy-4 | Geography | Physical geography · Recognition 4 | en | Easy | 40 | 30 | 0 |
-| wn-physical-geography-easy-5 | Geography | Physical geography · Recognition 5 | en | Easy | 40 | 30 | 0 |
-| wn-physical-geography-easy-6 | Geography | Physical geography · Recognition 6 | en | Easy | 40 | 30 | 0 |
-| wn-physical-geography-hard-1 | Geography | Physical geography · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
-| wn-physical-geography-hard-2 | Geography | Physical geography · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-physical-geography-hard-3 | Geography | Physical geography · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
-| wn-physical-geography-hard-4 | Geography | Physical geography · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
-| wn-physical-geography-medium-1 | Geography | Physical geography · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
-| wn-physical-geography-medium-2 | Geography | Physical geography · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-physical-geography-medium-3 | Geography | Physical geography · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
-| wn-physical-geography-medium-4 | Geography | Physical geography · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
-| wn-physical-geography-medium-5 | Geography | Physical geography · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
-| wn-physical-geography-medium-6 | Geography | Physical geography · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
-| wn-places-and-regions-easy-1 | Geography | Places and regions · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-places-and-regions-easy-2 | Geography | Places and regions · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-places-and-regions-easy-3 | Geography | Places and regions · Recognition 3 | en | Easy | 40 | 30 | 0 |
-| wn-places-and-regions-easy-4 | Geography | Places and regions · Recognition 4 | en | Easy | 40 | 30 | 0 |
-| wn-places-and-regions-easy-5 | Geography | Places and regions · Recognition 5 | en | Easy | 40 | 30 | 0 |
-| wn-places-and-regions-easy-6 | Geography | Places and regions · Recognition 6 | en | Easy | 40 | 30 | 0 |
-| wn-places-and-regions-hard-1 | Geography | Places and regions · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
-| wn-places-and-regions-hard-2 | Geography | Places and regions · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-places-and-regions-hard-3 | Geography | Places and regions · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
-| wn-places-and-regions-hard-4 | Geography | Places and regions · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
-| wn-places-and-regions-medium-1 | Geography | Places and regions · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
-| wn-places-and-regions-medium-2 | Geography | Places and regions · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-places-and-regions-medium-3 | Geography | Places and regions · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
-| wn-places-and-regions-medium-4 | Geography | Places and regions · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
-| wn-places-and-regions-medium-5 | Geography | Places and regions · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
-| wn-places-and-regions-medium-6 | Geography | Places and regions · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
 | applied-grammar | Grammar | Grammar · Editorial decisions | en | Medium | 10 | 16 | 0 |
 | grammar-easy | Grammar | English grammar · Foundations | en | Easy | 30 | 25 | 0 |
 | grammar-hard | Grammar | English grammar · Formal editing | en | Hard | 30 | 25 | 0 |
 | grammar-medium | Grammar | English grammar · Usage in context | en | Medium | 30 | 25 | 0 |
 | vocab-grammar-0 | Grammar | Parts of speech | en | Easy | 8 | 8 | 0 |
-| wn-grammar-and-syntax-medium-1 | Grammar | Grammar and syntax · Definitions in context | en | Medium | 14 | 14 | 0 |
 | applied-history | History | History · Working with evidence | en | Medium | 10 | 18 | 0 |
 | history-en-easy-0 | History | History of international awards · Fields and recipients · English 1 | en | Easy | 29 | 29 | 0 |
 | history-en-easy-1 | History | History of international awards · Fields and recipients · English 2 | en | Easy | 29 | 29 | 0 |
@@ -594,7 +701,6 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | history-roman-hard-1 | History | History of international awards · Chronology · Roman Hindi 2 | roman | Hard | 25 | 38 | 0 |
 | history-roman-medium-0 | History | History of international awards · Shared honours and years · Roman Hindi 1 | roman | Medium | 35 | 35 | 0 |
 | history-roman-medium-1 | History | History of international awards · Shared honours and years · Roman Hindi 2 | roman | Medium | 35 | 35 | 0 |
-| wn-historical-periods-and-events-medium-1 | History | Historical periods and events · Definitions in context | en | Medium | 17 | 17 | 0 |
 | applied-linear | Linear equations | Linear equations · Models and consistency | en | Medium | 10 | 18 | 0 |
 | linear-en1 | Linear equations | Linear equations · Everyday quantities | en | Easy | 20 | 20 | 0 |
 | linear-en2 | Linear equations | Linear models · Rates and comparisons | en | Medium | 20 | 32 | 0 |
@@ -603,24 +709,28 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | linear-hi2 | Linear equations | रैखिक समीकरण · अनुपात और दरें | hi | Medium | 20 | 35 | 0 |
 | applied-math | Mathematics | Mathematics · Quantitative foundations | en | Medium | 10 | 22 | 0 |
 | applied-rush | Mathematics | Arithmetic sprint · Mental maths | en | Medium | 12 | 12 | 0 |
+| course-quant-5-1 | Mathematics | Mathematics · Applied word problems 1 | en | Easy | 30 | 39 | 0 |
+| course-quant-5-10 | Mathematics | Mathematics · Applied word problems 10 | en | Medium | 30 | 65 | 0 |
+| course-quant-5-11 | Mathematics | Mathematics · Applied word problems 11 | en | Medium | 30 | 65 | 0 |
+| course-quant-5-12 | Mathematics | Mathematics · Applied word problems 12 | en | Medium | 30 | 65 | 0 |
+| course-quant-5-13 | Mathematics | Mathematics · Applied word problems 13 | en | Medium | 30 | 65 | 0 |
+| course-quant-5-14 | Mathematics | Mathematics · Applied word problems 14 | en | Medium | 30 | 65 | 0 |
+| course-quant-5-15 | Mathematics | Mathematics · Applied word problems 15 | en | Medium | 30 | 65 | 0 |
+| course-quant-5-16 | Mathematics | Mathematics · Applied word problems 16 | en | Hard | 30 | 90 | 0.25 |
+| course-quant-5-17 | Mathematics | Mathematics · Applied word problems 17 | en | Hard | 30 | 90 | 0.25 |
+| course-quant-5-18 | Mathematics | Mathematics · Applied word problems 18 | en | Hard | 30 | 90 | 0.25 |
+| course-quant-5-19 | Mathematics | Mathematics · Applied word problems 19 | en | Hard | 30 | 90 | 0.25 |
+| course-quant-5-2 | Mathematics | Mathematics · Applied word problems 2 | en | Easy | 30 | 39 | 0 |
+| course-quant-5-20 | Mathematics | Mathematics · Applied word problems 20 | en | Hard | 30 | 90 | 0.25 |
+| course-quant-5-3 | Mathematics | Mathematics · Applied word problems 3 | en | Easy | 30 | 39 | 0 |
+| course-quant-5-4 | Mathematics | Mathematics · Applied word problems 4 | en | Easy | 30 | 39 | 0 |
+| course-quant-5-5 | Mathematics | Mathematics · Applied word problems 5 | en | Easy | 30 | 39 | 0 |
+| course-quant-5-6 | Mathematics | Mathematics · Applied word problems 6 | en | Easy | 30 | 39 | 0 |
+| course-quant-5-7 | Mathematics | Mathematics · Applied word problems 7 | en | Easy | 30 | 39 | 0 |
+| course-quant-5-8 | Mathematics | Mathematics · Applied word problems 8 | en | Easy | 30 | 39 | 0 |
+| course-quant-5-9 | Mathematics | Mathematics · Applied word problems 9 | en | Medium | 30 | 65 | 0 |
 | vocab-math-terms-0 | Mathematics | Geometry and number vocabulary | en | Easy | 16 | 16 | 0 |
-| wn-mathematical-ideas-easy-1 | Mathematics | Mathematical ideas · Recognition 1 | en | Easy | 32 | 24 | 0 |
-| wn-mathematical-ideas-easy-2 | Mathematics | Mathematical ideas · Recognition 2 | en | Easy | 32 | 24 | 0 |
-| wn-mathematical-ideas-hard-1 | Mathematics | Mathematical ideas · Three-way distinctions | en | Hard | 40 | 70 | 0.25 |
-| wn-mathematical-ideas-medium-1 | Mathematics | Mathematical ideas · Definitions in context 1 | en | Medium | 28 | 28 | 0 |
-| wn-mathematical-ideas-medium-2 | Mathematics | Mathematical ideas · Definitions in context 2 | en | Medium | 28 | 28 | 0 |
 | applied-physics | Physics | Physics · Mechanics and waves | en | Medium | 10 | 20 | 0 |
-| wn-physics-easy-1 | Physics | Physics · Recognition 1 | en | Easy | 37 | 28 | 0 |
-| wn-physics-easy-2 | Physics | Physics · Recognition 2 | en | Easy | 37 | 28 | 0 |
-| wn-physics-easy-3 | Physics | Physics · Recognition 3 | en | Easy | 37 | 28 | 0 |
-| wn-physics-easy-4 | Physics | Physics · Recognition 4 | en | Easy | 37 | 28 | 0 |
-| wn-physics-hard-1 | Physics | Physics · Three-way distinctions 1 | en | Hard | 31 | 55 | 0.25 |
-| wn-physics-hard-2 | Physics | Physics · Three-way distinctions 2 | en | Hard | 31 | 55 | 0.25 |
-| wn-physics-hard-3 | Physics | Physics · Three-way distinctions 3 | en | Hard | 30 | 53 | 0.25 |
-| wn-physics-medium-1 | Physics | Physics · Definitions in context 1 | en | Medium | 33 | 33 | 0 |
-| wn-physics-medium-2 | Physics | Physics · Definitions in context 2 | en | Medium | 32 | 32 | 0 |
-| wn-physics-medium-3 | Physics | Physics · Definitions in context 3 | en | Medium | 32 | 32 | 0 |
-| wn-physics-medium-4 | Physics | Physics · Definitions in context 4 | en | Medium | 32 | 32 | 0 |
 | applied-placement | Placement Preparation | Placement preparation · Mixed mock • aptitude, reasoning and computing | en | Medium | 50 | 75 | 0.25 |
 | cross-easy-en | Placement Preparation | Placement mock · Data, code and logic · Easy · English | en | Easy | 18 | 60 | 0.25 |
 | cross-easy-hi | Placement Preparation | Placement mock · Data, code and logic · Easy · हिंदी | hi | Easy | 18 | 60 | 0.25 |
@@ -631,26 +741,40 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | cross-medium-en | Placement Preparation | Placement mock · Data, code and logic · Medium · English | en | Medium | 18 | 60 | 0.25 |
 | cross-medium-hi | Placement Preparation | Placement mock · Data, code and logic · Medium · हिंदी | hi | Medium | 18 | 60 | 0.25 |
 | cross-medium-roman | Placement Preparation | Placement mock · Data, code and logic · Medium · Roman Hindi | roman | Medium | 18 | 60 | 0.25 |
-| wn-work-and-organisations-easy-1 | Placement Preparation | Work and organisations · Recognition 1 | en | Easy | 37 | 28 | 0 |
-| wn-work-and-organisations-easy-2 | Placement Preparation | Work and organisations · Recognition 2 | en | Easy | 37 | 28 | 0 |
-| wn-work-and-organisations-easy-3 | Placement Preparation | Work and organisations · Recognition 3 | en | Easy | 37 | 28 | 0 |
-| wn-work-and-organisations-easy-4 | Placement Preparation | Work and organisations · Recognition 4 | en | Easy | 37 | 28 | 0 |
-| wn-work-and-organisations-easy-5 | Placement Preparation | Work and organisations · Recognition 5 | en | Easy | 37 | 28 | 0 |
-| wn-work-and-organisations-easy-6 | Placement Preparation | Work and organisations · Recognition 6 | en | Easy | 37 | 28 | 0 |
-| wn-work-and-organisations-hard-1 | Placement Preparation | Work and organisations · Three-way distinctions 1 | en | Hard | 35 | 62 | 0.25 |
-| wn-work-and-organisations-hard-2 | Placement Preparation | Work and organisations · Three-way distinctions 2 | en | Hard | 35 | 62 | 0.25 |
-| wn-work-and-organisations-hard-3 | Placement Preparation | Work and organisations · Three-way distinctions 3 | en | Hard | 35 | 62 | 0.25 |
-| wn-work-and-organisations-hard-4 | Placement Preparation | Work and organisations · Three-way distinctions 4 | en | Hard | 34 | 60 | 0.25 |
-| wn-work-and-organisations-medium-1 | Placement Preparation | Work and organisations · Definitions in context 1 | en | Medium | 39 | 39 | 0 |
-| wn-work-and-organisations-medium-2 | Placement Preparation | Work and organisations · Definitions in context 2 | en | Medium | 39 | 39 | 0 |
-| wn-work-and-organisations-medium-3 | Placement Preparation | Work and organisations · Definitions in context 3 | en | Medium | 39 | 39 | 0 |
-| wn-work-and-organisations-medium-4 | Placement Preparation | Work and organisations · Definitions in context 4 | en | Medium | 39 | 39 | 0 |
-| wn-work-and-organisations-medium-5 | Placement Preparation | Work and organisations · Definitions in context 5 | en | Medium | 38 | 38 | 0 |
 | applied-c | Programming | C programming · BCA expressions and storage | en | Medium | 10 | 20 | 0 |
 | applied-cpp | Programming | C++ and OOP · Technical interview | en | Medium | 10 | 20 | 0 |
 | applied-java | Programming | Java · MCA language semantics | en | Medium | 10 | 20 | 0 |
 | applied-python | Programming | Python · Trace lab | en | Medium | 10 | 20 | 0 |
 | applied-web | Programming | Web Development · Browser debugging | en | Medium | 10 | 18 | 0 |
+| course-algorithm-java-1 | Programming | Java · Algorithm walkthroughs 1 | en | Medium | 8 | 17 | 0 |
+| course-algorithm-python-1 | Programming | Python · Algorithm walkthroughs 1 | en | Medium | 16 | 31 | 0 |
+| course-algorithm-python-2 | Programming | Python · Algorithm walkthroughs 2 | en | Medium | 16 | 31 | 0 |
+| course-algorithm-python-3 | Programming | Python · Algorithm walkthroughs 3 | en | Medium | 17 | 36 | 0 |
+| course-algorithm-python-4 | Programming | Python · Algorithm walkthroughs 4 | en | Medium | 16 | 31 | 0 |
+| course-algorithm-python-5 | Programming | Python · Algorithm walkthroughs 5 | en | Medium | 16 | 30 | 0 |
+| course-js-2-1 | Programming | Web Development · JavaScript interview 1 | en | Medium | 17 | 30 | 0 |
+| course-js-2-2 | Programming | Web Development · JavaScript interview 2 | en | Medium | 17 | 34 | 0 |
+| course-js-2-3 | Programming | Web Development · JavaScript interview 3 | en | Medium | 17 | 37 | 0 |
+| course-js-2-4 | Programming | Web Development · JavaScript interview 4 | en | Medium | 17 | 39 | 0 |
+| course-js-2-5 | Programming | Web Development · JavaScript interview 5 | en | Medium | 17 | 36 | 0 |
+| course-js-2-6 | Programming | Web Development · JavaScript interview 6 | en | Medium | 17 | 40 | 0 |
+| course-native-c-1 | Programming | C programming · Program tracing 1 | en | Easy | 20 | 26 | 0 |
+| course-native-c-2 | Programming | C programming · Program tracing 2 | en | Medium | 20 | 40 | 0 |
+| course-native-c-3 | Programming | C programming · Program tracing 3 | en | Hard | 20 | 56 | 0.25 |
+| course-native-cpp-1 | Programming | C++ and OOP · Program tracing 1 | en | Easy | 20 | 26 | 0 |
+| course-native-cpp-2 | Programming | C++ and OOP · Program tracing 2 | en | Medium | 20 | 40 | 0 |
+| course-native-cpp-3 | Programming | C++ and OOP · Program tracing 3 | en | Hard | 20 | 56 | 0.25 |
+| course-native-java-1 | Programming | Java · Program tracing 1 | en | Easy | 15 | 20 | 0 |
+| course-native-java-2 | Programming | Java · Program tracing 2 | en | Easy | 16 | 27 | 0 |
+| course-native-java-3 | Programming | Java · Program tracing 3 | en | Medium | 15 | 34 | 0 |
+| course-native-java-4 | Programming | Java · Program tracing 4 | en | Hard | 15 | 45 | 0.25 |
+| course-prep-python-1 | Programming | Python · Interview cases 1 | en | Medium | 6 | 12 | 0 |
+| course-prep-web-development-1 | Programming | Web Development · Interview cases 1 | en | Medium | 18 | 33 | 0 |
+| course-prep-web-development-2 | Programming | Web Development · Interview cases 2 | en | Medium | 17 | 33 | 0 |
+| course-trace-2-1 | Programming | Python · Python algorithm walkthroughs 1 | en | Medium | 16 | 36 | 0 |
+| course-trace-2-2 | Programming | Python · Python algorithm walkthroughs 2 | en | Easy | 16 | 26 | 0 |
+| course-trace-2-3 | Programming | Python · Python algorithm walkthroughs 3 | en | Medium | 16 | 31 | 0 |
+| course-trace-2-4 | Programming | Python · Python algorithm walkthroughs 4 | en | Medium | 16 | 36 | 0 |
 | rules-2-0-en | Programming | JavaScript bitwise operators · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-2-0-hi | Programming | JavaScript bitwise operators · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
 | rules-2-0-roman | Programming | JavaScript bitwise operators · Easy · Roman Hindi | roman | Easy | 10 | 20 | 0 |
@@ -661,27 +785,7 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | rules-2-2-hi | Programming | JavaScript bitwise operators · Hard · हिन्दी | hi | Hard | 10 | 45 | 0.25 |
 | rules-2-2-roman | Programming | JavaScript bitwise operators · Hard · Roman Hindi | roman | Hard | 10 | 45 | 0.25 |
 | vocab-control-flow-0 | Programming | Programming vocabulary | en | Easy | 8 | 8 | 0 |
-| wn-programming-concepts-easy-1 | Programming | Programming concepts · Recognition 1 | en | Easy | 22 | 17 | 0 |
-| wn-programming-concepts-easy-2 | Programming | Programming concepts · Recognition 2 | en | Easy | 22 | 17 | 0 |
-| wn-programming-concepts-hard-1 | Programming | Programming concepts · Three-way distinctions | en | Hard | 27 | 48 | 0.25 |
-| wn-programming-concepts-medium-1 | Programming | Programming concepts · Definitions in context | en | Medium | 38 | 38 | 0 |
 | applied-rail | Railway | Railway · Timetables and movement | en | Medium | 10 | 20 | 0 |
-| wn-transport-and-machinery-easy-1 | Railway | Transport and machinery · Recognition 1 | en | Easy | 39 | 30 | 0 |
-| wn-transport-and-machinery-easy-2 | Railway | Transport and machinery · Recognition 2 | en | Easy | 39 | 30 | 0 |
-| wn-transport-and-machinery-easy-3 | Railway | Transport and machinery · Recognition 3 | en | Easy | 39 | 30 | 0 |
-| wn-transport-and-machinery-easy-4 | Railway | Transport and machinery · Recognition 4 | en | Easy | 39 | 30 | 0 |
-| wn-transport-and-machinery-easy-5 | Railway | Transport and machinery · Recognition 5 | en | Easy | 38 | 29 | 0 |
-| wn-transport-and-machinery-easy-6 | Railway | Transport and machinery · Recognition 6 | en | Easy | 38 | 29 | 0 |
-| wn-transport-and-machinery-hard-1 | Railway | Transport and machinery · Three-way distinctions 1 | en | Hard | 37 | 65 | 0.25 |
-| wn-transport-and-machinery-hard-2 | Railway | Transport and machinery · Three-way distinctions 2 | en | Hard | 36 | 63 | 0.25 |
-| wn-transport-and-machinery-hard-3 | Railway | Transport and machinery · Three-way distinctions 3 | en | Hard | 36 | 63 | 0.25 |
-| wn-transport-and-machinery-hard-4 | Railway | Transport and machinery · Three-way distinctions 4 | en | Hard | 36 | 63 | 0.25 |
-| wn-transport-and-machinery-medium-1 | Railway | Transport and machinery · Definitions in context 1 | en | Medium | 34 | 34 | 0 |
-| wn-transport-and-machinery-medium-2 | Railway | Transport and machinery · Definitions in context 2 | en | Medium | 34 | 34 | 0 |
-| wn-transport-and-machinery-medium-3 | Railway | Transport and machinery · Definitions in context 3 | en | Medium | 34 | 34 | 0 |
-| wn-transport-and-machinery-medium-4 | Railway | Transport and machinery · Definitions in context 4 | en | Medium | 34 | 34 | 0 |
-| wn-transport-and-machinery-medium-5 | Railway | Transport and machinery · Definitions in context 5 | en | Medium | 33 | 33 | 0 |
-| wn-transport-and-machinery-medium-6 | Railway | Transport and machinery · Definitions in context 6 | en | Medium | 33 | 33 | 0 |
 | applied-reason | Reasoning | Logical Reasoning · तर्क अभ्यास | hi | Medium | 10 | 18 | 0 |
 | rules-11-0-en | Reasoning | Logical constraints · Easy · English | en | Easy | 10 | 20 | 0 |
 | rules-11-0-hi | Reasoning | Logical constraints · Easy · हिन्दी | hi | Easy | 10 | 20 | 0 |
@@ -692,69 +796,12 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | rules-11-2-en | Reasoning | Logical constraints · Hard · English | en | Hard | 10 | 45 | 0.25 |
 | rules-11-2-hi | Reasoning | Logical constraints · Hard · हिन्दी | hi | Hard | 10 | 45 | 0.25 |
 | rules-11-2-roman | Reasoning | Logical constraints · Hard · Roman Hindi | roman | Hard | 10 | 45 | 0.25 |
-| wn-concepts-and-reasoning-easy-1 | Reasoning | Concepts and reasoning · Recognition 1 | en | Easy | 33 | 25 | 0 |
-| wn-concepts-and-reasoning-easy-2 | Reasoning | Concepts and reasoning · Recognition 2 | en | Easy | 32 | 24 | 0 |
-| wn-concepts-and-reasoning-hard-1 | Reasoning | Concepts and reasoning · Three-way distinctions 1 | en | Hard | 21 | 37 | 0.25 |
-| wn-concepts-and-reasoning-hard-2 | Reasoning | Concepts and reasoning · Three-way distinctions 2 | en | Hard | 20 | 35 | 0.25 |
-| wn-concepts-and-reasoning-medium-1 | Reasoning | Concepts and reasoning · Definitions in context 1 | en | Medium | 29 | 29 | 0 |
-| wn-concepts-and-reasoning-medium-2 | Reasoning | Concepts and reasoning · Definitions in context 2 | en | Medium | 28 | 28 | 0 |
 | applied-science | Science | General Science · Roz ke prayog | roman | Medium | 10 | 20 | 0 |
 | applied-truth | Science | Scientific reasoning · True or false | en | Medium | 12 | 12 | 0 |
-| wn-chemistry-and-matter-easy-1 | Science | Chemistry and matter · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-chemistry-and-matter-easy-2 | Science | Chemistry and matter · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-chemistry-and-matter-easy-3 | Science | Chemistry and matter · Recognition 3 | en | Easy | 40 | 30 | 0 |
-| wn-chemistry-and-matter-easy-4 | Science | Chemistry and matter · Recognition 4 | en | Easy | 40 | 30 | 0 |
-| wn-chemistry-and-matter-easy-5 | Science | Chemistry and matter · Recognition 5 | en | Easy | 40 | 30 | 0 |
-| wn-chemistry-and-matter-easy-6 | Science | Chemistry and matter · Recognition 6 | en | Easy | 40 | 30 | 0 |
-| wn-chemistry-and-matter-hard-1 | Science | Chemistry and matter · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
-| wn-chemistry-and-matter-hard-2 | Science | Chemistry and matter · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-chemistry-and-matter-hard-3 | Science | Chemistry and matter · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
-| wn-chemistry-and-matter-hard-4 | Science | Chemistry and matter · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
-| wn-chemistry-and-matter-medium-1 | Science | Chemistry and matter · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
-| wn-chemistry-and-matter-medium-2 | Science | Chemistry and matter · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-chemistry-and-matter-medium-3 | Science | Chemistry and matter · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
-| wn-chemistry-and-matter-medium-4 | Science | Chemistry and matter · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
-| wn-chemistry-and-matter-medium-5 | Science | Chemistry and matter · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
-| wn-chemistry-and-matter-medium-6 | Science | Chemistry and matter · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
-| wn-human-anatomy-easy-1 | Science | Human anatomy · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-human-anatomy-easy-2 | Science | Human anatomy · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-human-anatomy-easy-3 | Science | Human anatomy · Recognition 3 | en | Easy | 40 | 30 | 0 |
-| wn-human-anatomy-easy-4 | Science | Human anatomy · Recognition 4 | en | Easy | 40 | 30 | 0 |
-| wn-human-anatomy-easy-5 | Science | Human anatomy · Recognition 5 | en | Easy | 40 | 30 | 0 |
-| wn-human-anatomy-easy-6 | Science | Human anatomy · Recognition 6 | en | Easy | 40 | 30 | 0 |
-| wn-human-anatomy-hard-1 | Science | Human anatomy · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
-| wn-human-anatomy-hard-2 | Science | Human anatomy · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-human-anatomy-hard-3 | Science | Human anatomy · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
-| wn-human-anatomy-hard-4 | Science | Human anatomy · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
-| wn-human-anatomy-medium-1 | Science | Human anatomy · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
-| wn-human-anatomy-medium-2 | Science | Human anatomy · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-human-anatomy-medium-3 | Science | Human anatomy · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
-| wn-human-anatomy-medium-4 | Science | Human anatomy · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
-| wn-human-anatomy-medium-5 | Science | Human anatomy · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
-| wn-human-anatomy-medium-6 | Science | Human anatomy · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
-| wn-living-systems-easy-1 | Science | Living systems · Recognition 1 | en | Easy | 40 | 30 | 0 |
-| wn-living-systems-easy-2 | Science | Living systems · Recognition 2 | en | Easy | 40 | 30 | 0 |
-| wn-living-systems-easy-3 | Science | Living systems · Recognition 3 | en | Easy | 40 | 30 | 0 |
-| wn-living-systems-easy-4 | Science | Living systems · Recognition 4 | en | Easy | 40 | 30 | 0 |
-| wn-living-systems-easy-5 | Science | Living systems · Recognition 5 | en | Easy | 40 | 30 | 0 |
-| wn-living-systems-easy-6 | Science | Living systems · Recognition 6 | en | Easy | 40 | 30 | 0 |
-| wn-living-systems-hard-1 | Science | Living systems · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
-| wn-living-systems-hard-2 | Science | Living systems · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
-| wn-living-systems-hard-3 | Science | Living systems · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
-| wn-living-systems-hard-4 | Science | Living systems · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
-| wn-living-systems-medium-1 | Science | Living systems · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
-| wn-living-systems-medium-2 | Science | Living systems · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
-| wn-living-systems-medium-3 | Science | Living systems · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
-| wn-living-systems-medium-4 | Science | Living systems · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
-| wn-living-systems-medium-5 | Science | Living systems · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
-| wn-living-systems-medium-6 | Science | Living systems · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
 | applied-ssc | SSC | SSC · Competitive reasoning | en | Medium | 10 | 16 | 0 |
 | aptitude-easy | SSC | SSC aptitude · Working with quantities | en | Easy | 10 | 20 | 0.25 |
 | aptitude-hard | SSC | SSC aptitude · Multi-step reasoning | en | Hard | 10 | 20 | 0.25 |
 | aptitude-medium | SSC | SSC aptitude · Applied arithmetic | en | Medium | 10 | 20 | 0.25 |
-| wn-civics-and-public-institutions-easy-1 | SSC | Civics and public institutions · Recognition | en | Easy | 28 | 21 | 0 |
-| wn-civics-and-public-institutions-hard-1 | SSC | Civics and public institutions · Three-way distinctions | en | Hard | 18 | 32 | 0.25 |
-| wn-civics-and-public-institutions-medium-1 | SSC | Civics and public institutions · Definitions in context | en | Medium | 25 | 25 | 0 |
 | applied-stats | Statistics | Statistics · Inference and sampling | en | Medium | 10 | 20 | 0 |
 | dice-0 | Statistics | Counting outcomes · Joint events | en | Medium | 20 | 35 | 0 |
 | dice-1 | Statistics | Counting outcomes · One event | en | Easy | 20 | 25 | 0 |
@@ -762,29 +809,333 @@ Game figures below overlap. Choice includes single and boolean items before mode
 | spaces | Statistics | Finite sample spaces under constraints | en | Hard | 10 | 30 | 0 |
 | summaries | Statistics | Reconstructing data and counting outcomes | en | Medium | 10 | 18 | 0 |
 | summary-hi | Statistics | आँकड़ों की पहली जाँच | hi | Easy | 10 | 12 | 0 |
-| wn-statistical-concepts-medium-1 | Statistics | Statistical concepts · Definitions in context | en | Medium | 14 | 14 | 0 |
 | applied-stet | STET | STET · Secondary assessment design | en | Medium | 10 | 18 | 0 |
-| wn-language-studies-easy-1 | STET | Language studies · Recognition 1 | en | Easy | 37 | 28 | 0 |
-| wn-language-studies-easy-2 | STET | Language studies · Recognition 2 | en | Easy | 37 | 28 | 0 |
-| wn-language-studies-easy-3 | STET | Language studies · Recognition 3 | en | Easy | 36 | 27 | 0 |
-| wn-language-studies-hard-1 | STET | Language studies · Three-way distinctions 1 | en | Hard | 34 | 60 | 0.25 |
-| wn-language-studies-hard-2 | STET | Language studies · Three-way distinctions 2 | en | Hard | 34 | 60 | 0.25 |
-| wn-language-studies-medium-1 | STET | Language studies · Definitions in context 1 | en | Medium | 32 | 32 | 0 |
-| wn-language-studies-medium-2 | STET | Language studies · Definitions in context 2 | en | Medium | 32 | 32 | 0 |
-| wn-language-studies-medium-3 | STET | Language studies · Definitions in context 3 | en | Medium | 32 | 32 | 0 |
 | applied-civic | UPSC | UPSC · Evidence and public programmes | en | Medium | 10 | 18 | 0 |
-| wn-people-and-environment-easy-1 | UPSC | People and environment · Recognition 1 | en | Easy | 35 | 27 | 0 |
-| wn-people-and-environment-easy-2 | UPSC | People and environment · Recognition 2 | en | Easy | 35 | 27 | 0 |
-| wn-people-and-environment-easy-3 | UPSC | People and environment · Recognition 3 | en | Easy | 35 | 27 | 0 |
-| wn-people-and-environment-easy-4 | UPSC | People and environment · Recognition 4 | en | Easy | 34 | 26 | 0 |
-| wn-people-and-environment-easy-5 | UPSC | People and environment · Recognition 5 | en | Easy | 34 | 26 | 0 |
-| wn-people-and-environment-easy-6 | UPSC | People and environment · Recognition 6 | en | Easy | 34 | 26 | 0 |
-| wn-people-and-environment-hard-1 | UPSC | People and environment · Three-way distinctions 1 | en | Hard | 33 | 58 | 0.25 |
-| wn-people-and-environment-hard-2 | UPSC | People and environment · Three-way distinctions 2 | en | Hard | 32 | 56 | 0.25 |
-| wn-people-and-environment-hard-3 | UPSC | People and environment · Three-way distinctions 3 | en | Hard | 32 | 56 | 0.25 |
-| wn-people-and-environment-hard-4 | UPSC | People and environment · Three-way distinctions 4 | en | Hard | 32 | 56 | 0.25 |
-| wn-people-and-environment-medium-1 | UPSC | People and environment · Definitions in context 1 | en | Medium | 37 | 37 | 0 |
-| wn-people-and-environment-medium-2 | UPSC | People and environment · Definitions in context 2 | en | Medium | 37 | 37 | 0 |
-| wn-people-and-environment-medium-3 | UPSC | People and environment · Definitions in context 3 | en | Medium | 36 | 36 | 0 |
-| wn-people-and-environment-medium-4 | UPSC | People and environment · Definitions in context 4 | en | Medium | 36 | 36 | 0 |
-| wn-people-and-environment-medium-5 | UPSC | People and environment · Definitions in context 5 | en | Medium | 36 | 36 | 0 |
+| wn-actions-and-activities-easy-1 | Vocabulary and Terminology | Vocabulary · Actions and activities · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-actions-and-activities-easy-2 | Vocabulary and Terminology | Vocabulary · Actions and activities · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-actions-and-activities-easy-3 | Vocabulary and Terminology | Vocabulary · Actions and activities · Recognition 3 | en | Easy | 40 | 30 | 0 |
+| wn-actions-and-activities-easy-4 | Vocabulary and Terminology | Vocabulary · Actions and activities · Recognition 4 | en | Easy | 40 | 30 | 0 |
+| wn-actions-and-activities-easy-5 | Vocabulary and Terminology | Vocabulary · Actions and activities · Recognition 5 | en | Easy | 40 | 30 | 0 |
+| wn-actions-and-activities-easy-6 | Vocabulary and Terminology | Vocabulary · Actions and activities · Recognition 6 | en | Easy | 40 | 30 | 0 |
+| wn-actions-and-activities-hard-1 | Vocabulary and Terminology | Vocabulary · Actions and activities · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
+| wn-actions-and-activities-hard-2 | Vocabulary and Terminology | Vocabulary · Actions and activities · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-actions-and-activities-hard-3 | Vocabulary and Terminology | Vocabulary · Actions and activities · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
+| wn-actions-and-activities-hard-4 | Vocabulary and Terminology | Vocabulary · Actions and activities · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
+| wn-actions-and-activities-medium-1 | Vocabulary and Terminology | Vocabulary · Actions and activities · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
+| wn-actions-and-activities-medium-2 | Vocabulary and Terminology | Vocabulary · Actions and activities · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-actions-and-activities-medium-3 | Vocabulary and Terminology | Vocabulary · Actions and activities · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
+| wn-actions-and-activities-medium-4 | Vocabulary and Terminology | Vocabulary · Actions and activities · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
+| wn-actions-and-activities-medium-5 | Vocabulary and Terminology | Vocabulary · Actions and activities · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
+| wn-actions-and-activities-medium-6 | Vocabulary and Terminology | Vocabulary · Actions and activities · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| wn-algebra-vocabulary-medium-1 | Vocabulary and Terminology | Vocabulary · Algebra vocabulary · Definitions in context | en | Medium | 11 | 11 | 0 |
+| wn-architecture-and-design-easy-1 | Vocabulary and Terminology | Vocabulary · Architecture and design · Recognition 1 | en | Easy | 38 | 29 | 0 |
+| wn-architecture-and-design-easy-2 | Vocabulary and Terminology | Vocabulary · Architecture and design · Recognition 2 | en | Easy | 37 | 28 | 0 |
+| wn-architecture-and-design-easy-3 | Vocabulary and Terminology | Vocabulary · Architecture and design · Recognition 3 | en | Easy | 37 | 28 | 0 |
+| wn-architecture-and-design-hard-1 | Vocabulary and Terminology | Vocabulary · Architecture and design · Three-way distinctions 1 | en | Hard | 35 | 62 | 0.25 |
+| wn-architecture-and-design-hard-2 | Vocabulary and Terminology | Vocabulary · Architecture and design · Three-way distinctions 2 | en | Hard | 35 | 62 | 0.25 |
+| wn-architecture-and-design-medium-1 | Vocabulary and Terminology | Vocabulary · Architecture and design · Definitions in context 1 | en | Medium | 33 | 33 | 0 |
+| wn-architecture-and-design-medium-2 | Vocabulary and Terminology | Vocabulary · Architecture and design · Definitions in context 2 | en | Medium | 33 | 33 | 0 |
+| wn-architecture-and-design-medium-3 | Vocabulary and Terminology | Vocabulary · Architecture and design · Definitions in context 3 | en | Medium | 33 | 33 | 0 |
+| wn-chemistry-and-matter-easy-1 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-chemistry-and-matter-easy-2 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-chemistry-and-matter-easy-3 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Recognition 3 | en | Easy | 40 | 30 | 0 |
+| wn-chemistry-and-matter-easy-4 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Recognition 4 | en | Easy | 40 | 30 | 0 |
+| wn-chemistry-and-matter-easy-5 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Recognition 5 | en | Easy | 40 | 30 | 0 |
+| wn-chemistry-and-matter-easy-6 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Recognition 6 | en | Easy | 40 | 30 | 0 |
+| wn-chemistry-and-matter-hard-1 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
+| wn-chemistry-and-matter-hard-2 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-chemistry-and-matter-hard-3 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
+| wn-chemistry-and-matter-hard-4 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
+| wn-chemistry-and-matter-medium-1 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
+| wn-chemistry-and-matter-medium-2 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-chemistry-and-matter-medium-3 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
+| wn-chemistry-and-matter-medium-4 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
+| wn-chemistry-and-matter-medium-5 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
+| wn-chemistry-and-matter-medium-6 | Vocabulary and Terminology | Vocabulary · Chemistry and matter · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| wn-civics-and-public-institutions-easy-1 | Vocabulary and Terminology | Vocabulary · Civics and public institutions · Recognition | en | Easy | 28 | 21 | 0 |
+| wn-civics-and-public-institutions-hard-1 | Vocabulary and Terminology | Vocabulary · Civics and public institutions · Three-way distinctions | en | Hard | 18 | 32 | 0.25 |
+| wn-civics-and-public-institutions-medium-1 | Vocabulary and Terminology | Vocabulary · Civics and public institutions · Definitions in context | en | Medium | 25 | 25 | 0 |
+| wn-computing-easy-1 | Vocabulary and Terminology | Vocabulary · Computing · Recognition | en | Easy | 15 | 12 | 0 |
+| wn-computing-hard-1 | Vocabulary and Terminology | Vocabulary · Computing · Three-way distinctions | en | Hard | 9 | 16 | 0.25 |
+| wn-computing-medium-1 | Vocabulary and Terminology | Vocabulary · Computing · Definitions in context | en | Medium | 13 | 13 | 0 |
+| wn-concepts-and-reasoning-easy-1 | Vocabulary and Terminology | Vocabulary · Concepts and reasoning · Recognition 1 | en | Easy | 33 | 25 | 0 |
+| wn-concepts-and-reasoning-easy-2 | Vocabulary and Terminology | Vocabulary · Concepts and reasoning · Recognition 2 | en | Easy | 32 | 24 | 0 |
+| wn-concepts-and-reasoning-hard-1 | Vocabulary and Terminology | Vocabulary · Concepts and reasoning · Three-way distinctions 1 | en | Hard | 21 | 37 | 0.25 |
+| wn-concepts-and-reasoning-hard-2 | Vocabulary and Terminology | Vocabulary · Concepts and reasoning · Three-way distinctions 2 | en | Hard | 20 | 35 | 0.25 |
+| wn-concepts-and-reasoning-medium-1 | Vocabulary and Terminology | Vocabulary · Concepts and reasoning · Definitions in context 1 | en | Medium | 29 | 29 | 0 |
+| wn-concepts-and-reasoning-medium-2 | Vocabulary and Terminology | Vocabulary · Concepts and reasoning · Definitions in context 2 | en | Medium | 28 | 28 | 0 |
+| wn-engineering-and-instruments-easy-1 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-engineering-and-instruments-easy-2 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-engineering-and-instruments-easy-3 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Recognition 3 | en | Easy | 40 | 30 | 0 |
+| wn-engineering-and-instruments-easy-4 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Recognition 4 | en | Easy | 40 | 30 | 0 |
+| wn-engineering-and-instruments-easy-5 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Recognition 5 | en | Easy | 40 | 30 | 0 |
+| wn-engineering-and-instruments-easy-6 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Recognition 6 | en | Easy | 40 | 30 | 0 |
+| wn-engineering-and-instruments-hard-1 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
+| wn-engineering-and-instruments-hard-2 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-engineering-and-instruments-hard-3 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
+| wn-engineering-and-instruments-hard-4 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
+| wn-engineering-and-instruments-medium-1 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
+| wn-engineering-and-instruments-medium-2 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-engineering-and-instruments-medium-3 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
+| wn-engineering-and-instruments-medium-4 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
+| wn-engineering-and-instruments-medium-5 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
+| wn-engineering-and-instruments-medium-6 | Vocabulary and Terminology | Vocabulary · Engineering and instruments · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| wn-finance-and-commerce-easy-1 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Recognition 1 | en | Easy | 37 | 28 | 0 |
+| wn-finance-and-commerce-easy-2 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Recognition 2 | en | Easy | 37 | 28 | 0 |
+| wn-finance-and-commerce-easy-3 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Recognition 3 | en | Easy | 37 | 28 | 0 |
+| wn-finance-and-commerce-easy-4 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Recognition 4 | en | Easy | 37 | 28 | 0 |
+| wn-finance-and-commerce-easy-5 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Recognition 5 | en | Easy | 36 | 27 | 0 |
+| wn-finance-and-commerce-hard-1 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Three-way distinctions 1 | en | Hard | 39 | 69 | 0.25 |
+| wn-finance-and-commerce-hard-2 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-finance-and-commerce-hard-3 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Three-way distinctions 3 | en | Hard | 38 | 67 | 0.25 |
+| wn-finance-and-commerce-medium-1 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Definitions in context 1 | en | Medium | 40 | 40 | 0 |
+| wn-finance-and-commerce-medium-2 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Definitions in context 2 | en | Medium | 40 | 40 | 0 |
+| wn-finance-and-commerce-medium-3 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Definitions in context 3 | en | Medium | 40 | 40 | 0 |
+| wn-finance-and-commerce-medium-4 | Vocabulary and Terminology | Vocabulary · Finance and commerce · Definitions in context 4 | en | Medium | 40 | 40 | 0 |
+| wn-food-and-agriculture-easy-1 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Recognition 1 | en | Easy | 37 | 28 | 0 |
+| wn-food-and-agriculture-easy-2 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Recognition 2 | en | Easy | 37 | 28 | 0 |
+| wn-food-and-agriculture-easy-3 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Recognition 3 | en | Easy | 37 | 28 | 0 |
+| wn-food-and-agriculture-easy-4 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Recognition 4 | en | Easy | 37 | 28 | 0 |
+| wn-food-and-agriculture-easy-5 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Recognition 5 | en | Easy | 36 | 27 | 0 |
+| wn-food-and-agriculture-hard-1 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Three-way distinctions 1 | en | Hard | 39 | 69 | 0.25 |
+| wn-food-and-agriculture-hard-2 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-food-and-agriculture-hard-3 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Three-way distinctions 3 | en | Hard | 38 | 67 | 0.25 |
+| wn-food-and-agriculture-medium-1 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Definitions in context 1 | en | Medium | 33 | 33 | 0 |
+| wn-food-and-agriculture-medium-2 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Definitions in context 2 | en | Medium | 33 | 33 | 0 |
+| wn-food-and-agriculture-medium-3 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Definitions in context 3 | en | Medium | 32 | 32 | 0 |
+| wn-food-and-agriculture-medium-4 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Definitions in context 4 | en | Medium | 32 | 32 | 0 |
+| wn-food-and-agriculture-medium-5 | Vocabulary and Terminology | Vocabulary · Food and agriculture · Definitions in context 5 | en | Medium | 32 | 32 | 0 |
+| wn-games-and-sport-easy-1 | Vocabulary and Terminology | Vocabulary · Games and sport · Recognition 1 | en | Easy | 37 | 28 | 0 |
+| wn-games-and-sport-easy-2 | Vocabulary and Terminology | Vocabulary · Games and sport · Recognition 2 | en | Easy | 36 | 27 | 0 |
+| wn-games-and-sport-easy-3 | Vocabulary and Terminology | Vocabulary · Games and sport · Recognition 3 | en | Easy | 36 | 27 | 0 |
+| wn-games-and-sport-hard-1 | Vocabulary and Terminology | Vocabulary · Games and sport · Three-way distinctions 1 | en | Hard | 34 | 60 | 0.25 |
+| wn-games-and-sport-hard-2 | Vocabulary and Terminology | Vocabulary · Games and sport · Three-way distinctions 2 | en | Hard | 34 | 60 | 0.25 |
+| wn-games-and-sport-medium-1 | Vocabulary and Terminology | Vocabulary · Games and sport · Definitions in context 1 | en | Medium | 32 | 32 | 0 |
+| wn-games-and-sport-medium-2 | Vocabulary and Terminology | Vocabulary · Games and sport · Definitions in context 2 | en | Medium | 32 | 32 | 0 |
+| wn-games-and-sport-medium-3 | Vocabulary and Terminology | Vocabulary · Games and sport · Definitions in context 3 | en | Medium | 31 | 31 | 0 |
+| wn-grammar-and-syntax-medium-1 | Vocabulary and Terminology | Vocabulary · Grammar and syntax · Definitions in context | en | Medium | 14 | 14 | 0 |
+| wn-historical-periods-and-events-medium-1 | Vocabulary and Terminology | Vocabulary · Historical periods and events · Definitions in context | en | Medium | 17 | 17 | 0 |
+| wn-human-anatomy-easy-1 | Vocabulary and Terminology | Vocabulary · Human anatomy · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-human-anatomy-easy-2 | Vocabulary and Terminology | Vocabulary · Human anatomy · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-human-anatomy-easy-3 | Vocabulary and Terminology | Vocabulary · Human anatomy · Recognition 3 | en | Easy | 40 | 30 | 0 |
+| wn-human-anatomy-easy-4 | Vocabulary and Terminology | Vocabulary · Human anatomy · Recognition 4 | en | Easy | 40 | 30 | 0 |
+| wn-human-anatomy-easy-5 | Vocabulary and Terminology | Vocabulary · Human anatomy · Recognition 5 | en | Easy | 40 | 30 | 0 |
+| wn-human-anatomy-easy-6 | Vocabulary and Terminology | Vocabulary · Human anatomy · Recognition 6 | en | Easy | 40 | 30 | 0 |
+| wn-human-anatomy-hard-1 | Vocabulary and Terminology | Vocabulary · Human anatomy · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
+| wn-human-anatomy-hard-2 | Vocabulary and Terminology | Vocabulary · Human anatomy · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-human-anatomy-hard-3 | Vocabulary and Terminology | Vocabulary · Human anatomy · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
+| wn-human-anatomy-hard-4 | Vocabulary and Terminology | Vocabulary · Human anatomy · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
+| wn-human-anatomy-medium-1 | Vocabulary and Terminology | Vocabulary · Human anatomy · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
+| wn-human-anatomy-medium-2 | Vocabulary and Terminology | Vocabulary · Human anatomy · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-human-anatomy-medium-3 | Vocabulary and Terminology | Vocabulary · Human anatomy · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
+| wn-human-anatomy-medium-4 | Vocabulary and Terminology | Vocabulary · Human anatomy · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
+| wn-human-anatomy-medium-5 | Vocabulary and Terminology | Vocabulary · Human anatomy · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
+| wn-human-anatomy-medium-6 | Vocabulary and Terminology | Vocabulary · Human anatomy · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| wn-humanities-and-scholarship-easy-1 | Vocabulary and Terminology | Vocabulary · Humanities and scholarship · Recognition 1 | en | Easy | 33 | 25 | 0 |
+| wn-humanities-and-scholarship-easy-2 | Vocabulary and Terminology | Vocabulary · Humanities and scholarship · Recognition 2 | en | Easy | 32 | 24 | 0 |
+| wn-humanities-and-scholarship-hard-1 | Vocabulary and Terminology | Vocabulary · Humanities and scholarship · Three-way distinctions | en | Hard | 40 | 70 | 0.25 |
+| wn-humanities-and-scholarship-medium-1 | Vocabulary and Terminology | Vocabulary · Humanities and scholarship · Definitions in context 1 | en | Medium | 29 | 29 | 0 |
+| wn-humanities-and-scholarship-medium-2 | Vocabulary and Terminology | Vocabulary · Humanities and scholarship · Definitions in context 2 | en | Medium | 28 | 28 | 0 |
+| wn-information-management-easy-1 | Vocabulary and Terminology | Vocabulary · Information management · Recognition 1 | en | Easy | 30 | 23 | 0 |
+| wn-information-management-easy-2 | Vocabulary and Terminology | Vocabulary · Information management · Recognition 2 | en | Easy | 30 | 23 | 0 |
+| wn-information-management-hard-1 | Vocabulary and Terminology | Vocabulary · Information management · Three-way distinctions | en | Hard | 38 | 67 | 0.25 |
+| wn-information-management-medium-1 | Vocabulary and Terminology | Vocabulary · Information management · Definitions in context 1 | en | Medium | 27 | 27 | 0 |
+| wn-information-management-medium-2 | Vocabulary and Terminology | Vocabulary · Information management · Definitions in context 2 | en | Medium | 26 | 26 | 0 |
+| wn-language-studies-easy-1 | Vocabulary and Terminology | Vocabulary · Language studies · Recognition 1 | en | Easy | 37 | 28 | 0 |
+| wn-language-studies-easy-2 | Vocabulary and Terminology | Vocabulary · Language studies · Recognition 2 | en | Easy | 37 | 28 | 0 |
+| wn-language-studies-easy-3 | Vocabulary and Terminology | Vocabulary · Language studies · Recognition 3 | en | Easy | 36 | 27 | 0 |
+| wn-language-studies-hard-1 | Vocabulary and Terminology | Vocabulary · Language studies · Three-way distinctions 1 | en | Hard | 34 | 60 | 0.25 |
+| wn-language-studies-hard-2 | Vocabulary and Terminology | Vocabulary · Language studies · Three-way distinctions 2 | en | Hard | 34 | 60 | 0.25 |
+| wn-language-studies-medium-1 | Vocabulary and Terminology | Vocabulary · Language studies · Definitions in context 1 | en | Medium | 32 | 32 | 0 |
+| wn-language-studies-medium-2 | Vocabulary and Terminology | Vocabulary · Language studies · Definitions in context 2 | en | Medium | 32 | 32 | 0 |
+| wn-language-studies-medium-3 | Vocabulary and Terminology | Vocabulary · Language studies · Definitions in context 3 | en | Medium | 32 | 32 | 0 |
+| wn-living-systems-easy-1 | Vocabulary and Terminology | Vocabulary · Living systems · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-living-systems-easy-2 | Vocabulary and Terminology | Vocabulary · Living systems · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-living-systems-easy-3 | Vocabulary and Terminology | Vocabulary · Living systems · Recognition 3 | en | Easy | 40 | 30 | 0 |
+| wn-living-systems-easy-4 | Vocabulary and Terminology | Vocabulary · Living systems · Recognition 4 | en | Easy | 40 | 30 | 0 |
+| wn-living-systems-easy-5 | Vocabulary and Terminology | Vocabulary · Living systems · Recognition 5 | en | Easy | 40 | 30 | 0 |
+| wn-living-systems-easy-6 | Vocabulary and Terminology | Vocabulary · Living systems · Recognition 6 | en | Easy | 40 | 30 | 0 |
+| wn-living-systems-hard-1 | Vocabulary and Terminology | Vocabulary · Living systems · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
+| wn-living-systems-hard-2 | Vocabulary and Terminology | Vocabulary · Living systems · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-living-systems-hard-3 | Vocabulary and Terminology | Vocabulary · Living systems · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
+| wn-living-systems-hard-4 | Vocabulary and Terminology | Vocabulary · Living systems · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
+| wn-living-systems-medium-1 | Vocabulary and Terminology | Vocabulary · Living systems · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
+| wn-living-systems-medium-2 | Vocabulary and Terminology | Vocabulary · Living systems · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-living-systems-medium-3 | Vocabulary and Terminology | Vocabulary · Living systems · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
+| wn-living-systems-medium-4 | Vocabulary and Terminology | Vocabulary · Living systems · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
+| wn-living-systems-medium-5 | Vocabulary and Terminology | Vocabulary · Living systems · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
+| wn-living-systems-medium-6 | Vocabulary and Terminology | Vocabulary · Living systems · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| wn-mathematical-ideas-easy-1 | Vocabulary and Terminology | Vocabulary · Mathematical ideas · Recognition 1 | en | Easy | 32 | 24 | 0 |
+| wn-mathematical-ideas-easy-2 | Vocabulary and Terminology | Vocabulary · Mathematical ideas · Recognition 2 | en | Easy | 32 | 24 | 0 |
+| wn-mathematical-ideas-hard-1 | Vocabulary and Terminology | Vocabulary · Mathematical ideas · Three-way distinctions | en | Hard | 40 | 70 | 0.25 |
+| wn-mathematical-ideas-medium-1 | Vocabulary and Terminology | Vocabulary · Mathematical ideas · Definitions in context 1 | en | Medium | 28 | 28 | 0 |
+| wn-mathematical-ideas-medium-2 | Vocabulary and Terminology | Vocabulary · Mathematical ideas · Definitions in context 2 | en | Medium | 28 | 28 | 0 |
+| wn-measurements-and-units-easy-1 | Vocabulary and Terminology | Vocabulary · Measurements and units · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-measurements-and-units-easy-2 | Vocabulary and Terminology | Vocabulary · Measurements and units · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-measurements-and-units-easy-3 | Vocabulary and Terminology | Vocabulary · Measurements and units · Recognition 3 | en | Easy | 39 | 30 | 0 |
+| wn-measurements-and-units-easy-4 | Vocabulary and Terminology | Vocabulary · Measurements and units · Recognition 4 | en | Easy | 39 | 30 | 0 |
+| wn-measurements-and-units-hard-1 | Vocabulary and Terminology | Vocabulary · Measurements and units · Three-way distinctions 1 | en | Hard | 33 | 58 | 0.25 |
+| wn-measurements-and-units-hard-2 | Vocabulary and Terminology | Vocabulary · Measurements and units · Three-way distinctions 2 | en | Hard | 33 | 58 | 0.25 |
+| wn-measurements-and-units-hard-3 | Vocabulary and Terminology | Vocabulary · Measurements and units · Three-way distinctions 3 | en | Hard | 32 | 56 | 0.25 |
+| wn-measurements-and-units-medium-1 | Vocabulary and Terminology | Vocabulary · Measurements and units · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
+| wn-measurements-and-units-medium-2 | Vocabulary and Terminology | Vocabulary · Measurements and units · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-measurements-and-units-medium-3 | Vocabulary and Terminology | Vocabulary · Measurements and units · Definitions in context 3 | en | Medium | 34 | 34 | 0 |
+| wn-measurements-and-units-medium-4 | Vocabulary and Terminology | Vocabulary · Measurements and units · Definitions in context 4 | en | Medium | 34 | 34 | 0 |
+| wn-music-and-the-arts-easy-1 | Vocabulary and Terminology | Vocabulary · Music and the arts · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-music-and-the-arts-easy-2 | Vocabulary and Terminology | Vocabulary · Music and the arts · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-music-and-the-arts-easy-3 | Vocabulary and Terminology | Vocabulary · Music and the arts · Recognition 3 | en | Easy | 40 | 30 | 0 |
+| wn-music-and-the-arts-easy-4 | Vocabulary and Terminology | Vocabulary · Music and the arts · Recognition 4 | en | Easy | 40 | 30 | 0 |
+| wn-music-and-the-arts-hard-1 | Vocabulary and Terminology | Vocabulary · Music and the arts · Three-way distinctions 1 | en | Hard | 34 | 60 | 0.25 |
+| wn-music-and-the-arts-hard-2 | Vocabulary and Terminology | Vocabulary · Music and the arts · Three-way distinctions 2 | en | Hard | 33 | 58 | 0.25 |
+| wn-music-and-the-arts-hard-3 | Vocabulary and Terminology | Vocabulary · Music and the arts · Three-way distinctions 3 | en | Hard | 33 | 58 | 0.25 |
+| wn-music-and-the-arts-medium-1 | Vocabulary and Terminology | Vocabulary · Music and the arts · Definitions in context 1 | en | Medium | 36 | 36 | 0 |
+| wn-music-and-the-arts-medium-2 | Vocabulary and Terminology | Vocabulary · Music and the arts · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-music-and-the-arts-medium-3 | Vocabulary and Terminology | Vocabulary · Music and the arts · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
+| wn-music-and-the-arts-medium-4 | Vocabulary and Terminology | Vocabulary · Music and the arts · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
+| wn-objects-and-structures-easy-1 | Vocabulary and Terminology | Vocabulary · Objects and structures · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-objects-and-structures-easy-2 | Vocabulary and Terminology | Vocabulary · Objects and structures · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-objects-and-structures-easy-3 | Vocabulary and Terminology | Vocabulary · Objects and structures · Recognition 3 | en | Easy | 40 | 30 | 0 |
+| wn-objects-and-structures-easy-4 | Vocabulary and Terminology | Vocabulary · Objects and structures · Recognition 4 | en | Easy | 40 | 30 | 0 |
+| wn-objects-and-structures-easy-5 | Vocabulary and Terminology | Vocabulary · Objects and structures · Recognition 5 | en | Easy | 40 | 30 | 0 |
+| wn-objects-and-structures-easy-6 | Vocabulary and Terminology | Vocabulary · Objects and structures · Recognition 6 | en | Easy | 40 | 30 | 0 |
+| wn-objects-and-structures-hard-1 | Vocabulary and Terminology | Vocabulary · Objects and structures · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
+| wn-objects-and-structures-hard-2 | Vocabulary and Terminology | Vocabulary · Objects and structures · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-objects-and-structures-hard-3 | Vocabulary and Terminology | Vocabulary · Objects and structures · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
+| wn-objects-and-structures-hard-4 | Vocabulary and Terminology | Vocabulary · Objects and structures · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
+| wn-objects-and-structures-medium-1 | Vocabulary and Terminology | Vocabulary · Objects and structures · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
+| wn-objects-and-structures-medium-2 | Vocabulary and Terminology | Vocabulary · Objects and structures · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-objects-and-structures-medium-3 | Vocabulary and Terminology | Vocabulary · Objects and structures · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
+| wn-objects-and-structures-medium-4 | Vocabulary and Terminology | Vocabulary · Objects and structures · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
+| wn-objects-and-structures-medium-5 | Vocabulary and Terminology | Vocabulary · Objects and structures · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
+| wn-objects-and-structures-medium-6 | Vocabulary and Terminology | Vocabulary · Objects and structures · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| wn-people-and-environment-easy-1 | Vocabulary and Terminology | Vocabulary · People and environment · Recognition 1 | en | Easy | 35 | 27 | 0 |
+| wn-people-and-environment-easy-2 | Vocabulary and Terminology | Vocabulary · People and environment · Recognition 2 | en | Easy | 35 | 27 | 0 |
+| wn-people-and-environment-easy-3 | Vocabulary and Terminology | Vocabulary · People and environment · Recognition 3 | en | Easy | 35 | 27 | 0 |
+| wn-people-and-environment-easy-4 | Vocabulary and Terminology | Vocabulary · People and environment · Recognition 4 | en | Easy | 34 | 26 | 0 |
+| wn-people-and-environment-easy-5 | Vocabulary and Terminology | Vocabulary · People and environment · Recognition 5 | en | Easy | 34 | 26 | 0 |
+| wn-people-and-environment-easy-6 | Vocabulary and Terminology | Vocabulary · People and environment · Recognition 6 | en | Easy | 34 | 26 | 0 |
+| wn-people-and-environment-hard-1 | Vocabulary and Terminology | Vocabulary · People and environment · Three-way distinctions 1 | en | Hard | 33 | 58 | 0.25 |
+| wn-people-and-environment-hard-2 | Vocabulary and Terminology | Vocabulary · People and environment · Three-way distinctions 2 | en | Hard | 32 | 56 | 0.25 |
+| wn-people-and-environment-hard-3 | Vocabulary and Terminology | Vocabulary · People and environment · Three-way distinctions 3 | en | Hard | 32 | 56 | 0.25 |
+| wn-people-and-environment-hard-4 | Vocabulary and Terminology | Vocabulary · People and environment · Three-way distinctions 4 | en | Hard | 32 | 56 | 0.25 |
+| wn-people-and-environment-medium-1 | Vocabulary and Terminology | Vocabulary · People and environment · Definitions in context 1 | en | Medium | 37 | 37 | 0 |
+| wn-people-and-environment-medium-2 | Vocabulary and Terminology | Vocabulary · People and environment · Definitions in context 2 | en | Medium | 37 | 37 | 0 |
+| wn-people-and-environment-medium-3 | Vocabulary and Terminology | Vocabulary · People and environment · Definitions in context 3 | en | Medium | 36 | 36 | 0 |
+| wn-people-and-environment-medium-4 | Vocabulary and Terminology | Vocabulary · People and environment · Definitions in context 4 | en | Medium | 36 | 36 | 0 |
+| wn-people-and-environment-medium-5 | Vocabulary and Terminology | Vocabulary · People and environment · Definitions in context 5 | en | Medium | 36 | 36 | 0 |
+| wn-physical-geography-easy-1 | Vocabulary and Terminology | Vocabulary · Physical geography · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-physical-geography-easy-2 | Vocabulary and Terminology | Vocabulary · Physical geography · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-physical-geography-easy-3 | Vocabulary and Terminology | Vocabulary · Physical geography · Recognition 3 | en | Easy | 40 | 30 | 0 |
+| wn-physical-geography-easy-4 | Vocabulary and Terminology | Vocabulary · Physical geography · Recognition 4 | en | Easy | 40 | 30 | 0 |
+| wn-physical-geography-easy-5 | Vocabulary and Terminology | Vocabulary · Physical geography · Recognition 5 | en | Easy | 40 | 30 | 0 |
+| wn-physical-geography-easy-6 | Vocabulary and Terminology | Vocabulary · Physical geography · Recognition 6 | en | Easy | 40 | 30 | 0 |
+| wn-physical-geography-hard-1 | Vocabulary and Terminology | Vocabulary · Physical geography · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
+| wn-physical-geography-hard-2 | Vocabulary and Terminology | Vocabulary · Physical geography · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-physical-geography-hard-3 | Vocabulary and Terminology | Vocabulary · Physical geography · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
+| wn-physical-geography-hard-4 | Vocabulary and Terminology | Vocabulary · Physical geography · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
+| wn-physical-geography-medium-1 | Vocabulary and Terminology | Vocabulary · Physical geography · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
+| wn-physical-geography-medium-2 | Vocabulary and Terminology | Vocabulary · Physical geography · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-physical-geography-medium-3 | Vocabulary and Terminology | Vocabulary · Physical geography · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
+| wn-physical-geography-medium-4 | Vocabulary and Terminology | Vocabulary · Physical geography · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
+| wn-physical-geography-medium-5 | Vocabulary and Terminology | Vocabulary · Physical geography · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
+| wn-physical-geography-medium-6 | Vocabulary and Terminology | Vocabulary · Physical geography · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| wn-physics-easy-1 | Vocabulary and Terminology | Vocabulary · Physics · Recognition 1 | en | Easy | 37 | 28 | 0 |
+| wn-physics-easy-2 | Vocabulary and Terminology | Vocabulary · Physics · Recognition 2 | en | Easy | 37 | 28 | 0 |
+| wn-physics-easy-3 | Vocabulary and Terminology | Vocabulary · Physics · Recognition 3 | en | Easy | 37 | 28 | 0 |
+| wn-physics-easy-4 | Vocabulary and Terminology | Vocabulary · Physics · Recognition 4 | en | Easy | 37 | 28 | 0 |
+| wn-physics-hard-1 | Vocabulary and Terminology | Vocabulary · Physics · Three-way distinctions 1 | en | Hard | 31 | 55 | 0.25 |
+| wn-physics-hard-2 | Vocabulary and Terminology | Vocabulary · Physics · Three-way distinctions 2 | en | Hard | 31 | 55 | 0.25 |
+| wn-physics-hard-3 | Vocabulary and Terminology | Vocabulary · Physics · Three-way distinctions 3 | en | Hard | 30 | 53 | 0.25 |
+| wn-physics-medium-1 | Vocabulary and Terminology | Vocabulary · Physics · Definitions in context 1 | en | Medium | 33 | 33 | 0 |
+| wn-physics-medium-2 | Vocabulary and Terminology | Vocabulary · Physics · Definitions in context 2 | en | Medium | 32 | 32 | 0 |
+| wn-physics-medium-3 | Vocabulary and Terminology | Vocabulary · Physics · Definitions in context 3 | en | Medium | 32 | 32 | 0 |
+| wn-physics-medium-4 | Vocabulary and Terminology | Vocabulary · Physics · Definitions in context 4 | en | Medium | 32 | 32 | 0 |
+| wn-places-and-regions-easy-1 | Vocabulary and Terminology | Vocabulary · Places and regions · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-places-and-regions-easy-2 | Vocabulary and Terminology | Vocabulary · Places and regions · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-places-and-regions-easy-3 | Vocabulary and Terminology | Vocabulary · Places and regions · Recognition 3 | en | Easy | 40 | 30 | 0 |
+| wn-places-and-regions-easy-4 | Vocabulary and Terminology | Vocabulary · Places and regions · Recognition 4 | en | Easy | 40 | 30 | 0 |
+| wn-places-and-regions-easy-5 | Vocabulary and Terminology | Vocabulary · Places and regions · Recognition 5 | en | Easy | 40 | 30 | 0 |
+| wn-places-and-regions-easy-6 | Vocabulary and Terminology | Vocabulary · Places and regions · Recognition 6 | en | Easy | 40 | 30 | 0 |
+| wn-places-and-regions-hard-1 | Vocabulary and Terminology | Vocabulary · Places and regions · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
+| wn-places-and-regions-hard-2 | Vocabulary and Terminology | Vocabulary · Places and regions · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-places-and-regions-hard-3 | Vocabulary and Terminology | Vocabulary · Places and regions · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
+| wn-places-and-regions-hard-4 | Vocabulary and Terminology | Vocabulary · Places and regions · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
+| wn-places-and-regions-medium-1 | Vocabulary and Terminology | Vocabulary · Places and regions · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
+| wn-places-and-regions-medium-2 | Vocabulary and Terminology | Vocabulary · Places and regions · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-places-and-regions-medium-3 | Vocabulary and Terminology | Vocabulary · Places and regions · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
+| wn-places-and-regions-medium-4 | Vocabulary and Terminology | Vocabulary · Places and regions · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
+| wn-places-and-regions-medium-5 | Vocabulary and Terminology | Vocabulary · Places and regions · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
+| wn-places-and-regions-medium-6 | Vocabulary and Terminology | Vocabulary · Places and regions · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| wn-programming-concepts-easy-1 | Vocabulary and Terminology | Vocabulary · Programming concepts · Recognition 1 | en | Easy | 22 | 17 | 0 |
+| wn-programming-concepts-easy-2 | Vocabulary and Terminology | Vocabulary · Programming concepts · Recognition 2 | en | Easy | 22 | 17 | 0 |
+| wn-programming-concepts-hard-1 | Vocabulary and Terminology | Vocabulary · Programming concepts · Three-way distinctions | en | Hard | 27 | 48 | 0.25 |
+| wn-programming-concepts-medium-1 | Vocabulary and Terminology | Vocabulary · Programming concepts · Definitions in context | en | Medium | 38 | 38 | 0 |
+| wn-qualities-and-relationships-easy-1 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-qualities-and-relationships-easy-2 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-qualities-and-relationships-easy-3 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Recognition 3 | en | Easy | 40 | 30 | 0 |
+| wn-qualities-and-relationships-easy-4 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Recognition 4 | en | Easy | 40 | 30 | 0 |
+| wn-qualities-and-relationships-easy-5 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Recognition 5 | en | Easy | 40 | 30 | 0 |
+| wn-qualities-and-relationships-easy-6 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Recognition 6 | en | Easy | 40 | 30 | 0 |
+| wn-qualities-and-relationships-hard-1 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
+| wn-qualities-and-relationships-hard-2 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-qualities-and-relationships-hard-3 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
+| wn-qualities-and-relationships-hard-4 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
+| wn-qualities-and-relationships-medium-1 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
+| wn-qualities-and-relationships-medium-2 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-qualities-and-relationships-medium-3 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
+| wn-qualities-and-relationships-medium-4 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
+| wn-qualities-and-relationships-medium-5 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
+| wn-qualities-and-relationships-medium-6 | Vocabulary and Terminology | Vocabulary · Qualities and relationships · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| wn-statistical-concepts-medium-1 | Vocabulary and Terminology | Vocabulary · Statistical concepts · Definitions in context | en | Medium | 14 | 14 | 0 |
+| wn-teaching-and-learning-easy-1 | Vocabulary and Terminology | Vocabulary · Teaching and learning · Recognition 1 | en | Easy | 27 | 21 | 0 |
+| wn-teaching-and-learning-easy-2 | Vocabulary and Terminology | Vocabulary · Teaching and learning · Recognition 2 | en | Easy | 26 | 20 | 0 |
+| wn-teaching-and-learning-hard-1 | Vocabulary and Terminology | Vocabulary · Teaching and learning · Three-way distinctions | en | Hard | 33 | 58 | 0.25 |
+| wn-teaching-and-learning-medium-1 | Vocabulary and Terminology | Vocabulary · Teaching and learning · Definitions in context 1 | en | Medium | 24 | 24 | 0 |
+| wn-teaching-and-learning-medium-2 | Vocabulary and Terminology | Vocabulary · Teaching and learning · Definitions in context 2 | en | Medium | 23 | 23 | 0 |
+| wn-transport-and-machinery-easy-1 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Recognition 1 | en | Easy | 39 | 30 | 0 |
+| wn-transport-and-machinery-easy-2 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Recognition 2 | en | Easy | 39 | 30 | 0 |
+| wn-transport-and-machinery-easy-3 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Recognition 3 | en | Easy | 39 | 30 | 0 |
+| wn-transport-and-machinery-easy-4 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Recognition 4 | en | Easy | 39 | 30 | 0 |
+| wn-transport-and-machinery-easy-5 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Recognition 5 | en | Easy | 38 | 29 | 0 |
+| wn-transport-and-machinery-easy-6 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Recognition 6 | en | Easy | 38 | 29 | 0 |
+| wn-transport-and-machinery-hard-1 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Three-way distinctions 1 | en | Hard | 37 | 65 | 0.25 |
+| wn-transport-and-machinery-hard-2 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Three-way distinctions 2 | en | Hard | 36 | 63 | 0.25 |
+| wn-transport-and-machinery-hard-3 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Three-way distinctions 3 | en | Hard | 36 | 63 | 0.25 |
+| wn-transport-and-machinery-hard-4 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Three-way distinctions 4 | en | Hard | 36 | 63 | 0.25 |
+| wn-transport-and-machinery-medium-1 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Definitions in context 1 | en | Medium | 34 | 34 | 0 |
+| wn-transport-and-machinery-medium-2 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Definitions in context 2 | en | Medium | 34 | 34 | 0 |
+| wn-transport-and-machinery-medium-3 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Definitions in context 3 | en | Medium | 34 | 34 | 0 |
+| wn-transport-and-machinery-medium-4 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Definitions in context 4 | en | Medium | 34 | 34 | 0 |
+| wn-transport-and-machinery-medium-5 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Definitions in context 5 | en | Medium | 33 | 33 | 0 |
+| wn-transport-and-machinery-medium-6 | Vocabulary and Terminology | Vocabulary · Transport and machinery · Definitions in context 6 | en | Medium | 33 | 33 | 0 |
+| wn-words-and-communication-easy-1 | Vocabulary and Terminology | Vocabulary · Words and communication · Recognition 1 | en | Easy | 40 | 30 | 0 |
+| wn-words-and-communication-easy-2 | Vocabulary and Terminology | Vocabulary · Words and communication · Recognition 2 | en | Easy | 40 | 30 | 0 |
+| wn-words-and-communication-easy-3 | Vocabulary and Terminology | Vocabulary · Words and communication · Recognition 3 | en | Easy | 40 | 30 | 0 |
+| wn-words-and-communication-easy-4 | Vocabulary and Terminology | Vocabulary · Words and communication · Recognition 4 | en | Easy | 40 | 30 | 0 |
+| wn-words-and-communication-easy-5 | Vocabulary and Terminology | Vocabulary · Words and communication · Recognition 5 | en | Easy | 40 | 30 | 0 |
+| wn-words-and-communication-easy-6 | Vocabulary and Terminology | Vocabulary · Words and communication · Recognition 6 | en | Easy | 40 | 30 | 0 |
+| wn-words-and-communication-hard-1 | Vocabulary and Terminology | Vocabulary · Words and communication · Three-way distinctions 1 | en | Hard | 38 | 67 | 0.25 |
+| wn-words-and-communication-hard-2 | Vocabulary and Terminology | Vocabulary · Words and communication · Three-way distinctions 2 | en | Hard | 38 | 67 | 0.25 |
+| wn-words-and-communication-hard-3 | Vocabulary and Terminology | Vocabulary · Words and communication · Three-way distinctions 3 | en | Hard | 37 | 65 | 0.25 |
+| wn-words-and-communication-hard-4 | Vocabulary and Terminology | Vocabulary · Words and communication · Three-way distinctions 4 | en | Hard | 37 | 65 | 0.25 |
+| wn-words-and-communication-medium-1 | Vocabulary and Terminology | Vocabulary · Words and communication · Definitions in context 1 | en | Medium | 35 | 35 | 0 |
+| wn-words-and-communication-medium-2 | Vocabulary and Terminology | Vocabulary · Words and communication · Definitions in context 2 | en | Medium | 35 | 35 | 0 |
+| wn-words-and-communication-medium-3 | Vocabulary and Terminology | Vocabulary · Words and communication · Definitions in context 3 | en | Medium | 35 | 35 | 0 |
+| wn-words-and-communication-medium-4 | Vocabulary and Terminology | Vocabulary · Words and communication · Definitions in context 4 | en | Medium | 35 | 35 | 0 |
+| wn-words-and-communication-medium-5 | Vocabulary and Terminology | Vocabulary · Words and communication · Definitions in context 5 | en | Medium | 35 | 35 | 0 |
+| wn-words-and-communication-medium-6 | Vocabulary and Terminology | Vocabulary · Words and communication · Definitions in context 6 | en | Medium | 35 | 35 | 0 |
+| wn-work-and-organisations-easy-1 | Vocabulary and Terminology | Vocabulary · Work and organisations · Recognition 1 | en | Easy | 37 | 28 | 0 |
+| wn-work-and-organisations-easy-2 | Vocabulary and Terminology | Vocabulary · Work and organisations · Recognition 2 | en | Easy | 37 | 28 | 0 |
+| wn-work-and-organisations-easy-3 | Vocabulary and Terminology | Vocabulary · Work and organisations · Recognition 3 | en | Easy | 37 | 28 | 0 |
+| wn-work-and-organisations-easy-4 | Vocabulary and Terminology | Vocabulary · Work and organisations · Recognition 4 | en | Easy | 37 | 28 | 0 |
+| wn-work-and-organisations-easy-5 | Vocabulary and Terminology | Vocabulary · Work and organisations · Recognition 5 | en | Easy | 37 | 28 | 0 |
+| wn-work-and-organisations-easy-6 | Vocabulary and Terminology | Vocabulary · Work and organisations · Recognition 6 | en | Easy | 37 | 28 | 0 |
+| wn-work-and-organisations-hard-1 | Vocabulary and Terminology | Vocabulary · Work and organisations · Three-way distinctions 1 | en | Hard | 35 | 62 | 0.25 |
+| wn-work-and-organisations-hard-2 | Vocabulary and Terminology | Vocabulary · Work and organisations · Three-way distinctions 2 | en | Hard | 35 | 62 | 0.25 |
+| wn-work-and-organisations-hard-3 | Vocabulary and Terminology | Vocabulary · Work and organisations · Three-way distinctions 3 | en | Hard | 35 | 62 | 0.25 |
+| wn-work-and-organisations-hard-4 | Vocabulary and Terminology | Vocabulary · Work and organisations · Three-way distinctions 4 | en | Hard | 34 | 60 | 0.25 |
+| wn-work-and-organisations-medium-1 | Vocabulary and Terminology | Vocabulary · Work and organisations · Definitions in context 1 | en | Medium | 39 | 39 | 0 |
+| wn-work-and-organisations-medium-2 | Vocabulary and Terminology | Vocabulary · Work and organisations · Definitions in context 2 | en | Medium | 39 | 39 | 0 |
+| wn-work-and-organisations-medium-3 | Vocabulary and Terminology | Vocabulary · Work and organisations · Definitions in context 3 | en | Medium | 39 | 39 | 0 |
+| wn-work-and-organisations-medium-4 | Vocabulary and Terminology | Vocabulary · Work and organisations · Definitions in context 4 | en | Medium | 39 | 39 | 0 |
+| wn-work-and-organisations-medium-5 | Vocabulary and Terminology | Vocabulary · Work and organisations · Definitions in context 5 | en | Medium | 38 | 38 | 0 |
