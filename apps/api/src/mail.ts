@@ -1,5 +1,38 @@
 import { local, sql, type C, type Env } from "./core";
 import { digest, random } from "./security";
+export function mailReady(env: Env) {
+  return (
+    local(env) ||
+    (env.MODE === "production" &&
+      /^[a-f0-9]{64}$/.test(env.QT_MAIL_KEY ?? "") &&
+      /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(
+        env.QT_MAIL_URL ?? "",
+      ))
+  );
+}
+async function sign(key: string, data: string) {
+  const enc = new TextEncoder();
+  const k = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(key),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  return Array.from(
+    new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(data))),
+    (b) => b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+export const otpDigest = (env: Env, address: string, code: string) =>
+  sign(env.RATE_SECRET, "verify-otp:" + address + ":" + code);
+function otp() {
+  let n: number;
+  do {
+    n = crypto.getRandomValues(new Uint32Array(1))[0]!;
+  } while (n >= 4294000000);
+  return String(n % 1000000).padStart(6, "0");
+}
 type Message = { to: string; subject: string; text: string };
 export async function deliver(env: Env, message: Message) {
   let response: Response;
@@ -23,19 +56,30 @@ export async function deliver(env: Env, message: Message) {
       ? await env.LOCAL_MAIL.fetch(request)
       : await fetch(request);
   } else {
-    if (env.MODE !== "production" || !env.BREVO_KEY || !env.FROM_EMAIL)
-      throw Error("Mail adapter unavailable");
-    response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    if (!mailReady(env)) throw Error("Mail adapter unavailable");
+    const timestamp = Math.floor(Date.now() / 1000),
+      nonce = crypto.randomUUID(),
+      payload = JSON.stringify(message);
+    const signature = await sign(
+      env.QT_MAIL_KEY!,
+      "v1." + timestamp + "." + nonce + "." + payload,
+    );
+    const signal = AbortSignal.timeout(20000);
+    response = await fetch(env.QT_MAIL_URL!, {
       method: "POST",
       redirect: "manual",
-      headers: { "api-key": env.BREVO_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sender: { email: env.FROM_EMAIL },
-        to: [{ email: message.to }],
-        subject: message.subject,
-        textContent: message.text,
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ timestamp, nonce, payload, signature }),
+      signal,
     });
+    if ([302, 303].includes(response.status)) {
+      const dest = new URL(response.headers.get("location") ?? "");
+      if (dest.origin !== "https://script.googleusercontent.com")
+        throw Error("Invalid mail redirect");
+      response = await fetch(dest, { redirect: "manual", signal });
+    }
+    if (!response.ok || (await response.json<{ ok: boolean }>()).ok !== true)
+      throw Error("Mail rejected");
   }
   if (!response.ok) throw Error("Mail delivery failed");
 }
@@ -46,8 +90,9 @@ export async function sendLink(
   staffOnly = false,
 ) {
   const verify = purpose === "verify",
-    raw = random(),
-    hash = await digest(raw);
+    useCode = verify && !local(c.env),
+    raw = useCode ? otp() : random(),
+    hash = useCode ? await otpDigest(c.env, address, raw) : await digest(raw);
   const row = await sql(
     c,
     `INSERT INTO tokens(user_id,purpose,digest,expires_at)
@@ -56,7 +101,7 @@ export async function sendLink(
  WHERE tokens.created_at<=unixepoch()-60 RETURNING user_id`,
     purpose,
     hash,
-    verify ? 86400 : 900,
+    useCode ? 600 : verify ? 86400 : 900,
     address,
     purpose,
     +staffOnly,
@@ -68,11 +113,19 @@ export async function sendLink(
       subject: verify
         ? "Verify your QuizTantra email"
         : "Reset your QuizTantra password",
-      text:
-        c.env.ORIGIN +
-        (verify ? "/verify-email" : "/reset-password") +
-        "#" +
-        raw,
+      text: useCode
+        ? "Your verification code is " +
+          raw +
+          ". It expires in 10 minutes.\n\nEnter it with your registration password at " +
+          c.env.ORIGIN +
+          "/verify-email"
+        : (local(c.env)
+            ? ""
+            : "Use this single-use link within 15 minutes to choose a new password. If you did not request this, ignore this email.\n\n") +
+          c.env.ORIGIN +
+          (verify ? "/verify-email" : "/reset-password") +
+          "#" +
+          raw,
     });
   } catch {
     await c.env.DB.batch([

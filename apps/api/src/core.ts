@@ -13,8 +13,8 @@ export type Env = {
   MODE: string;
   ORIGIN: string;
   MAIL_KEY?: string;
-  BREVO_KEY?: string;
-  FROM_EMAIL?: string;
+  QT_MAIL_KEY?: string;
+  QT_MAIL_URL?: string;
   TOTP_KEY?: string;
   RATE_SECRET: string;
   LOCAL_MAIL?: Fetcher;
@@ -133,11 +133,11 @@ export async function limit(
     const message = scope.startsWith("failed-email")
       ? "Several sign-in attempts failed. You can reset your password or wait."
       : scope === "register" || scope === "/resend"
-        ? "Check your inbox and spam folder for a verification link."
+        ? "Check your inbox and spam folder for verification instructions."
         : scope === "/reset-request"
           ? "Check your inbox and spam folder for a reset link."
           : scope === "verify"
-            ? "Check your registration password or request a new verification link."
+            ? "Check your registration password or request a new verification message."
             : "This action is temporarily limited.";
     refuse(429, message);
   }

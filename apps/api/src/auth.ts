@@ -22,7 +22,7 @@ import {
   type C,
 } from "./core";
 import { digest } from "./security";
-import { notify, sendLink } from "./mail";
+import { notify, sendLink, otpDigest } from "./mail";
 import { authBurst, checkLogin, registration } from "./auth-limits";
 const auth = new Hono<App>();
 for (const action of [
@@ -134,25 +134,40 @@ for (const path of ["/resend", "/reset-request"] as const) {
 auth.post("/verify", async (c) => {
   const data = await body(
     c,
-    z.strictObject({ token, password: existingPassword }),
+    z.union([
+      z.strictObject({ token, password: existingPassword }),
+      z.strictObject({
+        email,
+        code: z.string().regex(/^[0-9]{6}$/),
+        password: existingPassword,
+      }),
+    ]),
   );
-  const hash = await digest(data.token);
+  const bad = () =>
+    refuse(400, "Check your code and password or request a new code.");
+  if ("code" in data) await limit(c, "verify-otp", data.email, 6, 600);
+  const hash =
+    "code" in data
+      ? await otpDigest(c.env, data.email, data.code)
+      : await digest(data.token);
   const stored = await sql(
     c,
     "SELECT encoded FROM credentials JOIN tokens USING(user_id) WHERE digest=? AND purpose='verify' AND expires_at>unixepoch()",
     hash,
   ).first<string>("encoded");
-  if (!stored) invalid();
+  if (!stored) return "code" in data ? bad() : invalid();
   await limit(c, "verify", hash, 6);
-  if (!(await hashes(c).matches(data.password, stored!)))
+  if (!(await hashes(c).matches(data.password, stored!))) {
+    if ("code" in data) return bad();
     refuse(400, "Check the registration password or request a new link.");
+  }
   const result = await sql(
     c,
     `UPDATE users SET verified_at=unixepoch() WHERE status='active' AND verified_at IS NULL AND id IN
  (SELECT user_id FROM tokens WHERE digest=? AND purpose='verify' AND expires_at>unixepoch())`,
     hash,
   ).run();
-  if (!result.meta.changes) invalid();
+  if (!result.meta.changes) return "code" in data ? bad() : invalid();
   return ok(c);
 });
 auth.post("/reset-policy", async (c) => {

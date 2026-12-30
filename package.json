@@ -18,7 +18,7 @@
     "db:migrate": "node scripts/local.mjs migrate",
     "admin:migrate-owner": "node scripts/local.mjs migrate-owner",
     "admin:bootstrap": "node scripts/local.mjs bootstrap",
-    "integration": "node apps/api/tests/content.mjs && node apps/api/tests/integration.mjs && node apps/api/tests/studio.mjs && node apps/api/tests/live.mjs && node apps/api/tests/ai.mjs && node apps/api/tests/arena.mjs && node apps/api/tests/staff.mjs",
+    "integration": "node apps/api/tests/content.mjs && node apps/api/tests/integration.mjs && node apps/api/tests/google-mail.mjs && node apps/api/tests/studio.mjs && node apps/api/tests/live.mjs && node apps/api/tests/ai.mjs && node apps/api/tests/arena.mjs && node apps/api/tests/staff.mjs",
     "test:ai": "node apps/api/tests/ai-browser.mjs",
     "test:arcade":"node apps/api/tests/arcade-browser.mjs",
     "test:arena":"node apps/api/tests/arena-browser.mjs",

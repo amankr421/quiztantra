@@ -36,7 +36,7 @@ const pages = {
   ],
   "/reset-password": ["Choose a new password", "reset", "Reset password"],
   "/verify-email": ["Verify your email", "verify", "Verify email"],
-  "/resend": ["Request verification", "resend", "Send verification link"],
+  "/resend": ["Request verification", "resend", "Resend verification"],
 } as const;
 type Fields = {
   code?: string;
@@ -69,14 +69,20 @@ export default function Auth() {
         .then((r) => setAdmin(r.admin))
         .catch(() => {});
   }, [reset, secret]);
-  const missing = (verify || reset) && !secret;
+  const byCode = verify && !secret;
+  const missing = reset && !secret;
   const {
     register,
     handleSubmit,
     watch,
     reset: clear,
     formState: { errors, isSubmitting },
-  } = useForm<Fields>();
+  } = useForm<Fields>({
+    defaultValues:
+      byCode && typeof state?.address === "string"
+        ? { email: state.address }
+        : {},
+  });
   const [problem, setError] = useState<unknown>(),
     [success, setSuccess] = useState("");
   const pending = useRef(false);
@@ -114,7 +120,7 @@ export default function Auth() {
       await api("auth/" + action, {
         ...values,
         ...(staffRequest ? { staffOnly: true } : {}),
-        ...(verify || reset ? { token: secret } : {}),
+        ...((verify && !byCode) || reset ? { token: secret } : {}),
       });
       if (login) {
         const u = await refresh();
@@ -130,12 +136,19 @@ export default function Auth() {
         );
         return;
       }
+      if (hosted && (signup || action === "resend")) {
+        nav("/verify-email", {
+          replace: true,
+          state: { address: values.email },
+        });
+        return;
+      }
       clear();
       setSuccess(
         verify
           ? "Email verified. You can now sign in."
           : reset
-            ? "Password updated. Sign in again. If you have not verified your email, request a new verification link."
+            ? "Password updated. Sign in again. If you have not verified your email, request a new verification message."
             : action === "reset-request"
               ? "If this address is registered, check your email for a reset link."
               : "If eligible, check your email for a verification link. Allow a minute before resending.",
@@ -166,8 +179,9 @@ export default function Auth() {
       )}
       {verify && (
         <p>
-          Use the password you chose during registration to confirm this
-          address.
+          {byCode
+            ? "Enter the six-digit code sent to your email and your registration password. Codes expire in 10 minutes. Check spam and allow a minute before resending."
+            : "Use the password you chose during registration to confirm this address."}
         </p>
       )}
       {!emailEnabled &&
@@ -194,7 +208,7 @@ export default function Auth() {
               />
             </label>
           )}
-          {!reset && !verify && (
+          {!reset && (!verify || byCode) && (
             <label>
               Email address
               <Input
@@ -204,6 +218,20 @@ export default function Auth() {
                   validate: (v) =>
                     z.email().safeParse(v.trim()).success ||
                     "Enter a valid email address.",
+                })}
+              />
+            </label>
+          )}
+          {byCode && (
+            <label>
+              Verification code
+              <Input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                {...register("code", {
+                  validate: (v) =>
+                    /^[0-9]{6}$/.test(v ?? "") || "Enter the six-digit code.",
                 })}
               />
             </label>
@@ -291,6 +319,9 @@ export default function Auth() {
         {login && <Link to="/register">Create account</Link>}
         {!admin && action !== "reset-request" && (
           <Link to="/forgot-password">Forgot password?</Link>
+        )}
+        {hosted && login && (
+          <Link to="/verify-email">Enter verification code</Link>
         )}
         {!admin && !staffRequest && action !== "resend" && (
           <Link to="/resend">Resend verification</Link>

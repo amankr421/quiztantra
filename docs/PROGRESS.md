@@ -1,5 +1,9 @@
 # Phase record
 
+## Production mail follow-up
+
+Replaced the unconfigured Brevo adapter with signed Google Apps Script delivery. Isolated workerd and simulated MailApp tests cover OTP expiry, concurrent use, recovery, replay rejection and low quota. Live mail, owner MFA enrollment and publication require separate verification. See [operations](PRODUCTION.md).
+
 ## Initial Cloudflare release · Limited public availability
 
 Phase 11 was approved and pushed. The owner moved initial free deployment ahead of later phases and deferred Brevo. [Production operations](PRODUCTION.md) documents the single Worker and Static Assets release, new isolated D1, four Durable Objects, private deployment configuration and GitHub Actions. Verified 615 matching staged revisions, 607 eligible papers containing 16,454 questions and eight holds containing 243. Staging alone does not publish. At the initial live check the catalog contained zero releases. Owner MFA, publication, signed-in verification and CI credentials must be checked separately. Keep production identities and content separate from local development. No custom ML or Phase 12.

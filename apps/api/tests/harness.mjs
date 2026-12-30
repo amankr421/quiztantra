@@ -8,15 +8,21 @@ export async function setup(
   httpsFixture = false,
   ai,
   daily = "200",
+  outboundService,
+  mailKey = randomUUID().replaceAll("-", "").repeat(2),
 ) {
   const inbox = [];
   const mf = await runtime("apps/api/src/index.ts", {
+    ...(outboundService ? { outboundService } : {}),
     d1Databases: ["DB"],
     bindings: {
       MODE: mode,
       ORIGIN: httpsFixture ? "https://fixture.invalid" : origin,
       ...(httpsFixture === true
-        ? { BREVO_KEY: randomUUID(), FROM_EMAIL: "test@example.test" }
+        ? {
+            QT_MAIL_KEY: mailKey,
+            QT_MAIL_URL: "https://script.google.com/macros/s/test/exec",
+          }
         : {}),
       TOTP_KEY: randomUUID() + randomUUID(),
       RATE_SECRET: randomUUID(),

@@ -1,3 +1,4 @@
+import { mailReady } from "./mail";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { Failure, limit, local, lookup, ok, refuse, type App } from "./core";
@@ -91,7 +92,7 @@ app.use("*", async (c, next) => {
     if (c.req.header("Content-Type")?.split(";")[0] !== "application/json")
       refuse(415, "JSON required.");
   }
-  const emailEnabled = local(c.env) || !!(c.env.BREVO_KEY && c.env.FROM_EMAIL);
+  const emailEnabled = mailReady(c.env);
   if (c.req.path === "/api/v1/capabilities" && c.req.method === "GET")
     return ok(c, { emailEnabled });
   if (
