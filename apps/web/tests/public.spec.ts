@@ -164,6 +164,7 @@ test("code validation stays local", async ({ page }) => {
     await page.getByLabel("Exam code").fill(code);
     await submit.click();
     await expect(page.getByRole("alert")).toContainText("six digits");
+    await expect(submit).toBeEnabled();
   }
   await page.getByLabel("Exam code").fill("001234");
   await page.getByLabel("Exam code").press("Enter");

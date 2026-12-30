@@ -83,7 +83,7 @@ try {
     const t = Date.now();
     await click("Generate questions");
     if (size === 100) {
-      await p.getByText(/Local model unavailable/).waitFor({ timeout: 120000 });
+      await p.getByText(/Generation unavailable/).waitFor({ timeout: 120000 });
       await p.reload();
       await click("History");
       await click("Reopen");
