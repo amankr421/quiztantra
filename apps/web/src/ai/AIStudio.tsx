@@ -22,6 +22,7 @@ import {
 import "../studio/studio.css";
 import "./ai.css";
 
+const hosted = import.meta.env.VITE_RELEASE === "production";
 export default function AIStudio() {
   const user = useSession();
   if (user.isPending) return <Loading />;
@@ -30,8 +31,10 @@ export default function AIStudio() {
       <section className="wrap page studio">
         <h1>AI Studio</h1>
         <p>
-          Create a reviewable quiz from a topic, notes or a document. Generation
-          runs locally.
+          Create a reviewable quiz from a topic, notes or a document.{" "}
+          {hosted
+            ? "Generation uses Cloudflare Workers AI with your consent."
+            : "Generation runs locally."}
         </p>
         <Link to="/login">Sign in to generate a quiz</Link>
       </section>
@@ -154,7 +157,7 @@ function Workspace({ uid }: { uid: string }) {
       (config.method !== "Topic" && !source.trim())
     )
       throw Error(
-        "Enter a title, subject and any required material. Confirm local processing.",
+        "Enter a title, subject and any required material. Confirm processing.",
       );
     if (
       index !== undefined &&
@@ -190,6 +193,7 @@ function Workspace({ uid }: { uid: string }) {
           source: config.method === "Topic" ? "" : source,
           instructions,
           consent,
+          processing: hosted ? "cloudflare" : "local",
         });
       d = result.draft;
       show(d);
@@ -309,8 +313,8 @@ function Workspace({ uid }: { uid: string }) {
         </Button>
       </div>
       <small>
-        Local model · {info.model} · {info.used} / {info.quota} requests today ·
-        Resets at 00:00 UTC
+        {hosted ? "Workers AI" : "Local model"} · {info.model} · {info.used} /{" "}
+        {info.quota} requests today · Resets at 00:00 UTC
       </small>
       {summary.error && (
         <Notice urgent>
@@ -523,7 +527,9 @@ function Workspace({ uid }: { uid: string }) {
                 checked={consent}
                 onChange={(e) => accept(e.target.checked)}
               />
-              Use the local model. No external processing.
+              {hosted
+                ? "I agree to send my topic, instructions, relevant text excerpts and recent question titles in this draft to Cloudflare Workers AI. I have permission to use this material and have removed personal data."
+                : "Use the local model. No external processing."}
             </label>
             <p>
               History stores quiz settings and draft questions. Original files,
@@ -561,8 +567,9 @@ function Workspace({ uid }: { uid: string }) {
             )}
           </div>
           <small>
-            One request per question. Invalid responses retry once. Local
-            generation can take a minute or more per item.
+            One request per question. Invalid responses retry once. Each call
+            counts toward your daily limit. AI generation can take a minute or
+            more per item.
           </small>
         </>
       )}

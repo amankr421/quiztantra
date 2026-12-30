@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Initial free deployment
+
+Use a single workers.dev origin for Vite assets and Worker API routes, preserving host-only cookies, passkeys, CSRF, room sockets and exact origin checks. The local configuration remains separate. D1 materializes official discovery labels at publication and invalidates them on revocation. Access, status and availability checks run at read time. Deployments do not replace databases or publish content. Brevo absence disables delivery flows. Initial owner identity requires independent verified GitHub email proof, local Cloudflare authorization, fresh password and the existing MFA invitation. Hosted AI requires opt-in to Workers AI, bounded input and output, atomic usage reservations and explicit account and global caps. No model training.
+
 ## Phase 11 · Private learning records
 
 Derive learning evidence from the student's existing session snapshots and original marking rubric. Use the authenticated Worker to authorize each read and recheck release before grading an independent revision. Keep one revision reference per session and presentation position so shuffled responses and repeated questions retain their own context. Use conditional card versions and D1 batches for retry history. Keep gaming rewards separate from academic denominators. Calculate local calendar periods with IANA time zones and fixed elapsed intervals for revision. Reports are browser downloads with no public report endpoint. No additional provider, model or dependency.

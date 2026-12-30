@@ -15,7 +15,7 @@ export async function setup(
     bindings: {
       MODE: mode,
       ORIGIN: httpsFixture ? "https://fixture.invalid" : origin,
-      ...(httpsFixture
+      ...(httpsFixture === true
         ? { BREVO_KEY: randomUUID(), FROM_EMAIL: "test@example.test" }
         : {}),
       TOTP_KEY: randomUUID() + randomUUID(),
@@ -61,6 +61,7 @@ export async function setup(
     "0015_languages.sql",
     "0016_curriculum.sql",
     "0017_learning.sql",
+    "0018_discovery.sql",
   ]) {
     const migration = readFileSync("database/migrations/" + file, "utf8");
     const statements = migration

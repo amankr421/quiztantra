@@ -28,6 +28,8 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .cache/
+wrangler.release.generated.json
+apps/web/dist-release/
 machine-learning/datasets/*
 !machine-learning/datasets/.gitkeep
 !machine-learning/datasets/README.md

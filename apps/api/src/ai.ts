@@ -57,8 +57,8 @@ async function read(c: C, id: string, version?: number): Promise<Draft> {
   };
 }
 app.use("*", async (c, next) => {
-  if (!local(c.env))
-    return refuse(403, "AI Studio is only enabled for local development.");
+  if (!local(c.env) && !c.env.AI)
+    return refuse(503, "AI Studio is unavailable.");
   const uid = owner(c);
   if (!c.get("user")?.verified) refuse(403, "Verify your account first.");
   if (c.req.method === "POST")
@@ -138,6 +138,9 @@ app.post("/generate", async (c) => {
       source: z.string().trim().max(24000),
       instructions: z.string().trim().max(600),
       consent: z.literal(true),
+      processing: local(c.env)
+        ? z.literal("local").optional()
+        : z.literal("cloudflare"),
     }),
   );
   const d = await read(c, p.id, p.version),
@@ -228,7 +231,7 @@ app.post("/generate", async (c) => {
       p.instructions,
       prior,
       d.version,
-      previous.results.map((r) => r.title),
+      local(c.env) ? previous.results.map((r) => r.title) : [],
     );
     const doc = prepared.parse(await engine.generate(prepared.request));
     const hash = await fp(doc);
@@ -266,7 +269,7 @@ app.post("/generate", async (c) => {
       e instanceof InvalidOutput
         ? (e.message || "The model returned invalid output.") +
           " Saved questions are intact. Continue to retry."
-        : "Local model unavailable, busy or timed out. Check the model installation and retry.";
+        : "Generation unavailable. Try later.";
   }
   const status = error
     ? d.items.length

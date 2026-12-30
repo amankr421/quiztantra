@@ -1,5 +1,9 @@
 name: Web and Worker checks
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -25,3 +29,38 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       - run: npm run test:accounts
+  release:
+    needs: check
+    if: github.repository == 'amankr421/quiztantra' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: quiztantra-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build -w apps/web -- --outDir dist-release
+        env:
+          VITE_RELEASE: production
+      - name: Deploy verified main without database changes
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          QT_D1_ID: ${{ secrets.QT_D1_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing production deploy credential"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$QT_D1_ID" || exit 1
+          test "$(git ls-remote https://github.com/amankr421/quiztantra.git refs/heads/main | cut -f1)" = "$GITHUB_SHA" || exit 1
+          node scripts/cloudflare.mjs deploy
+      - name: Verify public site and API
+        run: |
+          for path in / /api/v1/health /api/v1/capabilities /api/v1/studio/discover; do
+            curl --fail --silent --show-error --retry 3 --max-time 30 "https://quiztantra.aman06052004.workers.dev$path" -o /dev/null
+          done

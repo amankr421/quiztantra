@@ -72,8 +72,8 @@ app.use("*", async (c, next) => {
     !local(c.env) &&
     (c.env.MODE !== "production" ||
       !origin?.startsWith("https://") ||
-      !c.env.BREVO_KEY ||
-      !c.env.FROM_EMAIL)
+      !c.env.RATE_SECRET ||
+      !c.env.TOTP_KEY)
   )
     refuse(503, "Service is not configured.");
   if (
@@ -91,6 +91,21 @@ app.use("*", async (c, next) => {
     if (c.req.header("Content-Type")?.split(";")[0] !== "application/json")
       refuse(415, "JSON required.");
   }
+  const emailEnabled = local(c.env) || !!(c.env.BREVO_KEY && c.env.FROM_EMAIL);
+  if (c.req.path === "/api/v1/capabilities" && c.req.method === "GET")
+    return ok(c, { emailEnabled });
+  if (
+    !emailEnabled &&
+    [
+      "/api/v1/auth/register",
+      "/api/v1/auth/resend",
+      "/api/v1/auth/reset-request",
+    ].includes(c.req.path.replace(/\/$/, ""))
+  )
+    refuse(
+      503,
+      "Registration and email recovery are temporarily unavailable. Existing verified accounts can still sign in.",
+    );
   const user = await lookup(c);
   c.set("user", user);
   if (write && user && c.req.header("X-CSRF") !== user.csrf)

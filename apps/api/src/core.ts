@@ -19,6 +19,7 @@ export type Env = {
   RATE_SECRET: string;
   LOCAL_MAIL?: Fetcher;
   LOCAL_AI?: Fetcher;
+  AI?: Ai;
   AI_MODEL?: string;
   AI_DAILY?: string;
   AI_GLOBAL?: string;

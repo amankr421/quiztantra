@@ -246,9 +246,15 @@ export async function providerInfo(c: C) {
       available = false;
     }
   return {
-    provider: "Local llama.cpp",
+    provider: local(c.env) ? "Local llama.cpp" : "Cloudflare Workers AI",
     model: model(c),
-    model_file: available ? "Available" : "Unavailable or unconfirmed",
+    model_file: !local(c.env)
+      ? c.env.AI
+        ? "Binding configured"
+        : "Unavailable"
+      : available
+        ? "Available"
+        : "Unavailable or unconfirmed",
     generation: p.ai ? "Enabled" : "Paused",
     per_user: p.quota,
     global_daily: p.globalLimit,

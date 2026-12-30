@@ -40,15 +40,13 @@ export async function discover(c: C) {
     `SELECT r.id, t.id category, t.name,
  json_extract(v.doc,'$.title') title,json_extract(v.doc,'$.difficulty') difficulty,
  json_extract(v.doc,'$.duration') minutes,json_array_length(v.doc,'$.items') questions,
- CASE WHEN count(distinct b.content_language)=1 THEN min(b.content_language) ELSE 'mixed' END language,
- json_group_array(DISTINCT CASE WHEN p.id IS NOT NULL THEN json_extract(b.doc,'$.tags') END) labels
+ dl.language, CASE WHEN p.id IS NULL THEN '[null]' ELSE dl.tags END labels
  FROM releases r JOIN works w ON w.id=r.work JOIN users u ON u.id=w.owner
  JOIN revisions v ON v.work=r.work AND v.version=r.version
  LEFT JOIN content_packs p ON p.published_work=w.id JOIN taxonomy t ON t.id=json_extract(v.doc,'$.category')
- JOIN official_tests ot ON ot.work=w.id JOIN official_bank b ON b.id=ot.source
+ JOIN discovery_labels dl ON dl.work=w.id
  WHERE r.official=1 AND w.kind='quiz' AND r.access='public' AND ${live + windowSQL}
- GROUP BY r.id HAVING min(b.published=1 AND b.archived=0 AND b.reviewer IS NOT NULL)=1
- AND count(*)=json_array_length(v.doc,'$.items') ORDER BY title COLLATE NOCASE,r.id`,
+ AND dl.size=json_array_length(v.doc,'$.items') ORDER BY title COLLATE NOCASE,r.id`,
   ).all<{
     id: string;
     category: number;

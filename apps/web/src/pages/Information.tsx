@@ -5,7 +5,7 @@ export default function Information() {
   const { pathname } = useLocation();
   if (pathname === "/privacy")
     return (
-      <State label="Local development" title="Privacy">
+      <State label="QuizTantra" title="Privacy">
         <p>
           Sample answers and code checks stay in memory. Accounts store name,
           email, a password hash, preferences, session records, security events
@@ -27,9 +27,10 @@ export default function Information() {
           data only.
         </p>
         <p>
-          Use test information only. Local development mail is visible to anyone
-          with access to the local inbox. Export details or request deletion in
-          Settings. Requests disable access immediately and require manual
+          We store private learning activity, notes and study goals. With
+          consent, AI generation sends selected text to the configured provider.
+          Do not upload sensitive material. Export details or request deletion
+          in Settings. Requests disable access immediately and require manual
           erasure review. Exam integrity events depend on the test rules.
         </p>
         <p>
@@ -41,17 +42,17 @@ export default function Information() {
     );
   if (pathname === "/terms")
     return (
-      <State label="Local development" title="Terms">
+      <State label="QuizTantra" title="Terms">
         <p>
-          Use only test accounts and unique passwords in this local development
-          environment. Keep verification and recovery links private. Signed-in
-          learners can take published tests and view released results. Local
-          scores are not certifications. Avoid sharing personal information.
+          Use a unique password. Keep verification and recovery links private.
+          Signed-in learners can take published tests and view released results.
+          Practice scores are not certifications. Avoid sharing personal
+          information.
         </p>
         <p>
           Only share material you have permission to publish. Review answers and
-          sources before submitting a quiz. Full service terms will be provided
-          before public registration.
+          sources before submitting a quiz. Do not impersonate others or misuse
+          assessments.
         </p>
       </State>
     );

@@ -1,13 +1,17 @@
 # QuizTantra working agreement
 
+## Initial free production release
+
+- The owner approved Phase 11, its GitHub push and initial free deployment. Read docs/PRODUCTION.md. Do not deploy the local Wrangler configuration. Never run production migrations, staging or owner provisioning in routine deployment jobs. Preserve staff MFA, approval gates, free limits and private data. Brevo remains deferred. Do not start Phase 12 or custom ML.
+
 ## Phase 11 learning workspace
 
-- Owner approved Phase 11 implementation locally. Require owner-bound reads, released results and private revision notes. No ML, content expansion, push, deployment or Phase 12.
+- Owner approved Phase 11 implementation locally. Require owner-bound reads, released results and private revision notes. No ML, content expansion or Phase 12.
 - Read docs/LEARNING.md. Keep practice suggestions optional and deterministic. Do not award new exam marks or XP for notebook retries. Keep analytics, exports and notes out of shared summaries. Regression-test unreleased and foreign attempts.
 
 ## Phase 10 content gate
 
-- Phase 10 is approved and closed after manual verification. The owner authorized the Phase 10 push only. Phase 11 implementation was subsequently approved. ML and production deployment remain deferred.
+- Phase 10 is approved and closed after manual verification. The owner subsequently approved Phase 11 and the limited production release. Custom ML remains deferred.
 - Read docs/CONTENT.md. Keep deterministic exercises, authored concepts, translations and game variations separately counted. Preserve provenance, quarantine uncertain items and require explicit authenticated Super Admin review before publication. No private source material or keys in public assets.
 - The revised initial scope is 50 meaningful standalone educational questions per subject, aiming for 20 Easy, 20 Medium and 10 Hard. Count suitable existing assessments and disclose shared pools. Do not count terminology, generated variations, repeated recall or game reuse toward the minimum. The former 10,100 target is retired.
 - Keep edition 5 and earlier installed revisions stable. Larger expansion and ongoing editorial review are future work. Implementation closure does not authorize publishing, deployment, a GitHub push or starting another phase.

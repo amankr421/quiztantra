@@ -1,6 +1,10 @@
 # Phase record
 
-## Phase 11 · Local implementation, awaiting owner verification
+## Initial Cloudflare release · Limited public availability
+
+Phase 11 was approved and pushed. The owner moved initial free deployment ahead of later phases and deferred Brevo. [Production operations](PRODUCTION.md) documents the single Worker and Static Assets release, new isolated D1, four Durable Objects, private deployment configuration and GitHub Actions. Verified 615 matching staged revisions, 607 eligible papers containing 16,454 questions and eight holds containing 243. Staging alone does not publish. At the initial live check the catalog contained zero releases. Owner MFA, publication, signed-in verification and CI credentials must be checked separately. Keep production identities and content separate from local development. No custom ML or Phase 12.
+
+## Phase 11 · Approved and synchronized
 
 The [student workspace](LEARNING.md) reads released results and recorded activities. Added private collections, revision notes, spaced retries, calendar goals, drill-down charts, adjustable practice recommendations and local report exports. Migration 0017 adds learner data without replacing exam results or republishing content. Preserve the existing publication gate. No GitHub push, production action, ML or Phase 12.
 

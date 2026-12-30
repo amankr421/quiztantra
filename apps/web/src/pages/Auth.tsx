@@ -89,7 +89,16 @@ export default function Auth() {
       ? null
       : problem,
   );
+  const hosted = import.meta.env.VITE_RELEASE === "production";
+  const [emailEnabled, enable] = useState(!hosted);
+  useEffect(() => {
+    if (hosted)
+      void api<{ emailEnabled: boolean }>("capabilities")
+        .then((d) => enable(d.emailEnabled))
+        .catch(() => enable(false));
+  }, [hosted]);
   const showInbox =
+    import.meta.env.VITE_RELEASE !== "production" &&
     window.location.origin === "http://localhost:8787" &&
     (login ||
       (!!success &&
@@ -161,7 +170,13 @@ export default function Auth() {
           address.
         </p>
       )}
-      {missing ? (
+      {!emailEnabled &&
+      (signup || action === "resend" || action === "reset-request") ? (
+        <Notice>
+          Registration and email recovery are temporarily unavailable. Existing
+          verified accounts can still sign in.
+        </Notice>
+      ) : missing ? (
         <Notice urgent>Open a fresh link from your email.</Notice>
       ) : success ? (
         <Notice>{success}</Notice>
@@ -253,7 +268,7 @@ export default function Auth() {
           </Button>
         </form>
       )}
-      {showInbox && (
+      {import.meta.env.VITE_RELEASE !== "production" && showInbox && (
         <p>
           Local emails go to the{" "}
           <a

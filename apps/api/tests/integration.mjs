@@ -378,6 +378,31 @@ try {
 } finally {
   await mf.dispose();
 }
+const noMail = await setup("production", "offline");
+try {
+  const site = "https://fixture.invalid/api/v1/";
+  const capabilities = await noMail.mf.dispatchFetch(site + "capabilities");
+  assert.equal((await capabilities.json()).data.emailEnabled, false);
+  for (const action of ["register", "resend", "reset-request"]) {
+    const r = await noMail.mf.dispatchFetch(site + "auth/" + action, {
+      method: "POST",
+      headers: {
+        Origin: "https://fixture.invalid",
+        "X-QuizTantra": "web",
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+    });
+    assert.equal(r.status, 503);
+  }
+  assert.equal((await noMail.mf.dispatchFetch(site + "me")).status, 200);
+  assert.equal(noMail.inbox.length, 0);
+  console.log(
+    "Email-disabled production denies delivery flows while serving sessions",
+  );
+} finally {
+  await noMail.mf.dispose();
+}
 const prod = await setup("production");
 try {
   const r = await prod.mf.dispatchFetch(origin + "/api/v1/me");

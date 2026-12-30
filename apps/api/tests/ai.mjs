@@ -323,8 +323,8 @@ try {
   const response = await production.mf.dispatchFetch(
     "https://fixture.invalid/api/v1/ai",
   );
-  assert.equal(response.status, 403);
-  assert.match((await response.json()).error, /local development/);
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /AI Studio is unavailable/);
 } finally {
   await production.mf.dispose();
 }

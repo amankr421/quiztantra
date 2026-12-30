@@ -42,9 +42,50 @@ export type Provider = {
     request: ReturnType<typeof prepare>["request"],
   ) => Promise<unknown>;
 };
-export const model = (c: C) => c.env.AI_MODEL || "Qwen3-4B-Q4_K_M.gguf";
+const hostedModel = "@cf/meta/llama-3.3-70b-instruct-fp8-fast" as const;
+export const model = (c: C) =>
+  !local(c.env) ? hostedModel : c.env.AI_MODEL || "Qwen3-4B-Q4_K_M.gguf";
 export function provider(c: C): Provider {
-  if (!local(c.env)) return refuse(403, "External processing is disabled.");
+  if (!local(c.env)) {
+    const ai = c.env.AI;
+    if (!ai || c.env.MODE !== "production")
+      return refuse(503, "AI Studio unavailable.");
+    return {
+      async generate({ system, input, schema }) {
+        if (
+          new TextEncoder().encode(system + input + JSON.stringify(schema))
+            .length > 12000
+        )
+          throw new InvalidOutput("Reduce the source or instructions.");
+        const result = await ai.run(hostedModel, {
+          messages: [
+            { role: "system", content: system },
+            { role: "user", content: input },
+          ],
+          max_tokens: 800,
+          temperature: 0.28,
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              ...schema,
+              required: ["title", "options", "correct", "explanation"],
+              additionalProperties: false,
+            },
+          },
+        });
+        const value =
+          typeof result === "object" && "response" in result
+            ? result.response
+            : result;
+        if (typeof value !== "string") return value;
+        try {
+          return JSON.parse(value);
+        } catch {
+          throw new InvalidOutput();
+        }
+      },
+    };
+  }
   return {
     async generate(request) {
       const url = "http://127.0.0.1:8788/generate";

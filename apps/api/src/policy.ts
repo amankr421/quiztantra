@@ -11,7 +11,7 @@ import {
   type Settings,
 } from "../../../packages/validation/arcade";
 import { type Question } from "../../../packages/validation/studio";
-import { sql, refuse, type C } from "./core";
+import { sql, refuse, local, type C } from "./core";
 const allowance = z.int().min(0).max(999999);
 export const settings = z.strictObject({
   registration: z.boolean(),
@@ -67,7 +67,15 @@ export function policy(c: C) {
   if (!cache.has(c))
     cache.set(
       c,
-      current(c).then((r) => r.doc),
+      current(c).then(({ doc }) =>
+        local(c.env)
+          ? doc
+          : {
+              ...doc,
+              quota: Math.min(10, doc.quota),
+              globalLimit: Math.min(15, doc.globalLimit),
+            },
+      ),
     );
   return cache.get(c)!;
 }
