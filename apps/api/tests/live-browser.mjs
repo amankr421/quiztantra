@@ -73,6 +73,9 @@ export async function liveBrowser(h, p, other, guest, origin) {
     await click(page, "Join Test");
   };
   const code = await setup("host");
+  await h.context().grantPermissions(["clipboard-write"], { origin });
+  await h.bringToFront();
+  await h.waitForFunction(() => document.hasFocus());
   await click(h, "Copy invitation");
   await see(h, "Copied");
   assert.ok(await h.locator(".invite svg").count());
