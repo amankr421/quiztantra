@@ -59,7 +59,7 @@ const { mf, sql } = await setup(
 );
 const email = "study@example.test",
   password = randomUUID() + "!8",
-  site = "https://fixture.invalid";
+  site = "https://quiztantra.pages.dev";
 async function post(path, data) {
   const r = await mf.dispatchFetch(site + "/api/v1/auth/" + path, {
     method: "POST",
@@ -70,6 +70,13 @@ async function post(path, data) {
     },
     body: JSON.stringify(data),
   });
+  if (path === "login" && r.status === 200) {
+    const cookie = r.headers.get("set-cookie");
+    assert.match(cookie, /^__Host-qt=/);
+    assert.match(cookie, /Secure/i);
+    assert.match(cookie, /HttpOnly/i);
+    assert.doesNotMatch(cookie, /Domain=/i);
+  }
   await r.text();
   return r.status;
 }
@@ -90,6 +97,7 @@ try {
     202,
   );
   await wait(1);
+  assert.ok(messages[0].body.includes(site + "/verify-email"));
   const code = messages[0].body.match(/\d{6}/)[0];
   assert.equal(deliver(last), false);
   assert.equal(deliver({ ...last, nonce: randomUUID() }), false);
@@ -112,6 +120,7 @@ try {
   assert.equal(await post("login", { email, password }), 200);
   assert.equal(await post("reset-request", { email }), 202);
   await wait(3);
+  assert.ok(messages[2].body.includes(site + "/reset-password#"));
   const token = messages[2].body.split("#")[1],
     newPassword = randomUUID() + "!3";
   const reset = () =>

@@ -17,6 +17,9 @@ export async function setup(
     d1Databases: ["DB"],
     bindings: {
       MODE: mode,
+      ...(httpsFixture
+        ? { PAGES_ORIGIN: "https://quiztantra.pages.dev", REDIRECT_WEB: "1" }
+        : {}),
       ORIGIN: httpsFixture ? "https://fixture.invalid" : origin,
       ...(httpsFixture === true
         ? {

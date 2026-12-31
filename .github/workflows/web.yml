@@ -23,6 +23,7 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      - run: node --test infra/pages/gateway.test.mjs
       - run: npm run db:migrate
       - run: npm run content:verify
       - run: npm run integration
@@ -59,8 +60,10 @@ jobs:
           test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$QT_D1_ID" || exit 1
           test "$(git ls-remote https://github.com/amankr421/quiztantra.git refs/heads/main | cut -f1)" = "$GITHUB_SHA" || exit 1
           node scripts/cloudflare.mjs deploy
+          node scripts/pages.mjs deploy
       - name: Verify public site and API
         run: |
           for path in / /api/v1/health /api/v1/capabilities /api/v1/studio/discover; do
-            curl --fail --silent --show-error --retry 3 --max-time 30 "https://quiztantra.aman06052004.workers.dev$path" -o /dev/null
+            curl --fail --silent --show-error --retry 3 --max-time 30 "https://quiztantra.pages.dev$path" -o /dev/null
           done
+          curl --fail --silent --show-error https://quiztantra.pages.dev/api/v1/health | grep -q '"status":"ok"'

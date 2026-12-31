@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Public hostname
+
+Use Pages on the reserved quiztantra.pages.dev hostname. Keep the existing Worker as the only API and storage owner. Forward API requests unchanged over a service binding and reject noncanonical Pages hosts. Scope origin checks to each request, including WebSockets and passkeys. Keep the legacy Worker route available for existing API clients, without altering the account subdomain. Roll back a hostname change independently of the database.
+
 ## Initial free deployment
 
 Use a single workers.dev origin for Vite assets and Worker API routes, preserving host-only cookies, passkeys, CSRF, room sockets and exact origin checks. The local configuration remains separate. D1 materializes official discovery labels at publication and invalidates them on revocation. Access, status and availability checks run at read time. Deployments do not replace databases or publish content. Missing Google Apps Script mail bindings disable delivery flows. Production uses email-bound verification codes and preserves separate staff MFA. Only the Worker signs mail requests. A private owner command checks the signed endpoint before configuring delivery. Initial owner identity requires independent verified GitHub email proof, local Cloudflare authorization, fresh password and the existing MFA invitation. Hosted AI requires opt-in to Workers AI, bounded input and output, atomic usage reservations and explicit account and global caps. No model training.

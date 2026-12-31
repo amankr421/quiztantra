@@ -12,6 +12,9 @@ export type Env = {
   HASHER: DurableObjectNamespace<Hasher>;
   MODE: string;
   ORIGIN: string;
+  PAGES_ORIGIN?: string;
+  REDIRECT_WEB?: string;
+  ASSETS?: Fetcher;
   MAIL_KEY?: string;
   QT_MAIL_KEY?: string;
   QT_MAIL_URL?: string;

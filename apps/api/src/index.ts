@@ -22,6 +22,38 @@ export { Hasher } from "./security";
 import { policy } from "./policy";
 import community from "./community";
 const app = new Hono<App>();
+const publicSite = "https://quiztantra.pages.dev";
+app.use("*", async (c, next) => {
+  // Only redirect document requests on this Worker's legacy host. Existing
+  // sessions can still finish API calls and load chunks without a redirect.
+  if (
+    c.env.MODE === "production" &&
+    c.env.REDIRECT_WEB === "1" &&
+    c.env.PAGES_ORIGIN === publicSite &&
+    new URL(c.req.url).origin === c.env.ORIGIN &&
+    !c.req.path.startsWith("/api/") &&
+    c.req.path !== "/api" &&
+    (c.req.method === "GET" || c.req.method === "HEAD") &&
+    !c.req.header("Upgrade")
+  ) {
+    if (
+      (c.req.path.startsWith("/assets/") ||
+        /\.(js|mjs|css|woff2|svg|txt|ico)$/.test(c.req.path)) &&
+      c.env.ASSETS
+    )
+      return c.env.ASSETS.fetch(c.req.raw);
+    const url = new URL(c.req.url);
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: publicSite + url.pathname + url.search,
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+      },
+    });
+  }
+  await next();
+});
 app.use("*", async (c, next) => {
   const id = crypto.randomUUID();
   c.set("requestId", id);
@@ -68,6 +100,16 @@ app.use("*", (c, next) =>
       : standard(c, next),
 );
 app.use("*", async (c, next) => {
+  // A Pages service binding preserves the original URL. Never trust forwarded
+  // headers or mutate shared bindings when handling simultaneous origins.
+  const pages = c.env.PAGES_ORIGIN;
+  if (
+    c.env.MODE === "production" &&
+    pages === publicSite &&
+    new URL(c.req.url).origin === pages
+  ) {
+    c.env = Object.create(c.env, { ORIGIN: { value: pages } });
+  }
   const origin = c.env.ORIGIN;
   if (
     !local(c.env) &&

@@ -41,7 +41,8 @@ const release = {
   assets: {
     directory: "apps/web/dist-release",
     not_found_handling: "single-page-application",
-    run_worker_first: ["/api/*"],
+    binding: "ASSETS",
+    run_worker_first: true,
   },
   durable_objects: source.durable_objects,
   migrations: source.migrations,
@@ -55,7 +56,14 @@ const release = {
   ],
   ai: { binding: "AI" },
   triggers: { crons: ["*/5 * * * *"] },
-  vars: { MODE: "production", ORIGIN: site, AI_DAILY: "10", AI_GLOBAL: "15" },
+  vars: {
+    MODE: "production",
+    ORIGIN: site,
+    REDIRECT_WEB: process.env.QT_KEEP_LEGACY_SITE === "1" ? "0" : "1",
+    PAGES_ORIGIN: "https://quiztantra.pages.dev",
+    AI_DAILY: "10",
+    AI_GLOBAL: "15",
+  },
   keep_vars: true,
   observability: { enabled: false },
 };

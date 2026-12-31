@@ -1,5 +1,9 @@
 # Phase record
 
+## Free public hostname
+
+The production Pages address is [quiztantra.pages.dev](https://quiztantra.pages.dev/). Chrome showed 176 published tests and 3,732 questions across ten categories at cutover. The owner confirmed sign-in and the existing MFA session was verified. No live room was created. The production email adapter still needs configuration. See [production operations](PRODUCTION.md) for deployment and rollback.
+
 ## Production mail follow-up
 
 Replaced the unconfigured Brevo adapter with signed Google Apps Script delivery. Isolated workerd and simulated MailApp tests cover OTP expiry, concurrent use, recovery, replay rejection and low quota. Live mail, owner MFA enrollment and publication require separate verification. See [operations](PRODUCTION.md).

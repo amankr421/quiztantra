@@ -381,6 +381,35 @@ try {
 const noMail = await setup("production", "offline");
 try {
   const site = "https://fixture.invalid/api/v1/";
+  const pages = "https://quiztantra.pages.dev";
+  for (const [target, source, expected] of [
+    [pages, pages, 200],
+    [pages, "https://foo.quiztantra.pages.dev", 403],
+    [pages, "https://fixture.invalid", 403],
+    ["https://fixture.invalid", pages, 403],
+  ]) {
+    const response = await noMail.mf.dispatchFetch(target + "/api/v1/me", {
+      headers: { Origin: source },
+    });
+    assert.equal(response.status, expected);
+    assert.equal(response.headers.has("Access-Control-Allow-Origin"), false);
+    await response.text();
+  }
+  for (const path of [
+    "/",
+    "/tests?category=English",
+    "/admin/login",
+    "/reset-password",
+    "//example.org/unsafe",
+  ]) {
+    const r = await noMail.mf.dispatchFetch("https://fixture.invalid" + path, {
+      redirect: "manual",
+    });
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get("location"), pages + path);
+    assert.equal(new URL(r.headers.get("location")).origin, pages);
+    assert.equal(r.headers.get("cache-control"), "no-store");
+  }
   const capabilities = await noMail.mf.dispatchFetch(site + "capabilities");
   assert.equal((await capabilities.json()).data.emailEnabled, false);
   for (const action of ["register", "resend", "reset-request"]) {
