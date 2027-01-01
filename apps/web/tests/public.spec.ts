@@ -299,3 +299,39 @@ test("typing quickly filters official tests and clearing restores the category",
   await expect(search).toHaveValue("");
   await expect(page.getByRole("link", { name: /Start Test:/ })).toBeVisible();
 });
+
+test("public footer and admin sign-in controls", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator("footer");
+  for (const [name, url] of [
+    ["GitHub", "https://github.com/amankr421"],
+    ["LinkedIn", "https://www.linkedin.com/in/aman-kumar-216bbb255/"],
+    ["Instagram", "https://www.instagram.com/mr_aman421/"],
+  ] as const) {
+    const link = footer.getByRole("link", {
+      name: new RegExp("Aman Kumar on " + name),
+    });
+    await expect(link).toHaveAttribute("href", url);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+  await expect(
+    footer.getByRole("link", { name: "Email Aman Kumar" }),
+  ).toHaveAttribute("href", "mailto:aman06052004@gmail.com");
+  await footer.getByRole("link", { name: "Admin Login" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Admin Portal" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Show password" }).click();
+  const password = page.getByLabel("Password", { exact: true });
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveAttribute("minlength", "12");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
+  const code = page.getByLabel("Authenticator code");
+  await code.fill("123");
+  await code.press("Tab");
+  await expect(code).toHaveAttribute("aria-invalid", "true");
+  await code.fill("");
+  await expect(code).toHaveAttribute("aria-invalid", "false");
+});

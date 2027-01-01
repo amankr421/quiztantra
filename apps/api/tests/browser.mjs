@@ -183,8 +183,11 @@ try {
   await expect(
     page.getByRole("link", { name: "Admin Panel", exact: true }),
   ).toHaveCount(0);
-  await go("/admin/login");
-  await heading("Admin Login");
+  await page
+    .locator("footer")
+    .getByRole("link", { name: "Admin Login" })
+    .click();
+  await heading("Admin Portal");
   await check("admin-login");
   await page.setViewportSize({ width: 390, height: 844 });
   let secret;
@@ -233,7 +236,7 @@ try {
     return codes[0];
   }
   const publicLogin = async () => {
-    await heading("Admin Login");
+    await heading("Admin Portal");
     await expect(
       page.getByText(/Set up administrator|Replace authenticator/),
     ).toHaveCount(0);
@@ -245,7 +248,7 @@ try {
   await publicLogin();
   await enroll();
   await login();
-  await heading("Admin Login");
+  await heading("Admin Portal");
   assert.equal(
     (await context.request.get(origin + "/api/v1/admin/users")).status(),
     403,

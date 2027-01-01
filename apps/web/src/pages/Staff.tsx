@@ -1,3 +1,4 @@
+import { AdminFrame, LoginCode } from "./AdminFrame";
 import { StudyFrame } from "./StudyFrame";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -59,15 +60,16 @@ export default function Staff({
       />
     </label>
   );
+  const Frame = login ? AdminFrame : StudyFrame;
   return (
-    <StudyFrame staff>
+    <Frame staff>
       <h1>
         {codes
           ? "Save recovery codes"
           : setup
             ? "Connect authenticator"
             : login
-              ? "Admin Login"
+              ? "Admin Portal"
               : replace
                 ? "Replace authenticator"
                 : recover
@@ -152,7 +154,7 @@ export default function Staff({
         <>
           <p>
             {login
-              ? "Use your staff account. A code is required on new or untrusted browsers."
+              ? "Authorized administrators only"
               : replace
                 ? "Confirm your password and enter a new code from your current authenticator."
                 : recover
@@ -206,6 +208,7 @@ export default function Staff({
               <label>
                 Email address
                 <Input
+                  placeholder={login ? "name@example.com" : undefined}
                   autoComplete="username"
                   name="email"
                   type="email"
@@ -216,6 +219,7 @@ export default function Staff({
             )}
             <PasswordField
               name="password"
+              placeholder={login ? "At least 12 characters" : undefined}
               minLength={login || replace || recover ? 12 : undefined}
               label={login ? "Password" : "Current password"}
               required
@@ -231,19 +235,20 @@ export default function Staff({
             )}
             {login && (
               <>
-                {digits}
-                <label className="check">
-                  <input type="checkbox" name="remember" />
-                  Keep me signed in for 7 days
-                </label>
-                <label className="check">
-                  <input type="checkbox" name="trust" />
-                  Trust this browser for 7 days
-                </label>
+                <LoginCode />
+                <div className="portal-options">
+                  <label className="check">
+                    <input type="checkbox" name="remember" />
+                    Keep me signed in for 7 days
+                  </label>
+                  <label className="check">
+                    <input type="checkbox" name="trust" />
+                    Trust this browser for 7 days
+                  </label>
+                </div>
                 <small>
-                  Use these options only on a personal device. Leave the code
-                  blank only on a trusted browser. Enter a new code for
-                  sensitive changes.
+                  Use these options only on a personal device. Sensitive changes
+                  require a fresh code.
                 </small>
               </>
             )}
@@ -256,8 +261,8 @@ export default function Staff({
         ) : (
           !codes && <button onClick={back}>Back to Admin Login</button>
         )}
-        <Link to="/">Back to Home</Link>
+        <Link to="/">{login ? "Back to QuizTantra" : "Back to Home"}</Link>
       </div>
-    </StudyFrame>
+    </Frame>
   );
 }

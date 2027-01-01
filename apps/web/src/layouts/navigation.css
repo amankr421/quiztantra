@@ -269,3 +269,34 @@ footer .brand {
     transition: none !important;
   }
 }
+
+.developer-credit,
+.developer-links {
+  display: flex;
+  align-items: center;
+}
+.developer-credit {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.developer-links a {
+  width: 44px;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--ink);
+}
+.developer-links a:is(:hover, :focus-visible) {
+  background: var(--tint);
+  color: var(--forest);
+}
+@media (max-width: 860px) {
+  .credits,
+  .developer-credit {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .developer-links {
+    margin-left: -10px;
+  }
+}

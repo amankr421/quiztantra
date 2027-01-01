@@ -1,3 +1,4 @@
+import { DeveloperCredit } from "./DeveloperCredit";
 import { Orbit } from "@/components/Orbit";
 import { Notices } from "@/components/Community";
 import { Link, Outlet, useLocation } from "react-router";
@@ -317,12 +318,13 @@ function Footer() {
             <a href="https://github.com/amankr421/quiztantra">
               GitHub <ArrowUpRight size={15} />
             </a>
+            <Link to="/admin/login">Admin Login</Link>
           </div>
         </div>
         <div className="credits">
           {user && isAdmin(user) && <Link to="/admin">Admin Panel</Link>}
           <span>© {new Date().getFullYear()} QuizTantra</span>
-          <span>Developed &amp; Maintained by Aman Kumar</span>
+          <DeveloperCredit />
         </div>
       </div>
     </footer>
