@@ -37,7 +37,12 @@ for (const file of readdirSync(src, { recursive: true, withFileTypes: true })) {
   if (
     /\.(m?js|html)$/.test(file.name) &&
     /localhost:8787|127\.0\.0\.1:8788|aman06052004/i.test(
-      readFileSync(resolve(file.parentPath, file.name), "utf8"),
+      // The approved footer address shares the legacy Worker subdomain.
+      // Exclude only the complete quoted mail link, never a hostname.
+      readFileSync(resolve(file.parentPath, file.name), "utf8").replace(
+        /(["'`])mailto:aman06052004@gmail\.com\1/g,
+        '""',
+      ),
     )
   )
     throw Error("Unexpected hostname in public files");
