@@ -79,9 +79,21 @@ async function check(screen) {
           fullPage: true,
         });
     }
+    // CI skips screenshots. Measure settled theme colors, even on fast runners.
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.allSettled(
+        document
+          .getAnimations()
+          .filter((animation) => animation instanceof CSSTransition)
+          .map((transition) => transition.finished),
+      );
+    });
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
+    for (const violation of result.violations)
+      console.error(screen, theme, violation.id, violation.nodes.length);
     assert.deepEqual(
       result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
       [],
