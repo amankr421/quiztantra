@@ -1,3 +1,4 @@
+import { StudyFrame } from "./StudyFrame";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
@@ -59,17 +60,8 @@ export default function Staff({
     </label>
   );
   return (
-    <div
-      className="wrap page auth"
-      style={{ overflowWrap: "anywhere", paddingTop: "clamp(22px,5vh,60px)" }}
-    >
-      <small>QuizTantra / Administration</small>
-      <h1
-        style={{
-          fontSize: "clamp(1.9rem,6vw,2.6rem)",
-          marginBlock: "8px 12px",
-        }}
-      >
+    <StudyFrame staff>
+      <h1>
         {codes
           ? "Save recovery codes"
           : setup
@@ -266,6 +258,6 @@ export default function Staff({
         )}
         <Link to="/">Back to Home</Link>
       </div>
-    </div>
+    </StudyFrame>
   );
 }

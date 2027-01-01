@@ -688,9 +688,6 @@ footer {
     font-size: 1.29rem;
     gap: 4px;
   }
-  .brand svg {
-    width: 29px;
-  }
   .bar .compact {
     font-size: 0.87rem;
     padding-inline: 10px;
@@ -828,5 +825,35 @@ footer {
   }
   .primary:hover {
     transform: translateY(-2px);
+  }
+}
+
+/* Orbit artwork includes its own lettering and clear space. */
+.orbit-logo {
+  display: inline-block;
+  vertical-align: middle;
+  width: 6.55em;
+  aspect-ratio: 338 / 64;
+  background: center / contain no-repeat url("/orbit-horizontal-light.svg");
+}
+:root[data-theme="dark"] .orbit-logo,
+.study-cover .orbit-logo {
+  background-image: url("/orbit-horizontal-dark.svg");
+}
+.drawer .orbit-logo,
+.exam-bar .orbit-logo {
+  width: 138px;
+}
+[role="status"] > .orbit-logo {
+  width: 26px;
+  aspect-ratio: 1;
+  background-image: url("/orbit-symbol-light.svg");
+}
+:root[data-theme="dark"] [role="status"] > .orbit-logo {
+  background-image: url("/orbit-symbol-dark.svg");
+}
+@media (max-width: 640px) {
+  .exam-bar .orbit-logo {
+    width: 106px;
   }
 }

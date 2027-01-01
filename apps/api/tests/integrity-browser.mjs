@@ -124,7 +124,11 @@ export async function integrityBrowser(h, p, b, origin) {
   target = await f.post("save", { target, doc });
   await publish();
   await h.goto(origin + "/create");
-  await h.getByRole("link", { name: "Host live exam" }).first().click();
+  await h
+    .getByRole("button", { name: /Actions for Data structures/ })
+    .first()
+    .click();
+  await h.getByRole("menuitem", { name: "Host live exam" }).click();
   await click(h, "Open lobby");
   await see(h, /^Connected$/);
   const code = await h.locator(".invite strong").innerText();

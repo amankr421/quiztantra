@@ -1,8 +1,10 @@
+import { Classrooms } from "./StudyFrame";
 import { Link, useLocation } from "react-router";
 import { State } from "@/components/ui/common";
 import { planned } from "@/config/catalog";
 export default function Information() {
   const { pathname } = useLocation();
+  if (pathname === "/classrooms") return <Classrooms />;
   if (pathname === "/privacy")
     return (
       <State label="QuizTantra" title="Privacy">

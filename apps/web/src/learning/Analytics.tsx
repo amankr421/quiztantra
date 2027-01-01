@@ -12,6 +12,10 @@ import type { Model } from "./Learning";
 import { Export } from "./Export";
 
 const percent = (n: number | null) => (n === null ? "—" : n + "%");
+function duration(seconds: number) {
+  const n = Math.max(0, Math.round(seconds));
+  return n < 60 ? n + "s" : Math.floor(n / 60) + "m " + (n % 60) + "s";
+}
 function numbers(s: ReturnType<typeof overview>) {
   return {
     Answered: s.answered + " / " + s.total,
@@ -28,7 +32,7 @@ function numbers(s: ReturnType<typeof overview>) {
     "Marks lost": s.deducted,
     "Finished / started": s.done + " / " + s.started,
     Completion: percent(s.completion),
-    "Time in seconds": s.elapsed,
+    "Study time": duration(s.elapsed),
     "Seconds / item": s.timed ? s.seconds + " (" + s.timed + " timed)" : "—",
   };
 }
@@ -62,15 +66,21 @@ export function Results({
   return (
     <>
       {rows.map((r) => (
-        <article key={r.key}>
+        <article className="result-line" key={r.key}>
           <small>
             {date(r.at)} · {r.kind} · {r.source}
           </small>
-          <p>
-            <Link to={r.link}>{r.title}</Link> · {r.summary?.score} /{" "}
-            {r.summary?.total} · {r.summary?.percentage}% · {r.summary?.elapsed}
-            s
-          </p>
+          <Link to={r.link}>{r.title}</Link>
+          {r.summary && (
+            <div>
+              <strong>
+                {r.summary.score} / {r.summary.total}
+              </strong>
+              <span>{r.summary.percentage}% score</span>
+              <span>{percent(stats(r.items).accuracy)} accuracy</span>
+              <span>{duration(r.summary.elapsed)}</span>
+            </div>
+          )}
         </article>
       ))}
     </>

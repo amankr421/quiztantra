@@ -58,6 +58,9 @@ export type Overview = {
     size: number;
     goal: number;
   }[];
+  processing?: "local" | "cloudflare";
+  enabled?: boolean;
+  capacity?: boolean;
   quota: number;
   used: number;
   model: string;

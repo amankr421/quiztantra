@@ -1,3 +1,5 @@
+import { QuizManager } from "./QuizManager";
+import { StudioLinks } from "./Workspace";
 import { Link, Navigate, useLocation, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useSession, isAdmin } from "@/lib/session";
@@ -20,10 +22,10 @@ export default function Studio() {
   if (pathname.startsWith("/share/")) return <Shared key={id} />;
   if (pathname === "/library")
     return (
-      <section className="wrap page studio">
+      <section className="wrap page studio publications">
         <h1>Published library</h1>
         <p>Open a quiz for instructions or select a question to practise.</p>
-        <Link className="underline" to="/tests">
+        <Link className="back-tests" to="/tests">
           Browse official tests by subject and topic
         </Link>
         <Catalog />
@@ -37,29 +39,34 @@ export default function Studio() {
     return <Navigate replace to="/dashboard" />;
   const canReview = u.data.permissions.includes("content.review");
   if (review && !canReview) return <Navigate replace to="/dashboard" />;
+  if (!bank && !review)
+    return (
+      <div className="maker-page">
+        <section
+          className={"wrap studio maker " + (id ? "composer" : "manager")}
+          key={u.data.id}
+        >
+          <StudioLinks review={canReview} />
+          {id ? (
+            <>
+              <h1>Quiz editor</h1>
+              <Editor key={id} id={id} terms={terms.data} />
+            </>
+          ) : (
+            <QuizManager uid={u.data.id} terms={terms.data} />
+          )}
+        </section>
+      </div>
+    );
   return (
-    <section className="wrap page studio" key={u.data.id}>
-      <nav className="tools">
-        <Link to="/dashboard">Dashboard</Link>
-        <Link to="/ai-studio">AI Studio</Link>
-        <Link aria-current={bank ? "page" : undefined} to="/bank">
-          Question bank
-        </Link>
-        <Link aria-current={!bank && !review ? "page" : undefined} to="/create">
-          My quizzes
-        </Link>
-        <Link to="/library">Published library</Link>
-        {canReview && <Link to="/moderation">Moderation</Link>}
-      </nav>
-      <h1>
-        {bank
-          ? "Question bank"
-          : review
-            ? "Content review"
-            : id
-              ? "Quiz editor"
-              : "Quiz Studio"}
-      </h1>
+    <section
+      className={
+        review ? "wrap page studio" : "wrap studio maker personal-bank"
+      }
+      key={u.data.id}
+    >
+      <StudioLinks review={canReview} />{" "}
+      <h1>{review ? "Content review" : "Question bank"}</h1>
       {review ? (
         <>
           {u.data.permissions.includes("operations.read") && (
@@ -67,10 +74,8 @@ export default function Studio() {
           )}
           <Catalog review />
         </>
-      ) : id ? (
-        <Editor key={id} id={id} terms={terms.data} />
       ) : (
-        <Bank key={pathname} terms={terms.data} quizzes={!bank} />
+        <Bank key={pathname} terms={terms.data} />
       )}
     </section>
   );

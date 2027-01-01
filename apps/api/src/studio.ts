@@ -45,7 +45,8 @@ const official = (c: C) => {
 const moderator = (c: C) => requireUser(c, "content.review").id;
 const missing = () => refuse(404, "Content unavailable.");
 const conflict = () => refuse(409, "Content changed. Reload before saving.");
-const details = `SELECT w.id,w.version,w.doc,w.archived,r.state,r.reason,r.version published,r.access publishedAccess,r.id release FROM works w LEFT JOIN releases r ON r.rowid=(SELECT max(rowid) FROM releases WHERE work=w.id)`;
+const details = (manage = false) =>
+  `SELECT ${manage ? "w.updated," : ""}w.id,w.version,w.doc,w.archived,r.state,r.reason,r.version published,r.access publishedAccess,r.id release FROM works w LEFT JOIN releases r ON r.rowid=(SELECT max(rowid) FROM releases WHERE work=w.id)`;
 type Row = {
   id: string;
   version: number;
@@ -60,7 +61,7 @@ type Row = {
 async function mine(c: C, key: string) {
   const r = await sql(
     c,
-    details +
+    details() +
       " WHERE w.id=? AND w.owner=? AND w.deleted=0 AND NOT EXISTS(SELECT 1 FROM official_tests WHERE work=w.id)",
     key,
     owner(c),
@@ -175,6 +176,24 @@ app.get("/works", async (c) => {
     ...(bank ? [] : [uid, p.kind === "quiz" ? "quiz" : "question"]),
     p.archived === "1" ? 1 : 0,
   ];
+  const manage = !bank && p.kind === "quiz" && p.manage === "1";
+  if (manage && p.summary === "1") {
+    // Count only this creator's active quizzes using owner_list and release_history.
+    return ok(
+      c,
+      await sql(
+        c,
+        "SELECT count(*) total,count(*) FILTER (WHERE r.state='live') published,count(*) FILTER (WHERE coalesce(r.state,'') NOT IN ('live','pending')) drafts FROM works w LEFT JOIN releases r ON r.rowid=(SELECT max(rowid) FROM releases WHERE work=w.id) WHERE w.owner=? AND w.kind='quiz' AND w.deleted=0 AND w.archived=0 AND NOT EXISTS(SELECT 1 FROM official_tests WHERE work=w.id)",
+        uid,
+      ).first(),
+    );
+  }
+  if (manage && p.archived !== "1") {
+    if (p.status === "Published") where.push("r.state='live'");
+    if (p.status === "Drafts")
+      where.push("coalesce(r.state,'') NOT IN ('live','pending')");
+    if (p.status === "In review") where.push("r.state='pending'");
+  }
   if (bank && p.language) {
     where.push("w.content_language=?");
     args.push(p.language);
@@ -206,7 +225,7 @@ app.get("/works", async (c) => {
     c,
     (bank
       ? "SELECT w.id,w.version,w.doc,w.archived,w.reviewer,w.editor,w.published FROM official_bank w"
-      : details) +
+      : details(manage)) +
       " WHERE " +
       where.join(" AND ") +
       " ORDER BY " +
@@ -607,6 +626,8 @@ app.get("/catalog", async (c) => {
   const rows = await sql(
     c,
     `SELECT r.id,w.kind,r.state,r.version,r.official,json_extract(v.doc,'$.title') title,json_extract(v.doc,'$.difficulty') difficulty,
+ json_extract(v.doc,'$.duration') minutes,json_extract(v.doc,'$.penalty') penalty,json_array_length(v.doc,'$.items') questions,
+ (SELECT language FROM discovery_labels WHERE work=w.id) language,
  EXISTS(SELECT 1 FROM saved_releases WHERE user_id=? AND release=r.id) saved,
  (SELECT count(*) FROM reports WHERE release=r.id AND resolution IS NULL) reported
  FROM releases r JOIN works w ON w.id=r.work JOIN revisions v ON v.work=r.work AND v.version=r.version JOIN users u ON u.id=w.owner

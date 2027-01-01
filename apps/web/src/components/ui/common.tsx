@@ -1,5 +1,6 @@
+import { Orbit } from "@/components/Orbit";
 import { Component, type ComponentProps, type ReactNode } from "react";
-import { ArrowLeft, LoaderCircle, TriangleAlert } from "lucide-react";
+import { ArrowLeft, TriangleAlert } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
@@ -23,7 +24,7 @@ export function Notice({
 export function Loading() {
   return (
     <div className="wrap page flex items-center gap-2" role="status">
-      <LoaderCircle className="motion-safe:animate-spin" />
+      <Orbit />
       Loading page…
     </div>
   );

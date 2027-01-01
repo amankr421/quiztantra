@@ -1,10 +1,27 @@
+import { useSession } from "@/lib/session";
+import {
+  ArrowRight,
+  BookOpenCheck,
+  Flame,
+  Target,
+  Trophy,
+  Gamepad2,
+  Compass,
+  ChartColumn,
+  CalendarDays,
+  Timer,
+  ArrowUpRight,
+} from "lucide-react";
+import { Recommended } from "../components/Categories";
+import "./desk.css";
 import { useState, useEffect } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/session";
 import {
   cardsFor,
   dayKey,
+  shift,
   streak,
   overview,
   recommendation,
@@ -126,13 +143,6 @@ export default function Learning({ uid }: { uid: string }) {
   };
   return (
     <div className="learn">
-      <nav aria-label="My learning">
-        {nav.map(([url, name]) => (
-          <NavLink key={url} end to={"/" + url}>
-            {name}
-          </NavLink>
-        ))}
-      </nav>
       {path !== "dashboard" && (
         <h1>{nav.find(([url]) => url === path)?.[1]}</h1>
       )}
@@ -176,8 +186,46 @@ function Dashboard({ m }: { m: Model }) {
     queryFn: () => api<{ xp: number; badges: string[] }>("arena/profile"),
   });
   const run = streak(days, today);
+  const user = useSession().data;
+  const stats = overview(rows, p.started);
+  const tests = p.started.filter(
+    (s) => s.kind !== "Practice" && s.finished,
+  ).length;
+  const xp = p.games.reduce((n, g) => n + g.xp, 0);
+  const weekStart = shift(today, -6);
+  const week = days.filter((d) => d >= weekStart && d <= today).length;
+  const metrics = [
+    ["Completed tests", tests, BookOpenCheck],
+    ["Accuracy", stats.accuracy === null ? "—" : stats.accuracy + "%", Target],
+    [
+      "Study streak",
+      run.current + (run.current === 1 ? " day" : " days"),
+      Flame,
+    ],
+    ["Game XP", xp.toLocaleString(), Gamepad2],
+  ] as const;
   return (
-    <>
+    <div className="overview">
+      <div className="greeting">
+        <span>
+          <CalendarDays size={15} />
+          {new Date(today).toLocaleDateString("en-GB", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            timeZone: "UTC",
+          })}
+        </span>
+        <h1>Welcome, {user?.name.trim().split(/\s+/)[0]}</h1>
+        <div>
+          <Link to="/practice/new">
+            Start practice <ArrowRight size={16} />
+          </Link>
+          <Link to="/tests">
+            <Compass size={16} /> Explore tests
+          </Link>
+        </div>
+      </div>
       {!!p.active.length && (
         <section>
           <h2>Continue studying</h2>
@@ -193,91 +241,176 @@ function Dashboard({ m }: { m: Model }) {
           ))}
         </section>
       )}
-      <section>
-        <h2>Your learning so far</h2>
-        {rows.length ? (
-          <Metrics s={overview(rows, p.started)} />
-        ) : (
-          <p>
-            Finish a test or practice session to see your strengths and mistakes
-            here.
-          </p>
-        )}
-        <div className="tools">
-          <Link to="/tests">Explore tests</Link>
-          <Link to="/practice/new">Choose practice</Link>
-          <Link to="/revision">{due} due for revision</Link>
-        </div>
-      </section>
-      {p.preferences?.personalized !== 0 && (
-        <section>
-          <h2>Adaptive practice</h2>
-          {suggest ? (
-            <>
-              <p>
-                <strong>{suggest.name}</strong> · {suggest.correct} of{" "}
-                {suggest.answered} answered correctly ({suggest.accuracy}%).
-                This is your lowest accuracy among matched subjects with at
-                least five answers.
-              </p>
-              <Link
-                className="btn primary suggested"
-                to="/practice/new"
-                state={{
-                  kind: "Official",
-                  subjectFilter: suggest.name,
-                  level: suggest.level,
-                  config: {
-                    subject: suggest.name,
-                    title: suggest.name.slice(0, 52) + " review",
-                  },
-                }}
-              >
-                Practice {suggest.level || "mixed"} questions
+      <div className="readouts">
+        {metrics.map(([label, value, I]) => (
+          <div key={label}>
+            <i>
+              <I size={21} />
+            </i>
+            <div>
+              <small>{label}</small>
+              <strong>{value}</strong>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="panels">
+        <div>
+          <section className="activity">
+            <div className="cap">
+              <h2>
+                <ChartColumn />
+                Weekly activity
+              </h2>
+              <Link to="/analytics">
+                Analytics <ArrowUpRight size={15} />
               </Link>
-            </>
-          ) : (
+            </div>
             <p>
-              Answer at least five questions in a supported official subject to
-              get a suggestion.
+              {week
+                ? week +
+                  (week === 1 ? " learning activity" : " learning activities") +
+                  " in the last 7 days"
+                : "Finish a test, practice session or game to start your chart."}
             </p>
+            <Calendar m={m} compact />
+            <details>
+              <summary>Your learning so far</summary>
+              <p>Longest streak · {run.longest} days</p>
+              {rows.length ? (
+                <Metrics s={stats} />
+              ) : (
+                <p>No released results yet.</p>
+              )}
+            </details>
+          </section>
+          <section>
+            <div className="cap">
+              <h2>Recent results</h2>
+              <Link to="/history">
+                Test History <ArrowRight size={15} />
+              </Link>
+            </div>
+            {rows.length ? (
+              <Results rows={rows.slice(0, 5)} date={m.date} />
+            ) : (
+              <p>
+                Your scores and answer reviews will appear here after your first
+                result is released.
+              </p>
+            )}
+            <Link to="/analytics">All results and trends →</Link>
+          </section>
+          <Recommended
+            subject={
+              p.preferences?.personalized !== 0 ? suggest?.name : undefined
+            }
+          />
+        </div>
+        <div>
+          <section className="daily-task">
+            <Trophy />
+            <h2>Daily Challenge</h2>
+            <p>Take today’s timed round in Gaming Arena.</p>
+            <Link to="/arena#daily">
+              View challenge <ArrowRight size={16} />
+            </Link>
+          </section>
+          <section>
+            <div className="cap">
+              <h2>
+                <Target />
+                Study goals
+              </h2>
+              <Link to="/goals">Manage</Link>
+            </div>
+            <GoalList m={m} />
+            <Link to="/goals">
+              {p.goals.length ? "View calendar" : "Set a goal"} →
+            </Link>
+          </section>
+          <section className="review-panel">
+            <Link to="/revision">
+              <Timer size={17} />
+              {due} due for revision
+              <ArrowRight size={16} />
+            </Link>
+          </section>
+          {p.preferences?.personalized !== 0 && (
+            <section>
+              <h2>Adaptive practice</h2>
+              {suggest ? (
+                <>
+                  <p>
+                    <strong>{suggest.name}</strong> · {suggest.correct} of{" "}
+                    {suggest.answered} answered correctly ({suggest.accuracy}%).
+                    This is your lowest accuracy among matched subjects with at
+                    least five answers.
+                  </p>
+                  <Link
+                    className="btn primary suggested"
+                    to="/practice/new"
+                    state={{
+                      kind: "Official",
+                      subjectFilter: suggest.name,
+                      level: suggest.level,
+                      config: {
+                        subject: suggest.name,
+                        title: suggest.name.slice(0, 52) + " review",
+                      },
+                    }}
+                  >
+                    Practice {suggest.level || "mixed"} questions
+                  </Link>
+                </>
+              ) : (
+                <p>
+                  Answer at least five questions in a supported official subject
+                  to get a suggestion.
+                </p>
+              )}
+              <details>
+                <summary>How suggestions work</summary>
+                <p>
+                  Below 50% starts easy, 50–75% mixes levels, above 75% starts
+                  hard. Change any filter before starting or{" "}
+                  <Link to="/goals">turn suggestions off</Link>.
+                </p>
+              </details>
+            </section>
           )}
-          <p>
-            Below 50% starts easy, 50–75% mixes levels, above 75% starts hard.
-            Change any filter before starting or{" "}
-            <Link to="/goals">turn suggestions off</Link>.
-          </p>
-        </section>
-      )}
-      <section>
-        <h2>Study goals</h2>
-        <GoalList m={m} />
-        <Link to="/goals">Manage goals and calendar</Link>
-        <p>
-          Current streak · {run.current} days &nbsp; Longest · {run.longest}{" "}
-          days
-        </p>
-        <Calendar m={m} compact />
-      </section>
-      <section>
-        <h2>Recent results</h2>
-        <Results rows={rows.slice(0, 5)} date={m.date} />
-        <Link to="/analytics">All results and trends</Link>
-      </section>
-      <section>
-        <h2>Gaming and rewards</h2>
-        <p>
-          {p.games.length} recorded games ·{" "}
-          {p.games.reduce((a, b) => a + b.xp, 0)} game XP
-        </p>
-        {rewards.data && (
-          <p>
-            Combined practice and gaming XP · {rewards.data.xp} · Badges ·{" "}
-            {rewards.data.badges.join(", ") || "None yet"}
-          </p>
-        )}
-        <Link to="/arena">Gaming Arena and daily challenge</Link>
-      </section>
-    </>
+          <section>
+            <h2>Gaming and rewards</h2>
+            <p>
+              {p.games.length} recorded games ·{" "}
+              {p.games.reduce((a, b) => a + b.xp, 0)} game XP
+            </p>
+            {rewards.data && (
+              <>
+                <p>Combined practice and gaming XP · {rewards.data.xp}</p>
+                <div className="achievements">
+                  {rewards.data.badges.length ? (
+                    rewards.data.badges.map((b) => (
+                      <span key={b}>
+                        <Trophy size={15} />
+                        {b}
+                      </span>
+                    ))
+                  ) : (
+                    <small>Earn badges by playing in the arena.</small>
+                  )}
+                </div>
+              </>
+            )}
+            <Link to="/arena">Gaming Arena →</Link>
+          </section>
+          <section className="other-links">
+            <Link to="/rooms">Live rooms</Link>
+            <Link to="/library">Published library</Link>
+            <Link to="/history">Examination history</Link>
+          </section>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -28,7 +28,7 @@ for (const file of readdirSync(src, { recursive: true, withFileTypes: true })) {
   if (file.isDirectory()) continue;
   if (
     !file.isFile() ||
-    !/^(?:_headers|[\w.-]+\.(?:html|m?js|css|svg|woff2|txt))$/.test(
+    !/^(?:_headers|orbit-touch\.png|[\w.-]+\.(?:html|m?js|css|svg|woff2|txt))$/.test(
       file.name,
     ) ||
     file.name === "_worker.js"

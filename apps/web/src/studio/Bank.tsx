@@ -9,7 +9,6 @@ import {
   kinds,
   levels,
   blankQuestion,
-  blankQuiz,
   call,
   save,
   action,
@@ -176,12 +175,12 @@ export function Publish({
 export function Bank({
   terms,
   official = false,
-  quizzes = false,
+
   add,
 }: {
   terms: Term[];
   official?: boolean;
-  quizzes?: boolean;
+
   add?: (rows: Saved[]) => void;
 }) {
   const nav = useNavigate();
@@ -210,7 +209,7 @@ export function Bank({
     q,
     bank: official ? "official" : "personal",
     language: official ? language : "",
-    kind: quizzes ? "quiz" : "question",
+    kind: "question",
     difficulty: levels.includes(difficulty as Question["difficulty"])
       ? difficulty
       : "",
@@ -318,33 +317,17 @@ export function Bank({
     );
     await list.refetch();
   };
+
   const first = category || terms.find((t) => !t.retired)?.id || 1;
   return (
     <>
       <div className="tools">
-        {quizzes ? (
-          <Run
-            primary
-            run={async () =>
-              nav("/create/" + (await save(blankQuiz(first))).id)
-            }
-          >
-            New quiz
-          </Run>
-        ) : (
-          <>
-            <Button size="compact" onClick={() => start(blankQuestion(first))}>
-              New question
-            </Button>
-            <Button
-              variant="outline"
-              size="compact"
-              onClick={() => open("import")}
-            >
-              Import questions
-            </Button>
-          </>
-        )}
+        <Button size="compact" onClick={() => start(blankQuestion(first))}>
+          New question
+        </Button>
+        <Button variant="outline" size="compact" onClick={() => open("import")}>
+          Import questions
+        </Button>
         {!add && (
           <button
             aria-pressed={archived}
@@ -419,7 +402,7 @@ export function Bank({
       {notice && <Notice>{notice}</Notice>}
       <div className="filters">
         <Field
-          label={quizzes ? "Search quizzes" : "Search prompts or tags"}
+          label="Search prompts or tags"
           limit={120}
           value={q}
           set={(q) => update({ q })}
@@ -445,14 +428,14 @@ export function Bank({
           options={["All levels", ...levels]}
           set={(difficulty) => update({ difficulty })}
         />
-        {!quizzes && (
+        {
           <Select
             label="Format"
             value={type}
             options={["All types", ...kinds]}
             set={(type) => update({ type })}
           />
-        )}
+        }
         <Select
           label="Sort"
           value={sort}
@@ -475,9 +458,7 @@ export function Bank({
                     type !== "All types" ||
                     difficulty !== "All levels"
                   ? "No matches. Try different filters."
-                  : quizzes
-                    ? "Create your first quiz to start a draft."
-                    : "Write a question or preview a file to build your bank."}
+                  : "Write a question or preview a file to build your bank."}
             </p>
           )}
           {list.data.rows.map((w) => {

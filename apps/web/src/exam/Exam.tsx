@@ -6,7 +6,8 @@ import { Loading, Notice } from "@/components/ui/common";
 import { Preview } from "../studio/Question";
 import { Run } from "../studio/Controls";
 import type { View, RecordsPage } from "../../../../packages/validation/exam";
-import { Sitting, clock } from "./Sitting";
+import { duration } from "@/lib/duration";
+import { Sitting } from "./Sitting";
 import { Report } from "./Report";
 import "../studio/studio.css";
 import "./exam.css";
@@ -26,7 +27,7 @@ function Records({ work, uid }: { work?: string; uid: string }) {
   });
   const d = query.data;
   return (
-    <div className="wrap page studio exam">
+    <div className="wrap page studio exam paper-records">
       <nav className="tools">
         <Link to="/dashboard">Dashboard</Link>
         <Link to="/library">Published library</Link>
@@ -61,7 +62,7 @@ function Records({ work, uid }: { work?: string; uid: string }) {
                   {r.summary.score} / {r.summary.total} · {r.summary.percentage}
                   % · {r.summary.passed ? "Passed" : "Below pass mark"} ·{" "}
                   {r.summary.correct} correct · {r.summary.incorrect} incorrect
-                  · {r.summary.blank} unanswered · {clock(r.summary.elapsed)}
+                  · {r.summary.blank} unanswered · {duration(r.summary.elapsed)}
                 </p>
               ) : (
                 <p>{r.finished ? "Awaiting release" : "In progress"}</p>
@@ -112,8 +113,22 @@ function Records({ work, uid }: { work?: string; uid: string }) {
 }
 export function Receipt({ view: v }: { view: View }) {
   const s = v.summary;
+  const [filter, setFilter] = useState("All");
+  const review = v.review?.map((q, i) => {
+    const value = v.state.items[i]!.value;
+    const state = !value.some((x) => x.trim())
+      ? "Unanswered"
+      : q.points > 0
+        ? "Correct"
+        : "Incorrect";
+    return { q, value, state, i };
+  });
+  const visible = review?.filter(
+    (row) => filter === "All" || row.state === filter,
+  );
+  const deduction = review?.reduce((a, { q }) => a + Math.min(q.points, 0), 0);
   return (
-    <section className="wrap page studio exam">
+    <section className="wrap page studio exam paper-results">
       <nav className="tools">
         <Link to="/history">Examination history</Link>
         <Link to="/dashboard">Dashboard</Link>
@@ -132,8 +147,9 @@ export function Receipt({ view: v }: { view: View }) {
         </>
       ) : (
         <>
-          <div className="score">
+          <div className="result-top">
             <div>
+              <span>Test score</span>
               <strong>
                 {s.score} / {s.total}
               </strong>
@@ -142,50 +158,121 @@ export function Receipt({ view: v }: { view: View }) {
                 {v.rules.pass}
               </p>
             </div>
-            <p>
-              {s.percentage}% score · {s.accuracy}% accuracy
-              <br />
-              {s.correct} correct · {s.incorrect} incorrect · {s.blank}{" "}
-              unanswered
-              <br />
-              Time taken · {clock(s.elapsed)}
-            </p>
+            <dl>
+              {[
+                [s.percentage + "%", "Score"],
+                [s.accuracy + "%", "Accuracy"],
+                [duration(s.elapsed), "Time taken"],
+                [s.correct, "Correct"],
+                [s.incorrect, "Incorrect"],
+                [s.blank, "Unanswered"],
+              ].map(([n, l]) => (
+                <div key={l}>
+                  <dt>{l}</dt>
+                  <dd>{n}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <h2>Answer review</h2>
-          {v.review?.map((q, i) => {
-            const value = v.state.items[i]!.value;
-            return (
-              <details key={i} className="work-row">
-                <summary>
-                  Question {i + 1} ·{" "}
-                  {!value.length
-                    ? "Unanswered"
-                    : q.points > 0
-                      ? "Correct"
-                      : "Incorrect"}{" "}
-                  · {q.points} {Math.abs(q.points) === 1 ? "mark" : "marks"}
-                </summary>
-                <Preview q={q} />
-                <Link
-                  to={
-                    "/bookmarks?ref=" +
-                    (v.room ? "l:" + v.room : "e:" + v.state.id) +
-                    ":" +
-                    i
-                  }
+          {v.rules.penalty > 0 && deduction !== undefined && (
+            <p className="deduction">
+              Negative marking · −{v.rules.penalty} per incorrect response ·{" "}
+              {Number(deduction.toFixed(4))} marks applied
+            </p>
+          )}
+          <div className="result-links">
+            <Link to="/analytics/subjects">Subject performance</Link>
+            <Link to="/revision">Mistake notebook</Link>
+            <Link to="/dashboard">Practice suggestions</Link>
+          </div>
+          {review && (
+            <>
+              <h2>Answer review</h2>
+              <div
+                className="review-tabs"
+                role="group"
+                aria-label="Filter responses"
+              >
+                {["All", "Correct", "Incorrect", "Unanswered"].map((label) => (
+                  <button
+                    key={label}
+                    aria-pressed={label === filter}
+                    onClick={() => setFilter(label)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <nav
+                className="review-index"
+                aria-label="Jump to a reviewed question"
+              >
+                {visible?.map(({ i, state }) => (
+                  <button
+                    key={i}
+                    data-outcome={state}
+                    aria-label={"Review question " + (i + 1) + ", " + state}
+                    onClick={() => {
+                      const el = document.getElementById(
+                        "review-" + i,
+                      ) as HTMLDetailsElement;
+                      el.open = true;
+                      el.querySelector("summary")?.focus({
+                        preventScroll: true,
+                      });
+                      el.scrollIntoView({ block: "start" });
+                    }}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </nav>
+              {!visible?.length && <p>No {filter.toLowerCase()} responses.</p>}
+              {visible?.map(({ q, i, value, state }) => (
+                <details
+                  key={i}
+                  id={"review-" + i}
+                  className="review-item"
+                  data-outcome={state}
                 >
-                  Bookmark or add revision notes
-                </Link>
-                <p>
-                  Your response ·{" "}
-                  {value.map((x) => q.options[Number(x)] ?? x).join(", ") ||
-                    "Unanswered"}
-                </p>
-                <strong>Accepted answer · {q.answers.join(", ")}</strong>
-                <p>{q.explanation}</p>
-              </details>
-            );
-          })}
+                  <summary>
+                    Question {i + 1} · {state} · {q.points}{" "}
+                    {Math.abs(q.points) === 1 ? "mark" : "marks"}
+                  </summary>
+                  <Preview q={q} />
+                  <div className="answer-pair">
+                    <div>
+                      Your response
+                      <strong>
+                        {value
+                          .map((x) => q.options[Number(x)] ?? x)
+                          .join(", ") || "Unanswered"}
+                      </strong>
+                    </div>
+                    <div>
+                      Accepted answer<strong>{q.answers.join(", ")}</strong>
+                    </div>
+                  </div>
+                  {q.explanation && (
+                    <p className="why">
+                      <strong>Explanation</strong>
+                      {q.explanation}
+                    </p>
+                  )}
+                  <Link
+                    to={
+                      "/bookmarks?ref=" +
+                      (v.room ? "l:" + v.room : "e:" + v.state.id) +
+                      ":" +
+                      i
+                    }
+                  >
+                    Bookmark or add revision notes
+                  </Link>
+                </details>
+              ))}
+            </>
+          )}
         </>
       )}
     </section>

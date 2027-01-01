@@ -148,6 +148,16 @@ export async function examBrowser(owner, student, origin, denied) {
     await p.setViewportSize({ width, height: 900 });
     await p.evaluate(() => document.fonts.ready);
     await expect(p.locator("html")).toHaveAttribute("data-theme", theme);
+    if (await p.locator(".exam-bar").count()) {
+      const logo = p
+        .locator(".exam-bar")
+        .getByRole("img", { name: "QuizTantra" });
+      await expect(logo).toBeVisible();
+      await expect(logo).toHaveCSS(
+        "background-image",
+        new RegExp("orbit-horizontal-" + theme + "\\.svg"),
+      );
+    }
     assert.ok(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -163,8 +173,12 @@ export async function examBrowser(owner, student, origin, denied) {
     }
   };
   const submit = async () => {
-    p.once("dialog", (d) => d.accept());
     await click("Submit Test");
+    await expect(p.getByRole("dialog")).toBeVisible();
+    await p.keyboard.press("Escape");
+    await click("Submit Test");
+    await shot("confirmation");
+    await click("Confirm submission");
     await see("Answer review");
   };
   for (let n = 0; n < 3; n++) {
@@ -190,6 +204,8 @@ export async function examBrowser(owner, student, origin, denied) {
       await click("Mark for Review");
       await see("Saved");
       await shot("desktop");
+      await shot("tablet-dark", 768, "dark");
+      await shot("mobile", 390);
       await shot("mobile-dark", 390, "dark");
       await shot("compact", 320);
       const axe = await new AxeBuilder({ page: p })
@@ -246,6 +262,22 @@ export async function examBrowser(owner, student, origin, denied) {
     if (n === 0) {
       await p.getByText(/Question 1 · Correct/).click();
       await shot("results");
+      await shot("results-mobile-dark", 390, "dark");
+      await shot("results-tablet", 768);
+    } else if (n === 2) {
+      await click("Incorrect");
+      await p.locator(".review-index button").first().click();
+      await shot("review-dark", 1440, "dark");
+      await shot("review-mobile", 390);
+      await click("All");
+      await shot("mixed");
+      const report = await new AxeBuilder({ page: p })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze();
+      assert.deepEqual(
+        report.violations.map((v) => v.id),
+        [],
+      );
     }
   }
   await p.goto(link);

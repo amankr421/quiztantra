@@ -94,6 +94,9 @@ app.get("/", async (c) => {
     more: rows.results.length > 15,
     page,
     model: model(c),
+    processing: local(c.env) ? "local" : "cloudflare",
+    enabled: (await policy(c)).ai,
+    capacity: usage!.total < (await policy(c)).globalLimit,
     quota: (await policy(c)).quota,
     used: usage!.used,
     global:
@@ -217,13 +220,15 @@ app.post("/generate", async (c) => {
     outcome = "accepted";
   let fingerprint = "";
   try {
-    const previous = await sql(
-      c,
-      "SELECT json_extract(j.value,'$.doc.title') title FROM ai_drafts a,json_each(a.items) j WHERE a.owner=? AND a.id<>? AND json_extract(a.settings,'$.subject')=? ORDER BY a.updated DESC LIMIT 5",
-      uid,
-      d.id,
-      s.subject,
-    ).all<{ title: string }>();
+    const previous = local(c.env)
+      ? await sql(
+          c,
+          "SELECT json_extract(j.value,'$.doc.title') title FROM ai_drafts a,json_each(a.items) j WHERE a.owner=? AND a.id<>? AND json_extract(a.settings,'$.subject')=? ORDER BY a.updated DESC LIMIT 5",
+          uid,
+          d.id,
+          s.subject,
+        ).all<{ title: string }>()
+      : undefined;
     const prepared = prepare(
       s,
       slot,
@@ -231,7 +236,7 @@ app.post("/generate", async (c) => {
       p.instructions,
       prior,
       d.version,
-      local(c.env) ? previous.results.map((r) => r.title) : [],
+      previous?.results.map((r) => r.title) ?? [],
     );
     const doc = prepared.parse(await engine.generate(prepared.request));
     const hash = await fp(doc);

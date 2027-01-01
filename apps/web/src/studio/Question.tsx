@@ -43,7 +43,9 @@ export function Preview({ q, solution }: { q: Prompt; solution?: Question }) {
       {q.image && <img src={q.image} alt={q.alt} />}
       <ol>
         {q.options.map((o, i) => (
-          <li key={i}>{o}</li>
+          <li key={i} data-correct={solution?.answers.includes(o) || undefined}>
+            {o}
+          </li>
         ))}
       </ol>
       {solution && (

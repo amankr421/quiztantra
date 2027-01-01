@@ -73,6 +73,16 @@ for (const theme of ["light", "dark"] as const) {
       await page.setViewportSize({ width, height: width < 720 ? 844 : 980 });
       await page.goto("/");
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      for (const area of ["header.site-head", "footer"]) {
+        const logo = page
+          .locator(area)
+          .getByRole("img", { name: "QuizTantra", exact: true });
+        await expect(logo).toBeVisible();
+        await expect(logo).toHaveCSS(
+          "background-image",
+          new RegExp("orbit-horizontal-" + theme + "\\.svg"),
+        );
+      }
       await fit(page);
       if (
         [390, 768, 1440].includes(width) &&
@@ -236,4 +246,56 @@ test("linked routes, direct entry and 404 recovery", async ({ page }) => {
   await expect(page.getByText("Page not found")).toBeVisible();
   await page.getByText("Back home").click();
   await expect(page).toHaveURL("/");
+});
+
+test("navigation waits for guest session confirmation", async ({ page }) => {
+  let release!: () => void;
+  const pending = new Promise<void>((done) => {
+    release = done;
+  });
+  await page.route("**/api/v1/me", async (r) => {
+    await pending;
+    await r.continue();
+  });
+  await page.goto("/tests");
+  const header = page.locator("header").first();
+  await expect(header.locator(".usr-loading")).toBeVisible();
+  await expect(header.getByText("Log In")).toHaveCount(0);
+  release();
+  await expect(header.getByText("Log In")).toHaveAttribute("href", "/login");
+  await expect(header.getByText("Sign Up")).toHaveAttribute(
+    "href",
+    "/register",
+  );
+});
+
+test("typing quickly filters official tests and clearing restores the category", async ({
+  page,
+}) => {
+  await page.route("**/studio/discover", (r) =>
+    r.fulfill({
+      json: {
+        data: [
+          {
+            id: "synthetic",
+            title: "Synthetic browser fixture",
+            category: 2,
+            minutes: 10,
+            difficulty: "Easy",
+            language: "en",
+            questions: 1,
+            subjects: [{ subject: "Programming", topics: ["Algorithms"] }],
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/tests?category=Programming");
+  const search = page.getByRole("searchbox");
+  await search.pressSequentially("unmatched");
+  await expect(search).toHaveValue("unmatched");
+  await expect(page.getByText(/No tests match/)).toBeVisible();
+  await page.getByText("Clear filters").click();
+  await expect(search).toHaveValue("");
+  await expect(page.getByRole("link", { name: /Start Test:/ })).toBeVisible();
 });

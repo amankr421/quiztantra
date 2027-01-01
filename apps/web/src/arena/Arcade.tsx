@@ -494,27 +494,30 @@ function Workshop({
               </>
             )}
           </section>
-          <label>
-            Game title
-            <input
-              maxLength={90}
-              value={title}
-              onChange={(e) => label(e.target.value)}
-            />
-          </label>
-          <label>
-            Description
-            <textarea
-              maxLength={500}
-              value={description}
-              onChange={(e) => describe(e.target.value)}
-            />
-          </label>
-          {select("Game type", m, modes, (v) => {
-            set(init(v as Mode, c));
-            show(false);
-            edit(undefined);
-          })}
+          <section>
+            <h2>Game details</h2>
+            <label>
+              Game title
+              <input
+                maxLength={90}
+                value={title}
+                onChange={(e) => label(e.target.value)}
+              />
+            </label>
+            <label>
+              Description
+              <textarea
+                maxLength={500}
+                value={description}
+                onChange={(e) => describe(e.target.value)}
+              />
+            </label>
+            {select("Game type", m, modes, (v) => {
+              set(init(v as Mode, c));
+              show(false);
+              edit(undefined);
+            })}
+          </section>
         </>
       )}
       <section>

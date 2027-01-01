@@ -157,7 +157,7 @@
   color: var(--error);
   white-space: pre-wrap;
 }
-.studio [role]:empty {
+.studio [role]:not([role="img"]):empty {
   display: none;
 }
 .studio ol {
@@ -206,5 +206,92 @@
   }
   .studio .work-row {
     padding-top: 18px;
+  }
+}
+
+.studio:is(.publications, .instruction-page) {
+  padding-top: 32px;
+}
+.studio:is(.publications, .instruction-page) h1 {
+  font-size: clamp(28px, 4vw, 39px);
+  margin: 12px 0 18px;
+  line-height: 1.2;
+}
+.studio .back-tests,
+.publications .tools a,
+.publications .tools button:not(.btn) {
+  color: var(--leaf);
+  text-decoration: none;
+}
+.studio .back-tests:hover,
+.publications .tools a:hover {
+  text-decoration: underline;
+}
+.studio.publications .filters {
+  background: var(--paper);
+  border-radius: 13px;
+  padding: 8px 18px;
+  font-size: 14px;
+}
+.studio.publications .work-row,
+.studio.instruction-page .prompt {
+  border-radius: 13px;
+  padding: 20px 24px;
+  border: 1px solid var(--hair);
+  margin: 14px 0;
+  background: var(--page);
+}
+.studio.publications .tools a,
+.instruction-page .prompt .tools a:first-child {
+  padding: 9px 16px;
+  background: var(--forest);
+  color: var(--page);
+  text-decoration: none;
+  border-radius: 7px;
+}
+.studio.publications .tools {
+  margin: 12px 0 0;
+}
+.publication-info {
+  color: var(--muted);
+  font-size: 14px;
+}
+.instruction-page .prompt h2 {
+  margin: 0 0 14px;
+  font-size: 22px;
+}
+.instruction-page .prompt p {
+  margin: 10px 0;
+}
+.exam-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  background: var(--tint);
+  color: var(--forest);
+  padding: 18px;
+  border-radius: 10px;
+  margin-block: 16px;
+  font-size: 14px;
+}
+.exam-facts strong {
+  display: block;
+  font-size: 22px;
+}
+@media (max-width: 620px) {
+  .exam-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .studio.publications .work-row,
+  .studio.instruction-page .prompt {
+    padding: 16px;
+  }
+  .studio.publications .filters {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 10px;
+    padding: 8px;
+  }
+  .publications .filters label:first-child {
+    grid-column: 1/-1;
   }
 }

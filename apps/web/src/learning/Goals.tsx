@@ -24,6 +24,15 @@ export function Calendar({
     start = shift(last, compact ? -6 : -27);
   const counts = new Map<string, number>();
   m.days.forEach((d) => counts.set(d, (counts.get(d) || 0) + 1));
+  const peak = compact
+    ? Math.max(
+        1,
+        ...Array.from(
+          { length: 7 },
+          (_, i) => counts.get(shift(start, i)) ?? 0,
+        ),
+      )
+    : 1;
   return (
     <div>
       {!compact && (
@@ -35,7 +44,7 @@ export function Calendar({
           </button>
         </div>
       )}
-      <div className="calendar">
+      <div className={compact ? "calendar weekly" : "calendar"}>
         {Array.from({ length: compact ? 7 : 28 }, (_, i) => {
           const d = shift(start, i),
             n = counts.get(d) || 0;
@@ -44,9 +53,23 @@ export function Calendar({
               key={d}
               className={n ? "studied" : ""}
               aria-pressed={selected === d}
-              aria-label={d + " · " + n + " activities"}
+              aria-current={d === m.today ? "date" : undefined}
+              aria-description={d + " · " + n + " activities"}
               onClick={() => pick(d)}
             >
+              {compact && (
+                <>
+                  <b>{n}</b>
+                  <span className="sr-only"> activities on </span>
+                  <span>
+                    <i
+                      style={{
+                        height: (100 * n) / peak + "%",
+                      }}
+                    />
+                  </span>
+                </>
+              )}
               {new Date(d).toLocaleDateString("en", {
                 weekday: "short",
                 timeZone: "UTC",

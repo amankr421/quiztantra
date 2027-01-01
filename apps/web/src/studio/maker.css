@@ -1,0 +1,731 @@
+.maker-page {
+  background: var(--canvas);
+  min-height: calc(100dvh - var(--bar));
+  padding: 0 0 56px;
+}
+.studio.maker {
+  width: min(94%, 1260px);
+  max-width: none;
+  padding-bottom: 0;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.studio .maker-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding-block: 5px;
+  border-color: var(--hair);
+  flex-wrap: wrap;
+}
+.studio .maker-links a {
+  gap: 7px;
+  font-size: 14px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.studio .maker-links .active,
+.studio .maker-links a:hover {
+  color: var(--leaf);
+  border-color: currentColor;
+}
+.maker .maker-title,
+.maker .maker-actions,
+.maker .q-actions,
+.maker .shelf-title,
+.maker .plan-head,
+.maker .engine,
+.maker .plan-facts,
+.maker .ai-history article,
+.maker .ai-review > .tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.maker .maker-title,
+.maker .shelf-title,
+.maker .ai-history article,
+.maker .ai-review > .tools {
+  justify-content: space-between;
+}
+.maker .maker-title {
+  margin: 24px 0 22px;
+}
+.studio.maker h1,
+.maker .maker-title h1 {
+  font-size: clamp(25px, 3vw, 32px);
+  letter-spacing: -0.045em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+}
+.studio.maker h1 svg {
+  color: var(--leaf);
+  width: 28px;
+  height: 28px;
+}
+.studio.maker h2,
+.maker .plan-head h2,
+.studio.maker legend {
+  font-size: 19px;
+  font-weight: 730;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.studio.maker h3 {
+  font-size: 17px;
+  line-height: 1.35;
+  margin: 0;
+}
+.studio.maker p,
+.studio.maker small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.studio.maker small {
+  font-size: 13px;
+  display: block;
+}
+.studio.maker label {
+  font-size: 13px;
+  font-weight: 660;
+  letter-spacing: 0;
+  margin: 8px 0;
+  gap: 5px;
+}
+.studio.maker .field,
+.studio.maker textarea.field {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--page);
+  width: 100%;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--ink);
+  height: 43px;
+  padding: 0 12px;
+  line-height: 1.5;
+}
+.studio.maker textarea.field {
+  padding: 10px 12px;
+  min-height: 96px;
+  height: auto;
+}
+.studio.maker .field:focus-visible {
+  border-color: var(--leaf);
+  outline: 2px solid var(--leaf);
+  outline-offset: 1px;
+}
+.studio.maker button:not(.btn),
+.studio.maker button,
+.studio.maker a,
+.maker-menu [role="menuitem"] {
+  text-decoration: none;
+  font-size: 14px;
+  gap: 7px;
+  font-weight: 650;
+  transition:
+    background-color 0.14s,
+    color 0.14s;
+}
+.studio.maker :is(button, a):not(:where(.maker-links a)) {
+  justify-content: center;
+  min-height: 40px;
+  border: 1px solid var(--hair);
+  padding: 7px 13px;
+  background: var(--page);
+  border-radius: 8px;
+}
+.studio.maker :is(a, button).primary,
+.studio.maker .maker-actions .btn:last-child.primary {
+  background: #134c38;
+  color: #fff;
+  border-color: #134c38;
+}
+.studio.maker .primary svg {
+  color: var(--lime);
+}
+.studio.maker :is(button, a):not(:where(.maker-links a)):hover:not(:disabled),
+.maker-menu [data-highlighted] {
+  background: var(--tint);
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+.studio.maker .primary:hover:not(:disabled) svg {
+  color: var(--leaf);
+}
+.maker :is(a, button) svg,
+.maker-menu svg {
+  height: 17px;
+  width: 17px;
+  flex: none;
+}
+.maker
+  :is(
+    .quiz-shelf,
+    .quiz-stats,
+    .ai-plan,
+    .configure,
+    .ai-history,
+    .ai-review,
+    .builder-grid > aside,
+    .work-row,
+    .sheet-edit,
+    .prompt,
+    .empty
+  ) {
+  background: var(--page);
+  border: 1px solid var(--hair);
+  border-radius: 13px;
+  min-width: 0;
+}
+.maker .quiz-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 18px;
+}
+.studio.maker .quiz-stats button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  border-color: transparent;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+}
+.studio.maker .quiz-stats button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--forest);
+}
+.quiz-stats strong {
+  font-size: 27px;
+  margin-left: auto;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.quiz-stats button svg {
+  color: var(--leaf);
+  width: 21px;
+  height: 21px;
+}
+.maker .shelf-title {
+  padding: 18px 20px 4px;
+}
+.maker .shelf-title button {
+  color: var(--leaf);
+}
+.shelf-filters {
+  display: grid;
+  grid-template-columns: 1.5fr 1.25fr 1fr 1fr 1.08fr;
+  gap: 12px;
+  padding: 0 20px 14px;
+}
+.shelf-filters label > div {
+  position: relative;
+}
+.shelf-filters svg {
+  position: absolute;
+  left: 11px;
+  top: 13px;
+  color: var(--muted);
+}
+.studio.maker .shelf-filters input.field {
+  padding-left: 35px;
+}
+.maker .q-line {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 20px;
+  border-top: 1px solid var(--hair);
+  grid-template-columns: minmax(0, 1fr) 86px 95px 116px 112px 214px;
+  font-size: 14px;
+}
+.maker .q-line h3 {
+  font-size: 16px;
+  margin: 0 0 3px;
+  letter-spacing: -0.02em;
+}
+.maker .q-line time {
+  color: var(--muted);
+}
+.maker .q-line em {
+  display: none;
+}
+.maker .q-caption {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 660;
+  background: var(--paper);
+  padding-block: 11px;
+}
+.maker .q-line:hover:not(.q-caption) {
+  background: color-mix(in srgb, var(--tint) 24%, var(--page));
+}
+.q-state,
+.plan-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 690;
+  border-radius: 6px;
+}
+.q-state:before,
+.engine i {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.q-state[data-state="Published"] {
+  color: var(--leaf);
+  background: var(--tint);
+}
+.q-state[data-state="In review"],
+.q-state[data-state="Returned"] {
+  color: #83440d;
+  background: #fff0cf;
+}
+.studio.maker .q-actions {
+  gap: 6px;
+}
+.studio.maker .q-actions :is(button, a) {
+  padding: 7px 10px;
+}
+.studio.maker .q-actions :first-child:is(button, a) {
+  background: var(--tint);
+  color: var(--forest);
+  border-color: transparent;
+}
+.maker-menu {
+  border-radius: 12px;
+  box-shadow: 0 8px 32px #001a141f;
+  width: 224px;
+  max-width: 95vw;
+}
+.maker-menu [role="menuitem"] {
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  min-height: 41px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.maker-menu .danger {
+  color: var(--error);
+}
+.pager {
+  border-top: 1px solid var(--hair);
+  padding: 10px 20px;
+}
+.studio.maker .pager .tools {
+  justify-content: flex-end;
+  margin: 0;
+  font-size: 13px;
+}
+.maker .blank-shelf {
+  padding: 48px 16px;
+  text-align: center;
+  border-top: 1px solid var(--hair);
+}
+.blank-shelf > svg {
+  background: var(--tint);
+  color: var(--leaf);
+  margin: 0 auto 14px;
+  padding: 12px;
+  width: 53px;
+  height: 53px;
+  border-radius: 15px;
+}
+.blank-shelf p {
+  margin: 7px auto 18px;
+}
+.maker.composer {
+  max-width: 1120px;
+}
+.maker.composer > h1 {
+  margin: 22px 0 12px;
+}
+.composer > .savebar {
+  color: var(--leaf);
+  padding: 12px 18px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--page);
+  margin: 12px 0;
+  gap: 8px;
+}
+.savebar span {
+  font-size: 14px;
+}
+.studio.composer > label > .field {
+  height: 50px;
+  font-size: 18px;
+  font-weight: 650;
+}
+.maker.composer .tabs {
+  gap: 5px;
+  border: 0;
+  margin: 16px 0;
+}
+.studio.maker .tabs button {
+  background: transparent;
+  border-color: transparent;
+}
+.studio.maker .tabs button[aria-pressed="true"] {
+  color: var(--forest);
+  background: var(--tint);
+  border: 1px solid var(--hair);
+}
+.builder-grid {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.builder-grid > aside {
+  position: sticky;
+  top: calc(var(--bar) + 14px);
+  max-height: 70vh;
+  overflow: auto;
+  padding: 12px;
+}
+.builder-grid > aside strong {
+  display: block;
+  padding: 6px;
+}
+.studio.maker .builder-grid aside button {
+  display: flex;
+  width: 100%;
+  border-color: transparent;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 10px;
+  padding: 7px 5px;
+}
+.builder-grid aside button span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.builder-grid aside button b {
+  background: var(--tint);
+  color: var(--leaf);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.studio.maker .work-row,
+.studio.maker .prompt,
+.studio.maker .empty {
+  padding: 20px;
+  margin: 0 0 14px;
+}
+.studio.maker .empty {
+  border-style: dashed;
+  text-align: center;
+  color: var(--muted);
+  padding-block: 42px;
+}
+.studio.maker .work-row:focus {
+  outline: 2px solid var(--leaf);
+}
+.studio.maker .work-row h3 {
+  margin: 5px 0 12px;
+}
+.studio.maker .work-row .tools {
+  gap: 8px;
+  margin: 0;
+}
+.studio.maker .work-row label:has(.points) {
+  display: flex;
+  align-items: center;
+}
+.studio.maker .work-row .points {
+  flex: none;
+  width: 78px;
+}
+.studio.maker.composer > h2 {
+  margin: 20px 0 12px;
+}
+.studio.maker .sheet-edit {
+  padding: 18px;
+  margin-block: 12px;
+}
+.studio.maker .choice {
+  background: var(--paper);
+  padding: 6px 10px;
+  border-radius: 9px;
+  margin-block: 7px;
+  gap: 10px;
+}
+.studio.maker .choice:has(input:checked) {
+  background: var(--tint);
+  outline: 1px solid var(--leaf);
+}
+.studio.maker .choice .field {
+  flex: 1;
+}
+.maker .tick input,
+.studio.maker .choice input {
+  accent-color: var(--forest);
+}
+.studio.maker .sheet-edit legend {
+  font-size: 14px;
+}
+@media (max-width: 1020px) {
+  .maker .q-line {
+    grid-template-columns: minmax(0, 1fr) 70px 80px 94px 100px 195px;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .maker .q-actions {
+    flex-wrap: nowrap;
+  }
+  .studio.maker .q-actions :is(button, a) {
+    padding-inline: 8px;
+  }
+  .shelf-filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .shelf-filters label:first-child {
+    grid-column: 1/-1;
+  }
+  .builder-grid {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+}
+@media (max-width: 815px) {
+  .studio .maker-links {
+    gap: 3px 14px;
+  }
+  .maker .q-caption {
+    display: none;
+  }
+  .maker article.q-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 18px;
+  }
+  .maker .q-line > div:first-child {
+    width: 100%;
+  }
+  .maker .q-line em {
+    display: inline;
+    font-style: normal;
+  }
+  .maker .q-line .q-actions {
+    flex-basis: 100%;
+  }
+  .maker .quiz-stats button {
+    flex-wrap: wrap;
+  }
+  .builder-grid {
+    display: block;
+  }
+  .builder-grid > aside {
+    position: static;
+    margin-bottom: 12px;
+    max-height: 150px;
+  }
+  .maker .shelf-title {
+    padding: 14px 12px 0;
+  }
+  .shelf-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 10px;
+    padding: 2px 12px 10px;
+  }
+  .studio.maker .quiz-stats button {
+    padding: 10px 6px;
+    gap: 6px;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .quiz-stats strong {
+    margin: 0;
+    font-size: 21px;
+  }
+}
+@media (max-width: 600px) {
+  .studio .maker-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .studio .maker-links a {
+    font-size: 12px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 0;
+  }
+  .studio .maker-links a:first-child,
+  .studio .maker-links a:nth-child(5) {
+    display: none;
+  }
+  .studio .maker-links a:nth-child(6) {
+    grid-column: span 3;
+  }
+  .maker .maker-title {
+    margin: 15px 0;
+  }
+  .maker .maker-title p {
+    font-size: 14px;
+  }
+  .maker .maker-actions {
+    width: 100%;
+    gap: 6px;
+  }
+  .maker .maker-actions :is(button, a) {
+    flex: auto;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .studio.maker .maker-actions :is(button, a) {
+    padding-inline: 8px;
+  }
+  .maker .quiz-stats {
+    padding: 3px;
+    gap: 3px;
+  }
+  .quiz-stats span {
+    width: 100%;
+    text-align: center;
+  }
+  .quiz-stats button svg {
+    display: none;
+  }
+  .maker .maker-actions svg {
+    height: 15px;
+    width: 15px;
+  }
+  .composer .savebar span {
+    margin: 0;
+  }
+  .studio.maker .tabs button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .composer .tabs svg {
+    display: none;
+  }
+  .studio.maker .work-row,
+  .studio.maker .sheet-edit {
+    padding: 13px;
+  }
+  .studio.maker .choice {
+    padding: 6px;
+    gap: 5px;
+  }
+  .studio.maker .choice button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .studio.maker .field {
+    font-size: 16px;
+    padding-inline: 8px;
+  }
+  .maker .pager .tools {
+    gap: 6px;
+  }
+}
+
+.composer .blank-shelf {
+  background: var(--page);
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  padding: 40px 15px;
+  margin-top: 20px;
+}
+
+.quiz-config {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.quiz-config > section {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 24px);
+  background: var(--page);
+  border: 1px solid var(--hair);
+  border-radius: 13px;
+}
+.quiz-config p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.composer .quiz-config fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.composer .quiz-config fieldset button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--forest);
+  border-color: var(--leaf);
+}
+@media (min-width: 1100px) {
+  .quiz-config {
+    grid-template-columns: 1fr 1fr;
+  }
+  .quiz-config > section:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+}
+@media (max-width: 580px) {
+  .studio.maker .quiz-config .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio.maker .quiz-config input[type="datetime-local"] {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+}
+
+main:has(.personal-bank) {
+  background: var(--canvas);
+}
+.studio.personal-bank {
+  padding-bottom: 50px;
+}
+.personal-bank > h1 {
+  margin: 24px 0 14px;
+}
+.personal-bank > .filters {
+  background: var(--page);
+  padding: 18px;
+  border: 1px solid var(--hair);
+  border-radius: 13px;
+  margin: 18px 0;
+}
+.personal-bank .work-row {
+  background: var(--page);
+  border: 1px solid var(--hair);
+  border-radius: 13px;
+}
+.personal-bank .tools {
+  gap: 8px;
+}
+.studio.personal-bank .tools button[aria-pressed="true"] {
+  color: var(--forest);
+  background: var(--tint);
+}
+
+.personal-bank > .empty {
+  max-width: none;
+  margin-top: 18px;
+  text-align: center;
+}

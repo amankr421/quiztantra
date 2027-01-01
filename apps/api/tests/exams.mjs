@@ -128,11 +128,14 @@ export async function exams({ a, b, guest, id, q, quiz, sql }) {
   release = await publish({ feedback: "instant", forward: false });
   v = await start();
   v = await save(v, { value: ["0"], check: true });
-  assert.ok(v.checked.explanation);
+  assert.ok(v.state.items[0].locked);
+  assert.ok(
+    !v.checked && !v.review && !v.prompt.answers && !v.prompt.explanation,
+  );
   assert.ok((await save(v, { value: ["1"] })).conflict);
   v = await save(v, { next: 1 });
   assert.ok(!v.checked);
-  await save(v, { submit: true });
+  assert.ok((await save(v, { submit: true })).review[0].explanation);
   release = await publish({
     feedback: "submission",
     items: doc.items.slice(0, 2),

@@ -98,7 +98,39 @@ try {
   };
   await setup("Topic");
   await p.getByLabel("Question format").selectOption("mixed");
-  await generate();
+  const plan = p.locator(".ai-plan");
+  await expect(plan).toContainText("Synthetic arithmetic Topic");
+  await p.getByText("Advanced settings", { exact: true }).click();
+  await p.getByLabel("Unit", { exact: true }).fill("Unit 2");
+  await expect(plan).toContainText("Unit 2");
+  await p.getByLabel("Unit", { exact: true }).fill("");
+  await p.getByText("Advanced settings", { exact: true }).click();
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  await p.route(
+    "**/ai/generate",
+    async (route) => {
+      await gate;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  const start = button("Generate questions");
+  await start.evaluate((el) => {
+    el.click();
+    el.click();
+  });
+  try {
+    await expect(start).toBeDisabled();
+    await expect(p.getByRole("progressbar")).toHaveAttribute("value", "0");
+    await expect(p.getByText("0 of 5 completed · 5 remaining")).toBeVisible();
+  } finally {
+    release();
+  }
+  await expect(rows).toHaveCount(5, { timeout: 20000 });
+  await expect(button("Add one question")).toBeEnabled();
   expect(n).toBe(6);
   await fit(768);
   await fit(375);
@@ -116,7 +148,7 @@ try {
   await expect(rows).toHaveCount(4);
   await button("Add one question").click();
   await expect(rows).toHaveCount(5);
-  await button("History").click();
+  await button("Generation history").click();
   await button("Reopen").click();
   await expect(rows.first()).toContainText(edited);
   const select = async () => {
@@ -143,7 +175,7 @@ try {
     "Private practice from AI-created bank and unpublished Studio quiz passed",
   );
   await p.goto(origin + "/ai-studio");
-  await button("History").click();
+  await button("Generation history").click();
   await button("Reopen").click();
   await select();
   await button("Play as game").click();
@@ -162,7 +194,7 @@ try {
   }
   console.log("AI selection, quiz and bank transfers into creator passed");
   await p.goto(origin + "/ai-studio");
-  await button("History").click();
+  await button("Generation history").click();
   await button("Delete").click();
   await expect(p.getByText(/No drafts on this page/)).toBeVisible();
   console.log(

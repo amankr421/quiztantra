@@ -1,3 +1,4 @@
+import { StudyFrame } from "./StudyFrame";
 import { PasswordField, NewPasswords } from "@/components/PasswordField";
 import {
   adminPasswordIssue,
@@ -47,6 +48,20 @@ type Fields = {
   accepted: boolean;
   remember: boolean;
 };
+function ResendHint({ sentAt }: { sentAt: number }) {
+  const [now, tick] = useState(Date.now);
+  const left = Math.min(60, Math.ceil((sentAt + 60000 - now) / 1000));
+  useEffect(() => {
+    if (left <= 0) return;
+    const timer = window.setTimeout(() => tick(Date.now()), 1000);
+    return () => window.clearTimeout(timer);
+  }, [left, now]);
+  return left > 0 ? (
+    <span className="retry-hint" role="timer">
+      Wait {left}s before requesting another code
+    </span>
+  ) : null;
+}
 export default function Auth() {
   const { pathname, state } = useLocation();
   const [title, action, label] =
@@ -139,7 +154,7 @@ export default function Auth() {
       if (hosted && (signup || action === "resend")) {
         nav("/verify-email", {
           replace: true,
-          state: { address: values.email },
+          state: { address: values.email, sentAt: Date.now() },
         });
         return;
       }
@@ -163,7 +178,7 @@ export default function Auth() {
   if (recover && admin && secret)
     return <Staff mode="recover" token={secret} />;
   return (
-    <section className="wrap page auth">
+    <StudyFrame staff={staffRequest || admin}>
       <h1>{admin ? "Reset administrator password" : title}</h1>
       {staffRequest && (
         <p>
@@ -200,6 +215,7 @@ export default function Auth() {
             <label>
               Full name
               <Input
+                placeholder="Your full name"
                 autoComplete="name"
                 maxLength={100}
                 {...register("name", {
@@ -213,6 +229,7 @@ export default function Auth() {
               Email address
               <Input
                 type="email"
+                placeholder="you@example.com"
                 autoComplete="username"
                 {...register("email", {
                   validate: (v) =>
@@ -227,6 +244,7 @@ export default function Auth() {
               Verification code
               <Input
                 inputMode="numeric"
+                placeholder="6 digits"
                 autoComplete="one-time-code"
                 maxLength={6}
                 {...register("code", {
@@ -239,6 +257,7 @@ export default function Auth() {
           {(login || verify) && (
             <PasswordField
               label="Password"
+              placeholder="Enter your password"
               {...register("password", { required: "Enter a password." })}
             />
           )}
@@ -291,8 +310,15 @@ export default function Auth() {
             </label>
           )}
           <Notice urgent>{Object.values(errors)[0]?.message || error}</Notice>
-          <Button disabled={isSubmitting || session.isPending || seconds > 0}>
-            {isSubmitting ? "Please wait…" : label}
+          <Button
+            disabled={isSubmitting || session.isPending || seconds > 0}
+            aria-label={seconds > 0 ? label : undefined}
+          >
+            {isSubmitting
+              ? "Please wait…"
+              : seconds > 0
+                ? "Retry in " + seconds + "s"
+                : label}
           </Button>
         </form>
       )}
@@ -309,6 +335,9 @@ export default function Auth() {
           . Refresh it and open the newest link for your address. Messages
           disappear after 15 minutes or a server restart.
         </p>
+      )}
+      {byCode && !success && Number.isFinite(state?.sentAt) && (
+        <ResendHint sentAt={state.sentAt} />
       )}
       <div className="auth-links">
         {admin || staffRequest ? (
@@ -327,6 +356,6 @@ export default function Auth() {
           <Link to="/resend">Resend verification</Link>
         )}
       </div>
-    </section>
+    </StudyFrame>
   );
 }

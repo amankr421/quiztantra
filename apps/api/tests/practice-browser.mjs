@@ -3,7 +3,7 @@ import { chromium, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { site } from "./site.mjs";
 import { origin } from "./harness.mjs";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 let failed = false,
   repeated = false,
   calls = 0;
@@ -85,7 +85,7 @@ try {
     if (size === 100) {
       await p.getByText(/Generation unavailable/).waitFor({ timeout: 120000 });
       await p.reload();
-      await click("History");
+      await click("Generation history");
       await click("Reopen");
       await p.getByText(/15 \/ 100 questions/).waitFor();
       await p.getByLabel(/Use the local model/).check();
@@ -252,7 +252,43 @@ try {
     .selectOption("Mistakes resolved");
   await click("Create goal");
   await see("1 / 1 · Complete");
-  await p.goto(origin + "/analytics");
+  await p.goto(origin + "/dashboard");
+  await expect(p.locator(".readouts strong").first()).toHaveText("0");
+  await expect(p.locator(".readouts strong").nth(1)).toHaveText(/%/);
+  await expect(p.locator(".weekly .studied").first()).toBeVisible();
+  await expect(p.locator(".overview progress").first()).toHaveAttribute(
+    "value",
+    "1",
+  );
+  await expect(p.locator(".overview")).toContainText("Set 50");
+  await p.locator(".weekly button").first().click();
+  await expect(p.locator(".weekly button").first()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await p.locator(".weekly button").last().click();
+  await p.setViewportSize({ width: 1440, height: 960 });
+  await p.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect(
+    p.getByRole("link", { name: "Dashboard", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await p.getByRole("button", { name: "Expand sidebar" }).click();
+  await fit();
+  if (!process.env.CI) {
+    await mkdir(".cache/redesign", { recursive: true });
+    await p.screenshot({
+      path: ".cache/redesign/after-activity.png",
+      fullPage: true,
+    });
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
+  await fit();
+  await p.getByRole("button", { name: "Open menu" }).click();
+  await p
+    .getByRole("dialog")
+    .getByRole("link", { name: "Analytics", exact: true })
+    .click();
+  await p.waitForURL("**/analytics");
   await click("Volume");
   await fit();
   await p.goto(origin + "/progress");

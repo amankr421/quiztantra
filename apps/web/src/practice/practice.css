@@ -105,3 +105,419 @@
     grid-template-columns: 1fr 1fr auto;
   }
 }
+
+.practice-desk .practice-nav {
+  margin: 0;
+  gap: 16px;
+  padding-block: 5px;
+}
+.studio.practice-desk .practice-nav a {
+  color: var(--leaf);
+  padding: 6px 0;
+  border: 0;
+  background: none;
+}
+.practice-desk .metrics,
+.practice-panel,
+.session-log,
+.practice-desk .trend {
+  border: 1px solid var(--hair);
+  background: var(--page);
+  border-radius: 14px;
+  min-width: 0;
+}
+.practice-desk .metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 16px 0 28px;
+  align-items: start;
+}
+.practice-desk .metrics > div {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 0 24px;
+}
+.practice-desk .metrics > div + div {
+  border-left: 1px solid var(--hair);
+}
+.practice-desk .metrics strong {
+  color: var(--forest);
+  font-size: 26px;
+  line-height: 1.35;
+}
+.practice-sources {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin: 14px 0 26px;
+}
+.studio.maker .practice-sources a {
+  display: grid;
+  position: relative;
+  align-content: start;
+  justify-content: stretch;
+  padding: 20px;
+  border-radius: 14px;
+  gap: 9px;
+}
+.practice-sources span {
+  color: var(--muted);
+  font-weight: 450;
+  line-height: 1.5;
+}
+.practice-sources strong {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.practice-desk .practice-sources svg:first-child {
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border-radius: 11px;
+  background: var(--tint);
+  color: var(--forest);
+  margin-bottom: 9px;
+}
+.practice-sources a:nth-child(2) svg:first-child {
+  background: #faeac5;
+  color: #85510c;
+}
+.practice-sources a:nth-child(3) svg:first-child {
+  background: #def3ef;
+  color: #126457;
+}
+.practice-sources a:nth-child(4) svg:first-child {
+  background: #f9e7df;
+  color: #92472b;
+}
+.practice-sources svg:last-child {
+  position: absolute;
+  right: 16px;
+  top: 20px;
+  color: var(--leaf);
+}
+.practice-desk .trend {
+  padding: 16px;
+  gap: 7px;
+  margin: 12px 0 22px;
+}
+.studio.practice-desk .trend a {
+  border-color: transparent;
+  padding: 5px;
+  flex: 1;
+}
+.practice-desk .trend i {
+  background: var(--leaf);
+  border-radius: 5px 5px 0 0;
+}
+.session-log {
+  margin-top: 24px;
+  overflow: hidden;
+}
+.practice-desk h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.practice-desk h2 svg {
+  color: var(--leaf);
+}
+.session-log > h2,
+.session-entry,
+.session-log > .tools {
+  padding: 18px 22px;
+}
+.session-log > .tools,
+.session-entry {
+  border-top: 1px solid var(--hair);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  margin: 0;
+}
+.session-entry .tools {
+  margin: 0;
+  gap: 8px;
+}
+.session-entry p,
+.session-entry p span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.session-entry h3 {
+  padding-top: 4px;
+}
+.session-entry .tools a:first-child {
+  color: var(--leaf);
+  background: var(--tint);
+}
+.practice-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.practice-panel {
+  padding: clamp(16px, 2vw, 26px);
+}
+.practice-panel:only-child {
+  grid-column: 1/-1;
+}
+.practice-desk .practice-panel h2 {
+  margin-bottom: 18px;
+}
+.practice-panel p {
+  margin-block: 12px;
+}
+.practice-panel .mode-note {
+  padding: 12px 14px;
+  background: var(--tint);
+  color: var(--forest);
+  font-size: 14px;
+  border-radius: 9px;
+}
+.practice-panel .fields,
+.practice-panel .practice-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.practice-panel .practice-filters select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  min-height: 43px;
+  font-size: 14px;
+  background: var(--page);
+}
+.studio.practice-desk label.tick {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding-block: 11px;
+  align-items: center;
+  border-bottom: 1px solid var(--hair);
+  font-size: 14px;
+}
+.practice-panel > .btn {
+  margin-top: 14px;
+}
+.practice-panel .tick:has(input:checked) {
+  color: var(--leaf);
+}
+.studio.exam.practice h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  margin: 16px 0;
+}
+.studio.exam.practice .work-row {
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  margin-block: 14px;
+  padding: 16px;
+}
+.studio.exam.practice .tools > a:not(.btn) {
+  text-decoration: none;
+  color: var(--leaf);
+  border-radius: 7px;
+  padding-inline: 9px;
+  background: var(--tint);
+}
+@media (max-width: 980px) {
+  .practice-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice-sources {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .practice-desk .practice-nav {
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .studio.practice-desk .practice-nav a {
+    font-size: 13px;
+  }
+  .practice-desk .metrics > div {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .practice-desk .metrics strong {
+    font-size: 21px;
+  }
+  .practice-sources {
+    gap: 10px;
+  }
+  .studio.maker .practice-sources a {
+    padding: 13px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .practice-sources strong {
+    font-size: 15px;
+  }
+  .practice-sources svg:last-child {
+    right: 12px;
+  }
+  .session-log > h2,
+  .session-entry,
+  .session-log > .tools {
+    padding: 14px;
+  }
+  .practice-panel .fields,
+  .practice-panel .practice-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice-panel .practice-filters select {
+    font-size: 16px;
+  }
+}
+
+.studio.practice-desk .alternatives button {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  justify-content: start;
+  margin-top: 8px;
+  padding: 12px;
+  color: var(--leaf);
+}
+.alternatives button svg:last-child {
+  margin-left: auto;
+}
+.studio.practice-invite h1 {
+  font-size: 32px;
+  margin: 14px 0;
+}
+.practice-invite .btn {
+  margin-block: 18px;
+  text-decoration: none;
+}
+.studio.practice-desk .practice-nav a:hover {
+  text-decoration: underline;
+}
+.practice-desk .practice-panel .tools button {
+  white-space: normal;
+  max-width: 100%;
+}
+
+.studio.practice.exam
+  :is(.exam-title, .exam-bar, .tools)
+  :is(button, a):not(.btn) {
+  text-decoration: none;
+  color: var(--leaf);
+  background: var(--tint);
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.studio.practice.exam .exam-layout > section {
+  min-width: 0;
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 22px);
+}
+.studio.practice.exam .exam-layout progress {
+  accent-color: var(--leaf);
+}
+.studio.practice.exam .exam-actions .primary {
+  background: #124d39;
+  color: white;
+}
+
+.single-session {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+  padding: 12px 18px;
+  background: var(--tint);
+  border-radius: 12px;
+  color: var(--forest);
+}
+.studio.maker .single-session a {
+  margin-left: auto;
+}
+.accuracy-plot {
+  display: flex;
+  gap: 12px;
+  background: var(--page);
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  margin: 12px 0 22px;
+  padding: 14px;
+  min-width: 0;
+}
+.accuracy-plot > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  margin-top: 19px;
+  height: 120px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.accuracy-plot > div:last-child {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 29px 5px 58px;
+  background: repeating-linear-gradient(
+      to bottom,
+      var(--line) 0 1px,
+      transparent 1px 50px
+    )
+    0 29px/100% 101px no-repeat;
+}
+.studio.practice-desk .accuracy-plot a {
+  display: flex;
+  align-items: end;
+  flex: 1 0 96px;
+  position: relative;
+  background: transparent;
+  border: none;
+  height: 100px;
+  padding: 0;
+  color: var(--leaf);
+}
+.accuracy-plot i {
+  position: relative;
+  width: 36px;
+  background: var(--leaf);
+  border-radius: 4px 4px 0 0;
+  font-style: normal;
+}
+.accuracy-plot b,
+.accuracy-plot a span,
+.accuracy-plot small {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  text-align: center;
+}
+.accuracy-plot b {
+  white-space: nowrap;
+  bottom: 100%;
+}
+.accuracy-plot a span {
+  width: 98%;
+  top: 106%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.accuracy-plot small {
+  top: 126%;
+  white-space: nowrap;
+}

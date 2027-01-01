@@ -1,3 +1,4 @@
+import { reportLogo } from "@/lib/orbit";
 import { useState } from "react";
 type Lines = (string | number)[][];
 export function csv(lines: Lines) {
@@ -24,6 +25,7 @@ async function pdf(lines: Lines) {
   canvas.width = 1240;
   canvas.height = 1754;
   const ctx = canvas.getContext("2d")!;
+  const logo = await reportLogo();
   const rows: string[] = [];
   ctx.font = "24px sans-serif";
   for (const line of lines) {
@@ -42,10 +44,10 @@ async function pdf(lines: Lines) {
     ctx.fillRect(0, 0, 1240, 1754);
     ctx.fillStyle = "#20211c";
     ctx.font = "bold 42px sans-serif";
+    if (logo) ctx.drawImage(logo, 64, 50, 285.1875, 54);
     ctx.fillText(
-      "QuizTantra   /   Progress                                 " +
-        (i / 38 + 1),
-      64,
+      (logo ? "" : "QuizTantra") + "  /  Progress " + (i / 38 + 1),
+      logo ? 350 : 64,
       96,
     );
     ctx.fillRect(64, 130, 1112, 3);

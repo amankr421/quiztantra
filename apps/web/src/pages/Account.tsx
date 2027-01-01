@@ -1,3 +1,4 @@
+import { StudentNav } from "../layouts/StudentNav";
 import { NewPasswords } from "@/components/PasswordField";
 import {
   adminPasswordIssue,
@@ -14,10 +15,10 @@ import {
   useSession,
   type Account,
 } from "@/lib/session";
-import { Button } from "@/components/ui/button";
+
 import { Input, State, Loading, Notice } from "@/components/ui/common";
 import { Action, Current } from "@/components/Action";
-import { lazy } from "react";
+import { lazy, useEffect } from "react";
 const Learning = lazy(() => import("../learning/Learning"));
 const Admin = lazy(() => import("./Operations"));
 type Session = {
@@ -111,6 +112,10 @@ function Passkey({ user }: { user: Account }) {
   );
 }
 function Settings({ user }: { user: Account }) {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#profile") document.getElementById("profile")?.focus();
+  }, [hash]);
   const nav = useNavigate();
   const sessions = useQuery({
     queryKey: ["sessions", user.id],
@@ -129,7 +134,9 @@ function Settings({ user }: { user: Account }) {
       </p>
       <p className="account-id">Account ID · {user.id}</p>
       <section>
-        <h2>Profile and preferences</h2>
+        <h2 id="profile" tabIndex={-1}>
+          Profile and preferences
+        </h2>
         <Action
           label="Save changes"
           run={async (f) => {
@@ -240,7 +247,7 @@ function Settings({ user }: { user: Account }) {
         </Action>
       </section>
       {!isAdmin(user) && (
-        <section>
+        <section className="delete-request">
           <h2>Request account deletion</h2>
           <p>
             Your account will be disabled immediately. Final erasure requires
@@ -264,7 +271,6 @@ function Settings({ user }: { user: Account }) {
 export default function AccountPage() {
   const { data: user, isPending, error } = useSession();
   const pathname = useLocation().pathname.replace(/\/+$/, "");
-  const nav = useNavigate();
   if (isPending) return <Loading />;
   if (error)
     return (
@@ -285,71 +291,29 @@ export default function AccountPage() {
         <p>This workspace is restricted to administrators.</p>
       </State>
     );
-  return (
-    <div
-      className={
-        pathname === "/admin"
-          ? "wrap page workspace op-shell"
-          : "wrap page workspace"
-      }
-    >
-      <nav hidden={pathname === "/admin" && user.mfa}>
-        <Link to="/dashboard">Dashboard</Link>
-        <Link to="/arena">Gaming Arena</Link>
-        <Link to="/practice">Practice Studio</Link>
-        <Link to="/create">Quiz Studio</Link>
-        <Link to="/ai-studio">AI Studio</Link>
-        <Link to="/bank">Question bank</Link>
-        <Link to="/settings">Settings</Link>
-        {isAdmin(user) && <Link to="/admin">Admin</Link>}
-        <Action
-          label="Log out"
-          run={async () => {
-            await api("auth/logout", {});
-            await refresh();
-            nav("/login", { replace: true });
-          }}
-        />
-      </nav>
-      {isAdmin(user) && !user.mfa ? (
-        <>
-          <Navigate replace to="/admin/login" />
-        </>
-      ) : pathname === "/admin" ? (
+  if (isAdmin(user) && !user.mfa) return <Navigate replace to="/admin/login" />;
+  if (pathname === "/admin")
+    return (
+      <div className="wrap page workspace op-shell">
         <Admin user={user} />
-      ) : pathname === "/settings" ? (
-        <Settings user={user} />
-      ) : (
-        <>
-          {pathname === "/dashboard" && (
-            <>
-              <h1>Welcome, {user.name}</h1>
-              <p>{user.email} · Email verified</p>
-            </>
-          )}
+      </div>
+    );
+  return (
+    <div className="desk">
+      <StudentNav />
+      <div
+        className={
+          pathname === "/dashboard"
+            ? "desk-body"
+            : "desk-body workspace preferences"
+        }
+      >
+        {pathname === "/settings" ? (
+          <Settings user={user} />
+        ) : (
           <Learning key={user.id} uid={user.id} />
-          {pathname === "/dashboard" && (
-            <>
-              <section>
-                <h2>Examinations</h2>
-                <p>
-                  Resume an attempt or check your results in examination
-                  history.
-                </p>
-                <Button asChild>
-                  <Link to="/history">Examination history</Link>
-                </Button>{" "}
-                <Button asChild variant="outline">
-                  <Link to="/rooms">Live rooms</Link>
-                </Button>{" "}
-                <Button asChild variant="outline">
-                  <Link to="/library">Published library</Link>
-                </Button>
-              </section>
-            </>
-          )}
-        </>
-      )}
+        )}
+      </div>
     </div>
   );
 }

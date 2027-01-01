@@ -62,7 +62,10 @@ export function Shared() {
   const { seconds, message } = useRetry(result.error);
   const d = result.data;
   return (
-    <div className="wrap page studio">
+    <div className="wrap page studio instruction-page">
+      <Link to="/tests" className="back-tests">
+        ← Explore Tests
+      </Link>
       <h1>{d?.title || "Shared preview"}</h1>
       {result.isPending ? (
         <Loading />
@@ -93,10 +96,19 @@ export function Shared() {
             <section className="prompt">
               <h2>Test instructions</h2>
               <p style={{ whiteSpace: "pre-wrap" }}>{d.instructions}</p>
-              <p>
-                {d.questions.length} questions · {d.duration} minutes ·{" "}
-                {d.attempts} {d.attempts === 1 ? "attempt" : "attempts"} allowed
-              </p>
+              <div className="exam-facts">
+                {[
+                  [d.questions.length, "Questions"],
+                  [d.duration, "Minutes"],
+                  [d.attempts, "Attempts allowed"],
+                  [d.pass, "Pass mark"],
+                ].map(([n, label]) => (
+                  <div key={label}>
+                    <strong>{n}</strong>
+                    {label}
+                  </div>
+                ))}
+              </div>
               <p>
                 {Number(
                   d.questions.reduce((n, q) => n + q.marks, 0).toFixed(8),
@@ -123,7 +135,7 @@ export function Shared() {
                 {d.feedback === "manual"
                   ? "Results require creator release."
                   : d.feedback === "instant"
-                    ? "Check an answer to lock it and see feedback."
+                    ? "Lock a response as you go. Answers appear after submission."
                     : "Results appear after submission."}
               </p>
               {d.integrity?.enabled && (
@@ -242,6 +254,10 @@ export function Shared() {
   );
 }
 type Listing = {
+  minutes?: number;
+  questions?: number;
+  penalty?: number;
+  language?: string;
   id: string;
   kind: string;
   title: string;
@@ -365,12 +381,17 @@ export function Catalog({ review = false }: { review?: boolean }) {
     [state, status] = useState("All states"),
     [page, set] = useState(1),
     [selected, view] = useState("");
+  const [term, settle] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => settle(q), 300);
+    return () => clearTimeout(timer);
+  }, [q]);
   const args = new URLSearchParams({
     collection,
     category: String(category),
     language,
     level: level === "All levels" ? "" : level,
-    q,
+    q: term,
     kind: kind.startsWith("All") ? "" : kind,
     state: state.startsWith("All") ? "" : state,
     page: String(page),
@@ -378,6 +399,7 @@ export function Catalog({ review = false }: { review?: boolean }) {
   });
   const result = useQuery({
     queryKey: ["catalog", user?.id, args.toString()],
+    enabled: user !== undefined && term === q,
     queryFn: () => call<{ rows: Listing[]; more: boolean }>("catalog?" + args),
     staleTime: 0,
   });
@@ -488,6 +510,21 @@ export function Catalog({ review = false }: { review?: boolean }) {
                     " open reports"}
               </small>
               <h3>{r.title}</h3>
+              {!review && r.kind === "quiz" && r.minutes && (
+                <p className="publication-info">
+                  {r.questions} questions · {r.minutes} min{" "}
+                  {r.language &&
+                    " · " +
+                      ({ en: "English", hi: "Hindi", roman: "Roman Hindi" }[
+                        r.language
+                      ] ?? r.language)}
+                  {r.penalty != null &&
+                    " · " +
+                      (r.penalty
+                        ? "−" + r.penalty + " / incorrect"
+                        : "No negative marks")}
+                </p>
+              )}
               {review ? (
                 <>
                   <button onClick={() => view(selected === r.id ? "" : r.id)}>
@@ -506,7 +543,7 @@ export function Catalog({ review = false }: { review?: boolean }) {
               ) : (
                 <div className="tools">
                   <Link to={"/share/" + r.id}>
-                    {r.kind === "quiz" ? "Open test" : "Open preview"}
+                    {r.kind === "quiz" ? "Start Test" : "Open preview"}
                   </Link>
                   {user && (
                     <Run

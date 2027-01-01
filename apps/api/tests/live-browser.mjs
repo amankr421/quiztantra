@@ -47,7 +47,11 @@ export async function liveBrowser(h, p, other, guest, origin) {
   };
   const setup = async (pace) => {
     await h.goto(origin + "/create");
-    await h.getByRole("link", { name: "Host live exam" }).first().click();
+    await h
+      .getByRole("button", { name: /Actions for Data structures/ })
+      .first()
+      .click();
+    await h.getByRole("menuitem", { name: "Host live exam" }).click();
     await h.getByLabel("Pacing").selectOption(pace);
     await h.getByLabel(/Allow late entry/).check();
     if (pace === "participant") {
@@ -132,7 +136,8 @@ export async function liveBrowser(h, p, other, guest, origin) {
   await see(p, "Question 2 of 5");
   await p.getByRole("checkbox", { name: "Push", exact: true }).check();
   await p.getByRole("checkbox", { name: "Pop", exact: true }).check();
-  await confirm(p, "Submit Test");
+  await p.getByRole("button", { name: "Submit Test", exact: true }).click();
+  await p.getByRole("button", { name: "Confirm submission" }).click();
   await see(p, "Submission received");
   await see(h, /1 submitted/);
   await confirm(h, "End exam");

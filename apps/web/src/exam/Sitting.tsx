@@ -1,3 +1,15 @@
+import { Orbit } from "@/components/Orbit";
+import { useRef, useEffect } from "react";
+import {
+  Timer,
+  Bookmark,
+  CircleCheck,
+  Cloud,
+  Grid2X2,
+  Eraser,
+  Sun,
+  Moon,
+} from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/useTheme";
@@ -35,6 +47,17 @@ export function Sitting({
     problem,
   } = useAttempt(initial, uid, channel);
   const { dark, toggle } = useTheme();
+  const modal = useRef<HTMLDialogElement>(null);
+  const question = useRef<HTMLElement>(null);
+  const previous = useRef(view.state.current);
+  useEffect(() => {
+    if (previous.current !== view.state.current) {
+      previous.current = view.state.current;
+      modal.current?.close();
+      question.current?.focus({ preventScroll: true });
+      question.current?.scrollIntoView({ block: "start" });
+    }
+  }, [view.state.current]);
   if (view.state.finished) return <Receipt view={view} />;
   const { state: s, rules: r } = view,
     q = view.prompt!,
@@ -46,25 +69,12 @@ export function Sitting({
   const last = k === rows.length - 1;
   const next = rows.findIndex((i, j) => j > k && !i.locked);
   const multi = q.type === "multiple";
-  const submit = () => {
-    if (
-      confirm(
-        "Submit test? " +
-          answered +
-          " answered, " +
-          (rows.length - answered) +
-          " unanswered and " +
-          marked +
-          " marked for review. This is final.",
-      )
-    )
-      act({ submit: true });
-  };
+  const submit = () => modal.current?.showModal();
   return (
-    <div className="wrap studio exam sitting">
+    <div className="wrap studio exam sitting paper-exam">
       <header className="exam-bar">
         <div>
-          <strong>QuizTantra</strong>
+          <Orbit />
           <span>
             {channel?.hostPaced
               ? " / Host paced"
@@ -74,20 +84,45 @@ export function Sitting({
           </span>
         </div>
         <div className="exam-clock">
+          <Timer aria-hidden="true" size={18} />
           <small>Time left </small>
           <strong role="timer">{clock((s.deadline - now) / 1000)}</strong>
         </div>
-        <button onClick={toggle}>{dark ? "Light" : "Dark"} theme</button>
+        <button
+          className="switch-theme"
+          aria-label={dark ? "Light theme" : "Dark theme"}
+          onClick={toggle}
+        >
+          {dark ? <Sun size={18} /> : <Moon size={18} />}
+          <span>{dark ? "Light" : "Dark"} theme</span>
+        </button>
       </header>
       <div className="exam-title">
-        <h1>{r.title}</h1>
+        <div>
+          <h1>{r.title}</h1>
+          <p>
+            {rows.length} questions ·{" "}
+            {r.forward
+              ? "Forward only"
+              : channel?.hostPaced
+                ? "Host paced"
+                : "Self paced"}
+            {r.timer ? " · " + r.timer + " sec per question" : ""}
+          </p>
+        </div>
         <span role="status" className={problem ? "exam-error" : ""}>
+          {status === "Saved" ? <CircleCheck size={16} /> : <Cloud size={16} />}
           {status}
         </span>
       </div>
       {s.integrity && <Monitor view={view} now={now} onDue={onDue} />}
       <div className="exam-layout">
-        <section aria-label="Current question">
+        <section
+          aria-label="Current question"
+          id="current-question"
+          ref={question}
+          tabIndex={-1}
+        >
           <div className="exam-meta">
             <h2>
               Question {k + 1} of {rows.length}
@@ -96,6 +131,10 @@ export function Sitting({
               +{q.marks} / −{r.penalty}
             </strong>
           </div>
+          <a className="jump-palette" href="#exam-palette">
+            <Grid2X2 size={16} />
+            Question palette · {answered}/{rows.length} answered
+          </a>
           {!!r.timer && <p>Question time left · {clock((due - now) / 1000)}</p>}
           <Preview q={{ ...q, options: [] }} />
           <fieldset disabled={blocked || item.locked}>
@@ -145,38 +184,37 @@ export function Sitting({
               />
             )}
           </fieldset>
-          {view.checked && (
-            <div className="solution">
-              <strong>
-                {view.checked.points > 0 ? "Correct" : "Incorrect"} ·{" "}
-                {view.checked.answers.join(", ")}
-              </strong>
-              <p>{view.checked.explanation}</p>
-            </div>
+          {item.locked && (
+            <p className="locked-note">
+              Response locked. Answers are available with your result.
+            </p>
           )}
           <div className="tools">
             <button
               disabled={blocked || item.locked || !draft.value.length}
               onClick={() => update({ value: [] })}
             >
-              Clear Response
+              <Eraser size={16} /> Clear Response
             </button>
             <button
               disabled={blocked || item.locked}
               aria-pressed={draft.marked}
               onClick={() => update({ marked: !draft.marked })}
             >
+              <Bookmark size={16} />
               {draft.marked ? "Unmark review" : "Mark for Review"}
             </button>
             {r.feedback === "instant" && !item.locked && (
               <button
                 disabled={blocked || !draft.value[0]?.trim()}
                 onClick={() => {
-                  if (confirm("Lock this response and show the explanation?"))
+                  if (
+                    confirm("Lock this response? You cannot change it later.")
+                  )
                     act({ check: true });
                 }}
               >
-                Check answer
+                Lock response
               </button>
             )}
           </div>
@@ -214,8 +252,11 @@ export function Sitting({
             </div>
           )}
         </section>
-        <aside>
+        <aside id="exam-palette" tabIndex={-1}>
           <h2>Question palette</h2>
+          <a className="jump-palette" href="#current-question">
+            Return to question {k + 1}
+          </a>
           <p>
             {answered} of {rows.length} answered · {marked} marked
           </p>
@@ -285,6 +326,43 @@ export function Sitting({
           <small>The timer continues if you leave.</small>
         </aside>
       </div>
+      <dialog
+        ref={modal}
+        aria-labelledby="submit-heading"
+        aria-describedby="submit-info"
+      >
+        <h2 id="submit-heading">Submit test?</h2>
+        <p id="submit-info">
+          You won’t be able to change your answers after submission. The timer
+          is still running.
+        </p>
+        <dl>
+          {[
+            [answered, "Answered"],
+            [rows.length - answered, "Unanswered"],
+            [marked, "Marked for review"],
+          ].map(([n, label]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{n}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="tools">
+          <Button variant="outline" onClick={() => modal.current?.close()}>
+            Keep working
+          </Button>
+          <Button
+            disabled={blocked}
+            onClick={() => {
+              modal.current?.close();
+              act({ submit: true });
+            }}
+          >
+            Confirm submission
+          </Button>
+        </div>
+      </dialog>
     </div>
   );
 }

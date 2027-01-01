@@ -1,0 +1,225 @@
+.study-page {
+  background: var(--canvas);
+  padding: clamp(24px, 4vw, 60px) 4%;
+  display: grid;
+  align-items: center;
+  min-height: calc(100dvh - var(--bar));
+}
+.study-frame {
+  width: min(100%, 1020px);
+  margin: auto;
+  background: var(--page);
+  border: 1px solid var(--hair);
+  border-radius: 20px;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: 45% minmax(0, 1fr);
+  box-shadow: 0 10px 40px #0e362009;
+}
+.study-cover {
+  background: #104635;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(28px, 3vw, 48px);
+  gap: 20px;
+}
+.cover-brand,
+.study-frame .auth > small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 750;
+}
+.cover-brand {
+  font-size: 22px;
+  letter-spacing: -0.05em;
+}
+.study-art {
+  width: 100%;
+  max-height: 330px;
+  margin: auto;
+}
+.study-cover strong {
+  font-size: clamp(21px, 2vw, 28px);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.study-cover p {
+  color: #cee4da;
+  line-height: 1.55;
+  margin-top: 9px;
+  font-size: 15px;
+}
+.study-frame .auth,
+.room-copy {
+  align-self: center;
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  padding: clamp(26px, 4vw, 58px);
+  font-size: 15px;
+}
+.study-frame h1 {
+  font-size: clamp(26px, 3vw, 33px);
+  letter-spacing: -0.046em;
+  margin: 8px 0 16px;
+  line-height: 1.15;
+}
+.study-frame .auth > p,
+.room-copy p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 12px 0;
+}
+.study-frame .auth label {
+  font-size: 14px;
+  font-weight: 620;
+  line-height: 1.45;
+}
+.study-frame .field,
+.preferences .field {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--page);
+  font-size: 16px;
+  min-height: 46px;
+}
+.study-frame .auth .check {
+  min-height: 26px;
+  font-size: 14px;
+  font-weight: 500;
+  align-items: flex-start;
+}
+.study-frame .auth form {
+  gap: 16px;
+}
+.study-frame .auth .btn {
+  border-radius: 9px;
+  width: 100%;
+  font-size: 15px;
+  min-height: 46px;
+}
+.study-frame .auth .primary,
+.room-copy .primary {
+  background: #104635;
+  color: white;
+}
+.study-frame .auth .primary:hover,
+.room-copy .primary:hover {
+  background: #1d654b;
+}
+.study-frame .auth a,
+.study-frame .auth-links button,
+.study-frame .auth > small {
+  color: var(--leaf);
+  font-weight: 660;
+}
+.study-frame .auth-links {
+  border-top: 1px solid var(--hair);
+  margin-top: 20px;
+  padding-top: 14px;
+  gap: 4px 16px;
+  font-size: 14px;
+}
+.study-frame .auth-links a {
+  min-height: 36px;
+  text-decoration: none;
+}
+.study-frame .auth-links a:hover {
+  text-decoration: underline;
+}
+.study-frame input[autocomplete="one-time-code"] {
+  letter-spacing: 0.36em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.study-frame input::placeholder {
+  letter-spacing: normal;
+  font-weight: 400;
+  color: var(--muted);
+}
+.study-frame .auth [role="alert"]:not(:empty) {
+  padding: 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--error) 7%, var(--page));
+}
+.study-frame .auth [role="status"]:not(:empty) {
+  border-color: var(--leaf);
+  background: var(--tint);
+  border-radius: 6px;
+}
+.study-frame .password-guide {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.study-frame .password-field button {
+  border-radius: 8px;
+  color: var(--leaf);
+}
+.study-frame .auth img,
+.study-frame .auth svg {
+  max-width: 100%;
+}
+.room-copy strong {
+  display: inline-block;
+  border-radius: 6px;
+  color: var(--leaf);
+  background: var(--tint);
+  font-size: 14px;
+  padding: 5px 10px;
+  margin-bottom: 10px;
+}
+.room-copy p {
+  font-size: 16px;
+}
+.room-copy > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.room-copy a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+@media (max-width: 760px) {
+  .study-page {
+    padding: 18px 4%;
+    align-items: start;
+    min-height: auto;
+  }
+  .study-frame {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 520px;
+    border-radius: 14px;
+  }
+  .study-frame:not(.classroom) .study-cover {
+    display: none;
+  }
+  .study-frame .auth,
+  .room-copy {
+    padding: clamp(18px, 5vw, 32px);
+  }
+  .classroom .study-cover {
+    padding: 16px;
+  }
+  .classroom svg.study-art {
+    height: 165px;
+  }
+}
+
+.study-frame .retry-hint {
+  display: block;
+  padding: 10px 14px;
+  background: var(--tint);
+  color: var(--forest);
+  font-size: 14px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}

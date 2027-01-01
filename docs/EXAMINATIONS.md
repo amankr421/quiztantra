@@ -6,7 +6,7 @@ Use [local setup](LOCAL_DEVELOPMENT.md). Run `npm run dev` once at the repositor
 
 1. Sign in at [localhost:8787](http://localhost:8787/login). From [My quizzes](http://localhost:8787/create), open the editor and choose Share, then Open Published Quiz. A participant can follow an invitation or open a reviewed quiz in the [library](http://localhost:8787/library). Reopen the complete unlisted link after sign-in.
 2. Read the instructions, time limit, pass threshold, penalty, feedback and attempt allowance. **Start Test consumes one attempt**, including for the owner. Use a separate private quiz for experiments. Public and unlisted visitors must sign in before starting. Private access requires ownership or an invitation on the published revision.
-3. Choose an answer or type a response. Multiple selection allows more than one choice. Clear Response removes it. Mark for Review adds an asterisk independently of scoring. Solid lime means answered, a solid outline means visited without an answer and a dashed outline means unvisited. The current question has a second outline. Each number has an accessible state label.
+3. Choose an answer or type a response. Multiple selection allows more than one choice. Clear Response removes it. Mark for Review adds an asterisk independently of scoring. Green means answered, peach means visited without an answer and a dashed outline means unvisited. Amber and an asterisk identify flagged questions. The current question has a second outline. Each number has an accessible state label.
 4. Previous, Next, Save and Next and palette navigation save the current answer and flag in the same command. Forward-only tests allow only the next question. A checked or expired item locks. Confirm Submit Test after checking the counts. A flag does not exclude an answer from grading.
 5. Open [examination history](http://localhost:8787/history) to resume or review. The creator can open Participant results in My quizzes or Share. Results include the participant's profile name, publication version, marks, counts, elapsed time and outcome. The summary shows completed attempts, pass count and average percentage across releases. Manual results have a Release result action per submission. A participant can then reopen the result.
 
@@ -25,7 +25,7 @@ For five one-mark items, a 0.25 deduction and a pass threshold of 3, the expecte
 |One correct, one wrong, three blank|0.75|15%|50%|Below pass mark|
 |All blank|0|0%|0%|Below pass mark|
 
-Submission feedback gives review after sealing. Instant feedback offers Check answer, which locks that response before disclosing its solution. Manual feedback withholds the participant's score, key and explanations until the creator releases that receipt. Submitted history uses pinned snapshots. Releasing answers can inform later attempts. For repeated assessments, use manual release until the window ends.
+Submission feedback gives review after sealing. Instant mode offers Lock response. The answer stays locked and the server withholds the solution until submission. Learning practice retains separate instant feedback. Manual feedback withholds the participant's score, key and explanations until the creator releases that receipt. Submitted history uses pinned snapshots. Releasing answers can inform later attempts. For repeated assessments, use manual release until the window ends.
 
 ## Recovery drill
 
@@ -39,3 +39,9 @@ Submission feedback gives review after sealing. Instant feedback offers Check an
 Run `npm run build`, `npm run integration` and `npm run test:accounts`. The last command includes `npm run test:exams` on isolated localhost:8793. The browser driver accepts authenticated synthetic Playwright contexts and a local origin. It does not require production accounts. Browser screenshots are ignored under .cache/phase4. Run `npm run e2e` with CROSS_BROWSER=1 and the Playwright browsers installed for the public suite.
 
 This is a local pilot. Active progress and projection retries use the SQLite Solo binding. D1 holds reservations and completed records. No production bindings, live rooms, shared proctoring, or hosted capacity tests are involved. Real learner use still needs retention, deletion and export coverage for both stores, hosted alarm and recovery validation, and capacity measurements for image-heavy exams.
+
+## Local examination interface review
+
+The exam uses the active attempt's existing deadline, answered and marked counts, connection state and locked items. On narrow screens use Question palette to jump to the numbers, then Return to question. The confirmation dialog does not pause time. Escape or Keep working dismisses it. The released review includes outcome filters and numbered navigation. The deduction shown is the sum of negative points in the released review. Subject performance and practice suggestions link to the learner's own analytics and dashboard. These are account-wide views. No subject breakdown is inferred from a test title.
+
+Practice history shows one compact result for a single completed session on the current page, or an accuracy chart for two or more. Timed attempts still use clock notation while result durations use hours, minutes and seconds.

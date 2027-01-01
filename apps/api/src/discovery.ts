@@ -39,7 +39,7 @@ export async function discover(c: C) {
     c,
     `SELECT r.id, t.id category, t.name,
  json_extract(v.doc,'$.title') title,json_extract(v.doc,'$.difficulty') difficulty,
- json_extract(v.doc,'$.duration') minutes,json_array_length(v.doc,'$.items') questions,
+ json_extract(v.doc,'$.penalty') penalty,json_extract(v.doc,'$.duration') minutes,json_array_length(v.doc,'$.items') questions,
  dl.language, CASE WHEN p.id IS NULL THEN '[null]' ELSE dl.tags END labels
  FROM releases r JOIN works w ON w.id=r.work JOIN users u ON u.id=w.owner
  JOIN revisions v ON v.work=r.work AND v.version=r.version
@@ -54,6 +54,7 @@ export async function discover(c: C) {
     title: string;
     difficulty: string;
     minutes: number;
+    penalty: number;
     questions: number;
     language: string;
     labels: string;

@@ -1,5 +1,5 @@
 import { PlayerReport } from "@/components/Community";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useParams, useNavigate, useLocation } from "react-router";
 import {
@@ -7,6 +7,8 @@ import {
   Users,
   ArrowUpRight,
   Trophy,
+  Gamepad2,
+  CalendarCheck,
   Flame,
   Check,
   Lock,
@@ -131,6 +133,12 @@ function Hub({ invite }: { invite: string }) {
   const { message, seconds } = useRetry(start.error);
   const busy = start.isPending || !!seconds;
   const p = profile.data;
+  const { hash } = useLocation();
+  const ready = !!p;
+  useEffect(() => {
+    if (ready && hash === "#daily")
+      document.getElementById("daily")?.scrollIntoView({ block: "center" });
+  }, [hash, ready]);
   if (!p)
     return profile.error ? (
       <Notice urgent>
@@ -195,7 +203,10 @@ function Hub({ invite }: { invite: string }) {
       <header className="ar-title">
         <div>
           <span className="ar-kicker">QuizTantra / Play</span>
-          <h1>Gaming Arena</h1>
+          <h1>
+            <Gamepad2 aria-hidden="true" />
+            Gaming Arena
+          </h1>
         </div>
         <div>
           <b>
@@ -222,6 +233,7 @@ function Hub({ invite }: { invite: string }) {
       <div className="ar-grid">
         <div>
           <section id="setup">
+            <h2>Play together</h2>
             <div className="ar-tabs">
               {["Duel", "Group", "Join"].map((m, i) => (
                 <button
@@ -384,9 +396,12 @@ function Hub({ invite }: { invite: string }) {
           </section>
         </div>
         <aside>
-          <section className="ar-daily">
+          <section className="ar-daily" id="daily" tabIndex={-1}>
             <span className="ar-kicker">{p.today} / UTC</span>
-            <h2>Daily Challenge</h2>
+            <h2>
+              <CalendarCheck />
+              Daily Challenge
+            </h2>
             <p>
               {p.daily.topic} · {p.daily.difficulty} · {p.daily.count} ×{" "}
               {p.daily.seconds}s
@@ -437,12 +452,14 @@ function Hub({ invite }: { invite: string }) {
             </p>
             <h3>Achievements</h3>
             {p.badges.length ? (
-              p.badges.map((b) => (
-                <span className="ar-earned" key={b}>
-                  <Check size={16} />
-                  {b}
-                </span>
-              ))
+              <div className="ar-badges">
+                {p.badges.map((b) => (
+                  <span className="ar-earned" key={b}>
+                    <Check size={16} />
+                    {b}
+                  </span>
+                ))}
+              </div>
             ) : (
               <p>
                 Complete a practice session or battle to earn your first badge.

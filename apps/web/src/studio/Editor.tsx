@@ -1,3 +1,13 @@
+import { useSearchParams } from "react-router";
+import {
+  Plus,
+  ListOrdered,
+  CircleCheck,
+  Clock3,
+  SlidersHorizontal,
+  Eye,
+  Share2,
+} from "lucide-react";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { IntegritySettings } from "./IntegritySettings";
 import { useRetry, RateLimited } from "@/lib/session";
@@ -60,7 +70,14 @@ function Compose({
   const [doc, set] = useState(initial.doc),
     [questions, replace] = useState(initial.questions),
     [saved, record] = useState({ version: initial.version, doc: initial.doc });
-  const [pane, show] = useState("Build"),
+  const [params] = useSearchParams();
+  const [pane, show] = useState(
+      params.get("view") === "preview"
+        ? "Preview"
+        : params.get("view") === "share"
+          ? "Share"
+          : "Build",
+    ),
     [editing, edit] = useState(-1),
     [warning, warn] = useState(""),
     [failure, fail] = useState<unknown>(),
@@ -165,6 +182,7 @@ function Compose({
   return (
     <>
       <div className="tools savebar">
+        {busy || dirty ? <Clock3 size={18} /> : <CircleCheck size={18} />}
         <strong>
           {items.length} questions ·{" "}
           {Number(items.reduce((s, x) => s + x.marks, 0).toFixed(4))} marks
@@ -188,7 +206,15 @@ function Compose({
         set={(title) => update({ title })}
       />
       <div className="tools tabs">
-        {["Build", "Add questions", "Settings", "Preview", "Share"].map((p) => (
+        {(
+          [
+            ["Build", ListOrdered],
+            ["Add questions", Plus],
+            ["Settings", SlidersHorizontal],
+            ["Preview", Eye],
+            ["Share", Share2],
+          ] as const
+        ).map(([p, I]) => (
           <button
             key={p}
             aria-pressed={pane === p}
@@ -198,6 +224,7 @@ function Compose({
               warn("");
             }}
           >
+            <I size={16} />
             {p}
           </button>
         ))}
@@ -207,208 +234,270 @@ function Compose({
       {pane === "Build" && (
         <>
           {!items.length && (
-            <p className="empty">
-              Start with a new question, import a file or choose a saved
-              question.
-            </p>
+            <section className="blank-shelf">
+              <ListOrdered />
+              <h2>Add your first question</h2>
+              <p>
+                Write a question, import a file or choose from your question
+                bank.
+              </p>
+              <Button size="compact" onClick={() => show("Add questions")}>
+                <Plus />
+                Add a question
+              </Button>
+            </section>
           )}
-          {items.map((item, i) => {
-            const q = questions[i]!;
-            return (
-              <article key={item.id} className="work-row">
-                <small>
-                  Question {i + 1} · {q.type} · v{item.version}
-                </small>
-                {editing === i ? (
-                  <QuestionForm
-                    terms={terms}
-                    initial={q}
-                    target={{ id: item.id, version: item.version }}
-                    cancel={() => edit(-1)}
-                    done={(r) => {
-                      replace(questions.map((v, j) => (j === i ? r.doc : v)));
-                      update({
-                        items: items.map((x, j) =>
-                          j === i
-                            ? { ...x, version: r.version, marks: r.doc.marks }
-                            : x,
-                        ),
-                      });
-                      edit(-1);
-                    }}
-                  />
-                ) : (
-                  <>
-                    <h3>{q.title}</h3>
-                    <div className="tools">
-                      <label>
-                        Marks
-                        <input
-                          type="number"
-                          className="field points"
-                          step="any"
-                          value={item.marks || ""}
-                          onChange={(e) =>
-                            update({
-                              items: items.map((x, j) =>
-                                j === i
-                                  ? { ...x, marks: Number(e.target.value) }
-                                  : x,
-                              ),
-                            })
-                          }
-                        />
-                      </label>
-                      <button disabled={!i} onClick={() => move(i, i - 1)}>
-                        Move up
-                      </button>
-                      <button
-                        disabled={i === items.length - 1}
-                        onClick={() => move(i, i + 1)}
+          {items.length > 0 && (
+            <>
+              <div className="builder-grid">
+                <aside>
+                  <strong>Questions · {items.length}</strong>
+                  {questions.map((q, i) => (
+                    <button
+                      key={items[i]!.id}
+                      onClick={() => {
+                        const el = document.getElementById("item-" + i);
+                        el?.focus({ preventScroll: true });
+                        el?.scrollIntoView({ block: "center" });
+                      }}
+                    >
+                      <b>{i + 1}</b>
+                      <span>{q.title}</span>
+                    </button>
+                  ))}
+                </aside>
+                <div>
+                  {items.map((item, i) => {
+                    const q = questions[i]!;
+                    return (
+                      <article
+                        id={"item-" + i}
+                        tabIndex={-1}
+                        key={item.id}
+                        className="work-row"
                       >
-                        Move down
-                      </button>
-                      <button onClick={() => edit(i)}>
-                        Edit bank question
-                      </button>
-                      <button onClick={() => move(i, -1)}>Remove</button>
-                    </div>
-                  </>
-                )}
-              </article>
-            );
-          })}
-          <Button size="compact" onClick={() => show("Add questions")}>
-            Add a question
-          </Button>
+                        <small>
+                          Question {i + 1} · {q.type} · v{item.version}
+                        </small>
+                        {editing === i ? (
+                          <QuestionForm
+                            terms={terms}
+                            initial={q}
+                            target={{ id: item.id, version: item.version }}
+                            cancel={() => edit(-1)}
+                            done={(r) => {
+                              replace(
+                                questions.map((v, j) => (j === i ? r.doc : v)),
+                              );
+                              update({
+                                items: items.map((x, j) =>
+                                  j === i
+                                    ? {
+                                        ...x,
+                                        version: r.version,
+                                        marks: r.doc.marks,
+                                      }
+                                    : x,
+                                ),
+                              });
+                              edit(-1);
+                            }}
+                          />
+                        ) : (
+                          <>
+                            <h3>{q.title}</h3>
+                            <div className="tools">
+                              <label>
+                                Marks
+                                <input
+                                  type="number"
+                                  className="field points"
+                                  step="any"
+                                  value={item.marks || ""}
+                                  onChange={(e) =>
+                                    update({
+                                      items: items.map((x, j) =>
+                                        j === i
+                                          ? {
+                                              ...x,
+                                              marks: Number(e.target.value),
+                                            }
+                                          : x,
+                                      ),
+                                    })
+                                  }
+                                />
+                              </label>
+                              <button
+                                disabled={!i}
+                                onClick={() => move(i, i - 1)}
+                              >
+                                Move up
+                              </button>
+                              <button
+                                disabled={i === items.length - 1}
+                                onClick={() => move(i, i + 1)}
+                              >
+                                Move down
+                              </button>
+                              <button onClick={() => edit(i)}>
+                                Edit bank question
+                              </button>
+                              <button onClick={() => move(i, -1)}>
+                                Remove
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>{" "}
+              <Button size="compact" onClick={() => show("Add questions")}>
+                <Plus />
+                Add a question
+              </Button>
+            </>
+          )}
         </>
       )}
       {pane === "Settings" && (
-        <>
-          <h2>Quiz details</h2>
-          <Field
-            area
-            label="Description"
-            value={doc.description}
-            limit={1200}
-            set={(description) => update({ description })}
-          />
-          <Field
-            area
-            label="Instructions"
-            value={doc.instructions}
-            limit={2000}
-            set={(instructions) => update({ instructions })}
-          />
-          <div className="fields">
-            <Taxon
-              terms={terms}
-              value={doc.category}
-              set={(category) => update({ category })}
+        <div className="quiz-config">
+          <section>
+            <h2>Quiz details</h2>
+            <Field
+              area
+              label="Description"
+              value={doc.description}
+              limit={1200}
+              set={(description) => update({ description })}
             />
-            <Select
-              label="Difficulty"
-              options={levels}
-              value={doc.difficulty}
-              set={(difficulty) =>
-                update({ difficulty: difficulty as Quiz["difficulty"] })
-              }
+            <Field
+              area
+              label="Instructions"
+              value={doc.instructions}
+              limit={2000}
+              set={(instructions) => update({ instructions })}
             />
-          </div>
-          <Picture
-            image={doc.image}
-            alt={doc.alt}
-            set={(image, alt) => update({ image, alt })}
-          />
-          <h2>Timing and marking</h2>
-          <p>
-            Each correct answer earns its assigned marks. Use zero to turn off
-            the question timer or penalty.
-          </p>
-          <div className="fields">
+            <div className="fields">
+              <Taxon
+                terms={terms}
+                value={doc.category}
+                set={(category) => update({ category })}
+              />
+              <Select
+                label="Difficulty"
+                options={levels}
+                value={doc.difficulty}
+                set={(difficulty) =>
+                  update({ difficulty: difficulty as Quiz["difficulty"] })
+                }
+              />
+            </div>
+            <Picture
+              image={doc.image}
+              alt={doc.alt}
+              set={(image, alt) => update({ image, alt })}
+            />
+          </section>
+          <section>
+            <h2>Timing and marking</h2>
+            <p>
+              Each correct answer earns its assigned marks. Use zero to turn off
+              the question timer or penalty.
+            </p>
+            <div className="fields">
+              {(
+                [
+                  ["duration", "Total minutes"],
+                  ["timer", "Seconds per question"],
+                  ["penalty", "Penalty per wrong answer"],
+                  ["pass", "Passing marks"],
+                  ["attempts", "Maximum attempts"],
+                ] as const
+              ).map(([key, label]) => (
+                <label key={key}>
+                  {label}
+                  <input
+                    className="field"
+                    type="number"
+                    step="any"
+                    value={doc[key]}
+                    onChange={(e) => update({ [key]: Number(e.target.value) })}
+                  />
+                </label>
+              ))}
+              <Select
+                label="Answer and result release"
+                options={["instant", "submission", "manual"]}
+                value={doc.feedback}
+                set={(feedback) =>
+                  update({ feedback: feedback as Quiz["feedback"] })
+                }
+              />
+              {(["opens", "closes"] as const).map((key) => (
+                <label key={key}>
+                  {key === "opens" ? "Available from" : "Available until"} ·{" "}
+                  {Intl.DateTimeFormat().resolvedOptions().timeZone}
+                  <input
+                    className="field"
+                    type="datetime-local"
+                    value={dateValue(doc[key])}
+                    onChange={(e) =>
+                      update({
+                        [key]: e.target.value
+                          ? Date.parse(e.target.value) / 1000
+                          : 0,
+                      })
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+            <p>
+              Leave the start blank to open immediately and the end blank for no
+              scheduled closing. Unlisted links still expire after 30 days.
+            </p>
             {(
               [
-                ["duration", "Total minutes"],
-                ["timer", "Seconds per question"],
-                ["penalty", "Penalty per wrong answer"],
-                ["pass", "Passing marks"],
-                ["attempts", "Maximum attempts"],
+                ["shuffle", "Shuffle questions"],
+                ["mix", "Shuffle answer options"],
+                ["forward", "Forward-only navigation"],
               ] as const
             ).map(([key, label]) => (
-              <label key={key}>
+              <label className="tick" key={key}>
+                <input
+                  type="checkbox"
+                  checked={doc[key]}
+                  onChange={(e) => update({ [key]: e.target.checked })}
+                />
                 {label}
-                <input
-                  className="field"
-                  type="number"
-                  step="any"
-                  value={doc[key]}
-                  onChange={(e) => update({ [key]: Number(e.target.value) })}
-                />
               </label>
             ))}
-            <Select
-              label="Answer and result release"
-              options={["instant", "submission", "manual"]}
-              value={doc.feedback}
-              set={(feedback) =>
-                update({ feedback: feedback as Quiz["feedback"] })
-              }
+          </section>
+          <section>
+            <IntegritySettings
+              p={doc.integrity}
+              set={(integrity) => update({ integrity })}
             />
-            {(["opens", "closes"] as const).map((key) => (
-              <label key={key}>
-                {key === "opens" ? "Available from" : "Available until"} ·{" "}
-                {Intl.DateTimeFormat().resolvedOptions().timeZone}
-                <input
-                  className="field"
-                  type="datetime-local"
-                  value={dateValue(doc[key])}
-                  onChange={(e) =>
-                    update({
-                      [key]: e.target.value
-                        ? Date.parse(e.target.value) / 1000
-                        : 0,
-                    })
-                  }
-                />
-              </label>
-            ))}
-          </div>
-          <p>
-            Leave the start blank to open immediately and the end blank for no
-            scheduled closing. Unlisted links still expire after 30 days.
-          </p>
-          {(
-            [
-              ["shuffle", "Shuffle questions"],
-              ["mix", "Shuffle answer options"],
-              ["forward", "Forward-only navigation"],
-            ] as const
-          ).map(([key, label]) => (
-            <label className="tick" key={key}>
-              <input
-                type="checkbox"
-                checked={doc[key]}
-                onChange={(e) => update({ [key]: e.target.checked })}
-              />
-              {label}
-            </label>
-          ))}
-          <IntegritySettings
-            p={doc.integrity}
-            set={(integrity) => update({ integrity })}
-          />
-          <p>
-            Instant feedback locks each checked answer. Submission shows results
-            immediately after the test. Manual holds results until you release
-            them in Participant results. Publish to apply changes. Replacing a
-            release ends access to its active tests.
-          </p>
-        </>
+            <p>
+              Instant mode lets participants lock responses individually. Both
+              instant and submission modes show results immediately after the
+              test. Manual holds results until you release them in Participant
+              results. Publish to apply changes. Replacing a release ends access
+              to its active tests.
+            </p>
+          </section>
+        </div>
       )}
       {pane === "Preview" && (
         <>
           <h2>{doc.title}</h2>
           {doc.image && <img src={doc.image} alt={doc.alt} />}
+          {!items.length && (
+            <p className="empty">Add questions to preview your quiz.</p>
+          )}
           <p>{doc.description}</p>
           <p>{doc.instructions}</p>
           {questions.map((q, i) => (

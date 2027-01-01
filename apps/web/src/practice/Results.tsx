@@ -1,3 +1,4 @@
+import { reportLogo } from "@/lib/orbit";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { api } from "@/lib/session";
@@ -33,6 +34,7 @@ async function download(s: Shared, pdf: boolean, details: string[]) {
   canvas.width = 1200;
   canvas.height = pdf ? 1560 : 640;
   const ctx = canvas.getContext("2d")!;
+  const logo = await reportLogo();
   const file = pdf
     ? await import("pdf-lib").then((lib) => lib.PDFDocument.create())
     : null;
@@ -44,7 +46,12 @@ async function download(s: Shared, pdf: boolean, details: string[]) {
     ctx.fillRect(0, 0, 1200, 18);
     ctx.fillStyle = "#191918";
     ctx.font = "bold 42px sans-serif";
-    ctx.fillText("QuizTantra   /   Practice report", 70, 110);
+    if (logo) ctx.drawImage(logo, 70, 64, 285.1875, 54);
+    ctx.fillText(
+      (logo ? "" : "QuizTantra") + "  /  Practice report ",
+      logo ? 356 : 70,
+      110,
+    );
     ctx.font = "bold 88px sans-serif";
     ctx.fillText(s.score + " / " + s.total + " marks", 70, 260, 1050);
     ctx.font = "42px sans-serif";

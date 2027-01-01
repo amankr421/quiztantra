@@ -1,5 +1,11 @@
 # Phase record
 
+## Orbit identity · local review
+
+The owner selected Orbit A. The shared shell, account cover, mobile drawer, exam header, loading indicator, export artwork and browser icons use the approved geometry. The original design studies stay outside the web build. Chrome on localhost verified the two themes and the served artwork against the local files. The exam suite now checks that a visible logo survives the authoring workspace's empty-element rules. See [design system](DESIGN_SYSTEM.md) and [transient 401 investigation](AUTHENTICATION.md#local-investigation-of-a-transient-401).
+
+No schema, question, publication, authentication, scoring or infrastructure change is required for this identity update. GitHub push and deployment remain pending manual approval.
+
 ## Free public hostname
 
 The production Pages address is [quiztantra.pages.dev](https://quiztantra.pages.dev/). Chrome showed 176 published tests and 3,732 questions across ten categories at cutover. The owner confirmed sign-in and the existing MFA session was verified. No live room was created. The production email adapter still needs configuration. See [production operations](PRODUCTION.md) for deployment and rollback.

@@ -1,3 +1,4 @@
+import { Orbit } from "@/components/Orbit";
 import { Notices } from "@/components/Community";
 import { Link, Outlet, useLocation } from "react-router";
 import { Suspense, useLayoutEffect, useRef, useState } from "react";
@@ -13,17 +14,7 @@ import { Loading } from "@/components/ui/common";
 function Brand() {
   return (
     <Link className="brand" to="/">
-      <svg viewBox="0 0 32 32" width="34" aria-hidden="true">
-        <path fill="currentColor" d="M2 2h28v23h-8v6l-8-6H2Z" />
-        <path
-          d="m9 13 5 5 9-10"
-          fill="none"
-          stroke="var(--page)"
-          strokeWidth="4"
-          strokeLinejoin="round"
-        />
-      </svg>
-      QuizTantra
+      <Orbit />
     </Link>
   );
 }
@@ -52,12 +43,125 @@ function Switch() {
     </Tooltip.Provider>
   );
 }
-import { useSession } from "@/lib/session";
+import { useSession, api, refresh, isAdmin, type Account } from "@/lib/session";
+import { useNavigate, NavLink } from "react-router";
+import { sections } from "./StudentNav";
+import {
+  BadgeCheck,
+  LogOut,
+  UserRound,
+  History,
+  ShieldCheck,
+  Settings,
+  LayoutDashboard,
+} from "lucide-react";
+import "./navigation.css";
+
+function ProfileMenu({ user }: { user: Account }) {
+  const nav = useNavigate();
+  const [busy, setBusy] = useState(false),
+    [error, fail] = useState(false);
+  const names = user.name.trim().split(/\s+/);
+  const initials = names
+    .slice(0, 2)
+    .map((n) => Array.from(n)[0])
+    .join("")
+    .toUpperCase();
+  async function logout() {
+    if (busy) return;
+    setBusy(true);
+    fail(false);
+    try {
+      await api("auth/logout", {});
+      await refresh();
+      nav("/login", { replace: true });
+    } catch {
+      fail(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Dropdown.Root>
+      <Dropdown.Trigger className="profile-trigger">
+        <b>{initials}</b>
+        <span>{names[0]}</span>
+        <span className="sr-only">Account menu for {user.name}</span>
+        <ChevronDown size={15} />
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content
+          align="end"
+          sideOffset={10}
+          collisionPadding={10}
+          className="popover profile-list"
+        >
+          <Dropdown.Label>
+            {user.name}
+            <small>
+              {user.verified ? (
+                <>
+                  <BadgeCheck size={16} /> Email verified
+                </>
+              ) : (
+                "Email unverified"
+              )}
+            </small>
+          </Dropdown.Label>
+          {(
+            [
+              ["Dashboard", "/dashboard", LayoutDashboard],
+              ["Profile", "/settings#profile", UserRound],
+              ["Test History", "/history", History],
+              ["Settings", "/settings", Settings],
+              ["Administration", "/admin", ShieldCheck],
+            ] as const
+          ).map(([label, path, I]) =>
+            path === "/admin" && !isAdmin(user) ? null : (
+              <Dropdown.Item asChild key={path}>
+                <Link to={path}>
+                  <I size={17} />
+                  {label}
+                </Link>
+              </Dropdown.Item>
+            ),
+          )}
+          <Dropdown.Item
+            disabled={busy}
+            onSelect={(e) => {
+              e.preventDefault();
+              void logout();
+            }}
+          >
+            <LogOut size={17} />
+            {busy ? "Signing out…" : "Log Out"}
+          </Dropdown.Item>
+          {error && <p role="alert">Could not sign out. Try again.</p>}
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
+  );
+}
 function Drawer() {
   const { data: user } = useSession();
-  const [open, setOpen] = useState(false);
+  const links = user
+    ? [
+        ...sections.flatMap(([, links]) =>
+          links.map(([label, url]) => [label, url] as const),
+        ),
+        moreLinks[1],
+        ...moreLinks.slice(3),
+        ["Published library", "/library"] as const,
+      ]
+    : [
+        ...mainLinks,
+        ...moreLinks,
+        ...(user === null
+          ? [["Log In", "/login"] as const, ["Sign Up", "/register"] as const]
+          : []),
+      ];
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root>
       <Dialog.Trigger asChild>
         <Button
           className="mobile"
@@ -72,8 +176,8 @@ function Drawer() {
         <Dialog.Overlay className="shade" />
         <Dialog.Content className="drawer">
           <div className="flex justify-between items-center">
-            <Dialog.Title className="text-xl font-bold">
-              QuizTantra
+            <Dialog.Title>
+              <Orbit />
             </Dialog.Title>
             <Dialog.Close asChild>
               <Button size="icon" variant="ghost" aria-label="Close menu">
@@ -82,27 +186,18 @@ function Drawer() {
             </Dialog.Close>
           </div>
           <Dialog.Description>
-            {user
-              ? "Signed in. Manage your account in Settings."
-              : "Sign in or explore the public preview."}
+            {user?.name ?? "Browse QuizTantra"}
           </Dialog.Description>
           <nav aria-label="Mobile">
-            {[
-              ...mainLinks,
-              ...moreLinks,
-              ["Join Test", "/join"] as const,
-              ...(user
-                ? [["Settings", "/settings"] as const]
-                : [
-                    ["Login", "/login"] as const,
-                    ["Get Started", "/register"] as const,
-                  ]),
-            ].map(([title, url]) => (
-              <Dialog.Close asChild key={url}>
-                <Link to={url}>
-                  {title}
-                  <ArrowUpRight size={17} />
-                </Link>
+            {[["Join Test", "/join"] as const, ...links].map(([name, url]) => (
+              <Dialog.Close key={url} asChild>
+                <NavLink
+                  to={url}
+                  end={url === "/analytics" || url.startsWith("/#")}
+                >
+                  {name}
+                  <ArrowUpRight size={16} />
+                </NavLink>
               </Dialog.Close>
             ))}
           </nav>
@@ -111,35 +206,35 @@ function Drawer() {
     </Dialog.Root>
   );
 }
-function Header({ app }: { app: boolean }) {
-  const { data: user } = useSession();
+function Header() {
   const navigating = useRef(false);
+  const { data: user, isError, refetch } = useSession();
   return (
-    <header>
-      <div className="wrap bar">
+    <header className="site-head">
+      <div className="wrap bar topbar">
         <Brand />
-        {!app && (
-          <nav className="wide" aria-label="Main">
-            {mainLinks.map(([label, url]) => (
-              <Link key={url} to={url}>
-                {label}
-              </Link>
-            ))}
-            <Dropdown.Root>
-              <Dropdown.Trigger className="flex items-center gap-1">
-                More
-                <ChevronDown size={15} />
-              </Dropdown.Trigger>
-              <Dropdown.Portal>
-                <Dropdown.Content
-                  sideOffset={8}
-                  className="popover"
-                  onCloseAutoFocus={(e) => {
-                    if (navigating.current) e.preventDefault();
-                    navigating.current = false;
-                  }}
-                >
-                  {moreLinks.map(([label, url]) => (
+        <nav className="wide" aria-label="Main">
+          {mainLinks.map(([label, url]) => (
+            <NavLink key={url} to={url}>
+              {label}
+            </NavLink>
+          ))}
+          <Dropdown.Root>
+            <Dropdown.Trigger className="flex items-center gap-1">
+              More
+              <ChevronDown size={15} />
+            </Dropdown.Trigger>
+            <Dropdown.Portal>
+              <Dropdown.Content
+                onCloseAutoFocus={(e) => {
+                  if (navigating.current) e.preventDefault();
+                  navigating.current = false;
+                }}
+                className="popover"
+                sideOffset={8}
+              >
+                {[...moreLinks, ["Published library", "/library"] as const].map(
+                  ([label, url]) => (
                     <Dropdown.Item
                       onSelect={() => {
                         navigating.current = true;
@@ -149,36 +244,33 @@ function Header({ app }: { app: boolean }) {
                     >
                       <Link to={url}>{label}</Link>
                     </Dropdown.Item>
-                  ))}
-                  <Dropdown.Item asChild>
-                    {user ? (
-                      <Link to="/settings">Settings</Link>
-                    ) : (
-                      <Link to="/register">Get Started</Link>
-                    )}
-                  </Dropdown.Item>
-                </Dropdown.Content>
-              </Dropdown.Portal>
-            </Dropdown.Root>
-          </nav>
-        )}
-        {app && (
-          <Link className="wide" to="/practice">
-            Practice
-          </Link>
-        )}
-        <div className="flex gap-1 items-center">
+                  ),
+                )}
+              </Dropdown.Content>
+            </Dropdown.Portal>
+          </Dropdown.Root>
+        </nav>
+        <div className="top-actions">
           <Switch />
-          <Button variant="ghost" size="compact" className="wide" asChild>
-            {user ? (
-              <Link to="/dashboard">Account</Link>
-            ) : (
-              <Link to="/login">Login</Link>
-            )}
-          </Button>
-          <Button variant="solid" size="compact" asChild>
-            <Link to="/join">Join Test</Link>
-          </Button>
+          <Link className="join-link" to="/join">
+            Join Test
+          </Link>
+          {user ? (
+            <ProfileMenu user={user} />
+          ) : user === null ? (
+            <>
+              <Link to="/login" className="login-link">
+                Log In
+              </Link>
+              <Link className="signup-link" to="/register">
+                Sign Up
+              </Link>
+            </>
+          ) : isError ? (
+            <button onClick={() => void refetch()}>Retry account</button>
+          ) : (
+            <span className="usr-loading" aria-label="Checking account" />
+          )}
           <Drawer />
         </div>
       </div>
@@ -209,7 +301,7 @@ function Footer() {
             <Link to="/#sample">Sample assessment</Link>
             <Link to="/classrooms">Classrooms</Link>
             <Link to="/#faq">FAQ</Link>
-            {user ? (
+            {user === undefined ? null : user ? (
               <Link to="/settings">Settings</Link>
             ) : (
               <Link to="/register">Get Started</Link>
@@ -228,7 +320,7 @@ function Footer() {
           </div>
         </div>
         <div className="credits">
-          <Link to="/admin/login">Admin Panel</Link>
+          {user && isAdmin(user) && <Link to="/admin">Admin Panel</Link>}
           <span>© {new Date().getFullYear()} QuizTantra</span>
           <span>Developed &amp; Maintained by Aman Kumar</span>
         </div>
@@ -238,11 +330,20 @@ function Footer() {
 }
 export function Shell({ app = false }: { app?: boolean }) {
   const { pathname, hash, key } = useLocation();
+  const previousPath = useRef(pathname);
   const previousKey = useRef("default");
   useLayoutEffect(() => {
     const changed = previousKey.current !== key;
     previousKey.current = key;
     const main = document.querySelector("main");
+    const same = previousPath.current === pathname;
+    previousPath.current = pathname;
+    if (
+      same &&
+      pathname === "/tests" &&
+      document.activeElement?.matches("input[type=search],.test-filters select")
+    )
+      return;
     if (hash) {
       const target = document.getElementById(hash.slice(1));
       if (target) {
@@ -273,7 +374,7 @@ export function Shell({ app = false }: { app?: boolean }) {
       {!pathname.startsWith("/arena/") &&
         !pathname.startsWith("/exam/") &&
         !pathname.startsWith("/practice/session/") &&
-        !pathname.startsWith("/room/") && <Header app={app} />}
+        !pathname.startsWith("/room/") && <Header />}
       <main tabIndex={-1} id="content">
         {!/^\/(room|exam|arena|practice\/session)\//.test(pathname) && (
           <Notices />

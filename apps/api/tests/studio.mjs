@@ -161,6 +161,11 @@ try {
   const doc = { ...quiz, items: [{ ...item, marks: 2 }] };
   await b("save", { doc }, 400);
   let draft = await a("save", { doc });
+  const management = "works?kind=quiz&manage=1&";
+  const totals = management + "summary=1";
+  assert.deepEqual(await a(totals), { total: 1, published: 0, drafts: 1 });
+  assert.deepEqual(await b(totals), { total: 0, published: 0, drafts: 0 });
+  assert.equal((await a(management + "status=Drafts")).rows[0].id, draft.id);
   await b("works/" + draft.id, undefined, 404);
   await a("save", { target: draft, doc: { ...doc, duration: -1 } }, 400);
   const publish = async () => a("action", { ...draft, action: "publish" });
@@ -169,6 +174,9 @@ try {
     draft = await a("save", { target: draft, doc });
   };
   let released = await publish();
+  assert.deepEqual(await a(totals), { total: 1, published: 1, drafts: 0 });
+  assert.equal((await a(management + "status=Published")).rows[0].id, draft.id);
+  assert.equal((await a(management + "status=Drafts")).rows.length, 0);
   await a(
     "action",
     { ...draft, action: "publish", expectedRelease: null },

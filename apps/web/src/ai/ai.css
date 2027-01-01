@@ -1,15 +1,104 @@
-.ai .tools h1 {
-  margin-right: auto;
+.ai .engine {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--forest);
+  font-size: 13px;
+  gap: 9px 22px;
+  margin-bottom: 18px;
+}
+.engine span:first-child {
+  font-weight: 760;
+}
+.engine i {
+  margin-right: 8px;
+  vertical-align: 2px;
+}
+.engine [data-ready="false"] {
+  color: var(--error);
+}
+.engine details {
+  margin-left: auto;
+  max-width: 100%;
+}
+.engine details[open] {
+  flex: 1 0 100%;
+}
+.studio.ai summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  font-size: 14px;
+  font-weight: 670;
+}
+.engine summary:after {
+  content: "+";
+  font-size: 18px;
+}
+.engine details[open] summary:after {
+  content: "−";
+}
+.ai .ai-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.ai .ai-columns[data-review="true"] {
+  grid-template-columns: minmax(310px, 0.68fr) minmax(0, 1.32fr);
+}
+.ai .configure,
+.ai .ai-plan,
+.ai .ai-history,
+.ai .ai-review {
+  padding: clamp(16px, 2vw, 26px);
+  min-width: 0;
+}
+.ai fieldset {
+  min-width: 0;
+}
+.ai fieldset:empty {
+  display: none;
+}
+.ai .fields {
+  gap: 0 14px;
 }
 .ai legend {
-  font-size: 1.55rem;
-  font-weight: 700;
-  margin-top: 24px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 17px;
+  margin-bottom: 3px;
 }
-.ai .field,
-.ai input[type="file"] {
-  min-width: 0;
+.ai :is(legend, summary, .plan-head) svg {
+  color: var(--leaf);
+  width: 19px;
+  height: 19px;
+}
+.configure > fieldset:not(:first-child):has(legend),
+.ai .advanced {
+  margin-top: 14px;
+  border-top: 1px solid var(--hair);
+}
+.configure > fieldset:not(:first-child) legend {
+  float: left;
+  clear: both;
   width: 100%;
+  padding-top: 16px;
+}
+.configure .fields {
+  clear: both;
+}
+.ai .advanced {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.ai .advanced summary svg:last-child {
+  margin-left: auto;
+}
+.ai .advanced[open] summary svg:last-child {
+  transform: rotate(180deg);
 }
 .ai .tick input {
   flex: none;
@@ -17,45 +106,280 @@
   height: 18px;
 }
 .ai .tick {
-  font-weight: 600;
-  line-height: 1.4;
+  font-weight: 590;
+  line-height: 1.5;
+  align-items: flex-start;
 }
-.ai p {
-  line-height: 1.55;
-  max-width: 78ch;
+.ai .permission {
+  margin-top: 6px;
+}
+.ai .configure > .tools {
+  margin: 14px 0 9px;
+  gap: 8px;
+}
+.studio.ai .configure > .tools .primary {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+}
+.ai .configure .primary:disabled {
+  opacity: 0.65;
+}
+.ai input[type="file"] {
+  background: var(--paper);
+  border: 1px dashed var(--edge);
+  padding: 10px;
+  border-radius: 8px;
+  min-width: 0;
+}
+.ai .ai-output {
+  min-width: 0;
+}
+.ai-columns:not([data-review="true"]) .ai-output {
+  position: sticky;
+  top: calc(var(--bar) + 20px);
+}
+.ai .plan-sheet {
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  margin: 20px 0;
+  padding: 20px;
+  background: var(--canvas);
+}
+.ai .plan-sheet small {
+  color: var(--leaf);
+  font-weight: 700;
+}
+.ai .plan-sheet h3 {
+  font-size: 24px;
+  margin: 6px 0 14px;
+  letter-spacing: -0.04em;
+}
+.ai .plan-facts span {
+  background: var(--tint);
+  color: var(--leaf);
+}
+.plan-sheet dl {
+  margin-top: 22px;
+}
+.plan-sheet dl div {
+  border-top: 1px solid var(--hair);
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.plan-sheet dt {
+  color: var(--muted);
+}
+.plan-sheet dd {
+  font-weight: 650;
+  text-align: right;
+}
+.ai .ai-plan p {
+  font-size: 14px;
+  display: flex;
+  align-items: start;
+  gap: 10px;
+}
+.ai-plan p svg {
+  color: var(--leaf);
+  flex: none;
 }
 .ai progress {
   display: block;
   width: 100%;
-  height: 12px;
-  accent-color: var(--focus);
-}
-.ai-item {
-  border-top: 1px solid var(--ink);
-  padding-block: 8px;
-}
-.ai-save {
-  border-top: 3px solid var(--ink);
-  padding-top: 8px;
+  height: 10px;
+  accent-color: var(--forest);
 }
 .ai [role="status"]:not(:empty) {
-  padding: 14px 0;
+  padding: 14px 16px;
   font-weight: 650;
+  background: var(--tint);
+  border-color: var(--leaf);
+  border-radius: 6px;
+  margin: 0 0 12px;
 }
-@media (max-width: 680px) {
-  .ai .fields {
+.ai .ai-review > .tools {
+  margin-top: 0;
+}
+.ai .ai-review p,
+.ai .ai-save p {
+  font-size: 14px;
+}
+.ai .ai-item {
+  border-top: 1px solid var(--hair);
+  padding: 14px 0;
+  margin-top: 12px;
+}
+.ai .ai-item > .tick {
+  color: var(--leaf);
+  font-size: 14px;
+  font-weight: 720;
+}
+.ai .ai-item .prompt {
+  border: 0;
+  padding: 0;
+}
+.ai .prompt h3 {
+  font-size: 18px;
+  margin: 6px 0 14px;
+}
+.ai .prompt ol {
+  padding: 0;
+  list-style-position: inside;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ai .prompt li {
+  padding: 10px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+}
+.ai .prompt li[data-correct] {
+  background: var(--tint);
+  border-color: var(--leaf);
+  color: var(--forest);
+  font-weight: 700;
+}
+.ai .solution {
+  border: 0;
+  padding: 12px;
+  background: var(--paper);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.ai .solution p {
+  margin-top: 5px;
+}
+.ai .ai-item .tools,
+.ai .ai-save .tools {
+  gap: 7px;
+  margin: 10px 0;
+}
+.ai .ai-item > .tools button:last-child,
+.ai .ai-history article .tools button:last-child {
+  color: var(--error);
+}
+.ai .ai-save {
+  border-top: 1px solid var(--hair);
+  padding: 16px 0 0;
+}
+.ai .ai-save .tick {
+  margin: 18px 0;
+}
+.ai .ai-history article {
+  border-width: 1px 0 0;
+  border-radius: 0;
+  margin: 16px 0 0;
+  padding: 18px 0;
+}
+.ai-history .work-row > div {
+  min-width: 0;
+}
+.ai .ai-history h3 {
+  margin: 5px 0;
+}
+.ai .ai-history p {
+  font-size: 14px;
+}
+.ai .ai-history > .tools {
+  justify-content: flex-end;
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+@media (max-width: 930px) {
+  .ai .ai-columns,
+  .ai .ai-columns[data-review="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai .ai-columns .ai-output {
+    position: static;
+  }
+  .ai .engine details {
+    margin-left: 0;
+  }
+  .ai .engine {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 630px) {
+  .ai .engine {
+    font-size: 12px;
+    gap: 6px 10px;
+    padding: 10px;
+  }
+  .ai .plan-sheet {
+    padding: 12px;
+  }
+  .ai .ai-item ol,
+  .ai .prompt ol {
     grid-template-columns: 1fr;
   }
-  .ai .tools h1 {
-    flex-basis: 100%;
-    margin-bottom: 6px;
+  .ai .configure .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 9px;
+  }
+  .ai .configure fieldset:first-child .fields,
+  .ai .advanced .fields {
+    grid-template-columns: 1fr;
+  }
+  .maker.ai .ai-item > .tools button {
+    padding-inline: 9px;
+  }
+  .ai .ai-columns {
+    gap: 12px;
+  }
+  .ai .tick {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 9px;
   }
   .ai .btn {
     white-space: normal;
     max-width: 100%;
   }
-  .ai .tick {
-    display: grid;
-    grid-template-columns: auto 1fr;
+  .ai .ai-history > .tools {
+    gap: 7px;
   }
+}
+@media (max-width: 370px) {
+  .ai .configure .fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ai .ai-output [role="status"] small {
+  margin: 5px 0;
+  color: var(--forest);
+  font-variant-numeric: tabular-nums;
+}
+.ai .ai-output progress {
+  margin-top: 8px;
+  accent-color: var(--leaf);
+}
+.ai .ai-review > p strong {
+  color: var(--leaf);
+  line-height: 2;
+}
+.ai .ai-item[data-selected] > .tick {
+  background: var(--tint);
+  border-radius: 7px;
+}
+.ai .ai-item > label.tick {
+  padding: 7px 8px;
+  margin-inline: -8px;
+}
+.ai .ai-item .solution {
+  border-inline-start: 3px solid var(--leaf);
+}
+.ai .ai-item .solution strong {
+  color: var(--forest);
+}
+.ai .plan-sheet dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
 }

@@ -1,19 +1,26 @@
+import { reportLogo } from "@/lib/orbit";
 import { Button } from "@/components/ui/button";
 import type { Game } from "../../../../packages/validation/arena";
 export function ResultCard({ game }: { game: Game }) {
-  function download() {
+  async function download() {
     const p = game.players.find((x) => x.alias === game.me)!,
       s = game.config.spec;
     const canvas = document.createElement("canvas");
     canvas.width = 1200;
     canvas.height = 630;
     const ctx = canvas.getContext("2d")!;
+    const logo = await reportLogo(true);
     ctx.fillStyle = "#1b1b19";
     ctx.fillRect(0, 0, 1200, 630);
     ctx.fillStyle = "#c3fa38";
     ctx.fillRect(0, 0, 1200, 18);
     ctx.font = "bold 38px DM, sans-serif";
-    ctx.fillText("QuizTantra  /  Gaming Arena", 64, 100);
+    if (logo) ctx.drawImage(logo, 64, 54, 285.1875, 54);
+    ctx.fillText(
+      (logo ? "" : "QuizTantra") + "  /  Gaming Arena ",
+      logo ? 350 : 64,
+      100,
+    );
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 72px DM, sans-serif";
     ctx.fillText(

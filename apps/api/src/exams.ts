@@ -145,12 +145,8 @@ async function view(c: C, key: string, cmd?: Command, init = false) {
       return { ...prompt, ...key! };
     });
   } else {
-    const result = render(
-      state.current,
-      feedback === "instant" && state.items[state.current]!.locked,
-    );
-    out.prompt = result.prompt;
-    out.checked = result.key;
+    // Even a locked response stays private until the complete result is released.
+    out.prompt = render(state.current, false).prompt;
   }
   return ok(c, out);
 }

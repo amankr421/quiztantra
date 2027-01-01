@@ -156,8 +156,10 @@ try {
   });
   await register(email, password, true);
   await login();
-  await page.getByText("Email verified", { exact: false }).waitFor();
-  await page.getByRole("link", { name: "Settings", exact: true }).click();
+
+  await page.getByRole("button", { name: /Account menu for/ }).click();
+  await page.getByText("Email verified", { exact: true }).waitFor();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
   await heading("Account settings");
   await check("settings");
   await fill("Full name", "Example Staff");
@@ -172,11 +174,16 @@ try {
   await click("Change password");
   await heading("Welcome back");
   await login();
-  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: /Account menu for/ }).click();
+  await page.getByText("Email verified", { exact: true }).waitFor();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
   await heading("Account settings");
   await sql(staffGrant(email)).run();
   await go("/");
-  await page.getByRole("link", { name: "Admin Panel", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Admin Panel", exact: true }),
+  ).toHaveCount(0);
+  await go("/admin/login");
   await heading("Admin Login");
   await check("admin-login");
   await page.setViewportSize({ width: 390, height: 844 });
@@ -531,7 +538,7 @@ try {
   await explore
     .getByRole("combobox", { name: "Subject", exact: true })
     .selectOption("Linear equations");
-  const test = explore.getByRole("link", { name: /^Open test:/ });
+  const test = explore.getByRole("link", { name: /^Start Test:/ });
   await expect(test).toHaveCount(1);
   await expect(test).toHaveAttribute(
     "href",
@@ -664,7 +671,8 @@ try {
   await click("Start Practice");
   await page.waitForURL("**/practice/session/*");
   await go("/dashboard");
-  await click("Log out");
+  await page.getByRole("button", { name: /Account menu for/ }).click();
+  await page.getByRole("menuitem", { name: "Log Out" }).click();
   await heading("Welcome back");
   await go("/admin/login");
   await credentials();

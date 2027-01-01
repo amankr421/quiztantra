@@ -21,7 +21,7 @@ export async function author({
   await go("/admin");
   await heading("Access denied");
   await go("/dashboard");
-  await page.getByRole("link", { name: "Question bank", exact: true }).click();
+  await page.getByRole("link", { name: "Question Bank", exact: true }).click();
   await heading("Question bank");
   await click("New question");
   await page.getByLabel("Category or topic").selectOption("5");
@@ -112,7 +112,11 @@ export async function author({
   await page.getByRole("button", { name: /v1 ·/ }).click();
   await page.getByRole("heading", { name: "Which number is prime?" }).waitFor();
   await page.getByRole("link", { name: "My quizzes" }).click();
-  await click("New quiz");
+  await expect(page.locator(".quiz-stats strong")).toHaveText(["0", "0", "0"]);
+  await click("View archive");
+  await page.getByText("Your archive is empty").waitFor();
+  await click("Back to active");
+  await click("Create new quiz");
   await heading("Quiz editor");
   await fill("Quiz title", "Number sense");
   await click("Add a question");
@@ -200,7 +204,8 @@ export async function author({
   await click("Publish");
   await page.getByText(/pending · v/).waitFor();
   await go("/dashboard");
-  await click("Log out");
+  await page.getByRole("button", { name: /Account menu for/ }).click();
+  await page.getByRole("menuitem", { name: "Log Out" }).click();
   await heading("Welcome back");
   console.log(
     "Ordinary author CRUD, templates, pasted import, reordering, autosave and unlisted sharing passed",
@@ -235,7 +240,7 @@ export async function moderate({ page, click, heading, fill, check, go }) {
   await page.getByRole("button", { name: "Remove from saved" }).waitFor();
   await page.getByLabel("Collection").selectOption("Saved");
   await page.getByText("Number sense").waitFor();
-  await page.getByRole("link", { name: "Open test" }).click();
+  await page.getByRole("link", { name: "Start Test" }).click();
   await heading("Number sense");
   await page.getByText("Report a question").click();
   await page

@@ -178,3 +178,57 @@
 .password-field [aria-invalid="true"] {
   border-color: var(--error);
 }
+
+.desk-body.workspace.preferences {
+  width: 100%;
+  max-width: 990px;
+  padding: clamp(18px, 3vw, 40px);
+  min-width: 0;
+}
+.preferences.workspace h1 {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+.preferences.workspace h2 {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+.preferences.workspace > section {
+  background: var(--page);
+  padding: clamp(16px, 2vw, 26px);
+  border-radius: 14px;
+  border: 1px solid var(--hair);
+  margin-top: 18px;
+}
+.preferences.workspace .session-row {
+  gap: 10px;
+  align-items: center;
+}
+.preferences.workspace .account-id {
+  display: block;
+  max-width: 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+.preferences.workspace .btn {
+  font-size: 14px;
+  border-radius: 8px;
+}
+.preferences.workspace form {
+  margin-bottom: 0;
+}
+
+.preferences.workspace .primary {
+  width: fit-content;
+  max-width: 100%;
+  background: #124d39;
+  color: white;
+}
+.preferences.workspace .primary:hover {
+  background: #17674b;
+}
+.preferences.workspace .delete-request .primary {
+  background: var(--page);
+  color: var(--error);
+  border: 1px solid currentColor;
+}
