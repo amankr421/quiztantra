@@ -10,16 +10,18 @@ type Announcement = {
   dismissible: number;
   expires: number | null;
 };
-export function Notices() {
+export function Notices({ panel = false }: { panel?: boolean }) {
   const user = useSession();
-  const { data } = useQuery({
+  const { data, error } = useQuery({
     queryKey: ["announcements", user.data?.id],
     enabled: !user.isPending,
     queryFn: () => api<Announcement[]>("community/announcements"),
-    refetchInterval: 60000,
+    refetchInterval: panel ? false : 60000,
   });
   const [closed, hide] = useState<string[]>([]);
-  return data?.map((a) => {
+  if (panel && error) return <p role="alert">Announcements are unavailable.</p>;
+  if (panel && !data) return <p role="status">Loading announcements…</p>;
+  const items = data?.map((a) => {
     const key = "notice-" + a.id + "-" + a.version;
     if (
       closed.includes(key) ||
@@ -51,6 +53,11 @@ export function Notices() {
       </aside>
     );
   });
+  return panel && !items?.some(Boolean) ? (
+    <p>No active announcements.</p>
+  ) : (
+    items
+  );
 }
 export function PlayerReport({ alias }: { alias: string }) {
   const [busy, set] = useState(false),

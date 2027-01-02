@@ -1,5 +1,9 @@
 # Architecture decision log
 
+## Canopy admin workspace
+
+Keep authorization and sensitive writes on existing Worker routes. Navigation reflects the signed-in staff member's permissions. The overview endpoint also supports narrow read-only summaries for alerts, practice and AI. Record search uses one destination at a time to bound database work and keeps the global search text out of shared links. List views use server paging where available. The publication review still loads staged inventory metadata for cross-pack validation and pages its display locally. Cloudflare usage is omitted pending an authorized source.
+
 ## Public hostname
 
 Use Pages on the reserved quiztantra.pages.dev hostname. Keep the existing Worker as the only API and storage owner. Forward API requests unchanged over a service binding and reject noncanonical Pages hosts. Scope origin checks to each request, including WebSockets and passkeys. Keep the legacy Worker route available for existing API clients, without altering the account subdomain. Roll back a hostname change independently of the database.

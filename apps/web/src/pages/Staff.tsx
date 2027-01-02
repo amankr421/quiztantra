@@ -1,3 +1,4 @@
+import Canopy from "./Canopy";
 import { AdminFrame, LoginCode } from "./AdminFrame";
 import { StudyFrame } from "./StudyFrame";
 import { useQuery } from "@tanstack/react-query";
@@ -61,7 +62,7 @@ export default function Staff({
     </label>
   );
   const Frame = login ? AdminFrame : StudyFrame;
-  return (
+  const form = (
     <Frame staff>
       <h1>
         {codes
@@ -264,5 +265,10 @@ export default function Staff({
         <Link to="/">{login ? "Back to QuizTantra" : "Back to Home"}</Link>
       </div>
     </Frame>
+  );
+  return replace && session.data?.mfa && isAdmin(session.data) ? (
+    <Canopy user={session.data}>{form}</Canopy>
+  ) : (
+    form
   );
 }

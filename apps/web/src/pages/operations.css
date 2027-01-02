@@ -1,39 +1,3 @@
-.workspace.op-shell {
-  max-width: 1380px;
-  padding-top: 24px;
-}
-.op-shell nav[hidden] {
-  display: none;
-}
-.op-grid {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: clamp(20px, 3vw, 50px);
-  font-size: 0.94rem;
-}
-.op-grid aside {
-  border-right: 1px solid var(--line);
-  padding-right: 20px;
-}
-.op-grid aside strong {
-  display: block;
-  padding: 6px 10px;
-  font-size: 1.1rem;
-  letter-spacing: -0.03em;
-}
-.op-grid aside nav {
-  display: block;
-  margin: 0;
-}
-.op-grid aside details {
-  padding: 0;
-  margin: 10px 0;
-}
-.op-grid summary {
-  cursor: pointer;
-  font-weight: 650;
-}
-.op-grid aside summary,
 .op-grid th,
 .op-grid dt {
   color: var(--muted);
@@ -42,21 +6,6 @@
   letter-spacing: 0.055em;
   font-weight: 650;
   padding: 7px 10px;
-}
-.op-grid aside nav a {
-  padding: 5px 10px;
-  min-height: 36px;
-  text-decoration: none;
-  font-weight: 550;
-  border-radius: 4px;
-}
-.op-grid a:hover {
-  background: var(--paper);
-}
-.op-grid a[aria-current="page"] {
-  background: var(--lime);
-  color: #191918;
-  font-weight: 720;
 }
 .op-main {
   min-width: 0;
@@ -197,39 +146,7 @@
   background: var(--paper);
   padding: 14px;
 }
-.op-mobile {
-  display: none;
-}
 @media (max-width: 800px) {
-  .op-grid {
-    display: block;
-  }
-  .op-grid aside {
-    border: 0;
-    padding: 0;
-    margin-bottom: 16px;
-  }
-  .op-grid aside nav {
-    display: none;
-  }
-  .op-mobile {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .op-mobile select {
-    flex: 1;
-    min-width: 0;
-  }
-  .op-mobile a {
-    text-decoration: underline;
-    font-size: 0.85rem;
-    max-width: 92px;
-  }
-  .op-grid aside strong {
-    padding-left: 4px;
-  }
   .op-grid .op-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -213,7 +213,10 @@ test("linked routes, direct entry and 404 recovery", async ({ page }) => {
   // Wait for both responses before leaving each public page, including admin redirects.
   async function visit(url: string) {
     const requests = ["me"];
-    if (!/^\/(room|exam|arena|practice\/session)\//.test(url))
+    if (
+      !["/admin", "/admin/security", "/moderation"].includes(url) &&
+      !/^\/(room|exam|arena|practice\/session)\//.test(url)
+    )
       requests.push("community/announcements");
     const ready = requests.map(async (path) => {
       const response = await page.waitForResponse((r) =>

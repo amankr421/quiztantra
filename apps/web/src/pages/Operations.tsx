@@ -1,13 +1,16 @@
+import Canopy, { Drawer, href, useSection } from "./Canopy";
+import { Overview, type SummaryData } from "./Overview";
+import type { ReactNode } from "react";
 import Packs from "./Packs";
 import { lazy, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { api, client, type Account } from "@/lib/session";
 import { Notice, Loading } from "@/components/ui/common";
 import { Button } from "@/components/ui/button";
 import { Users } from "./Admin";
 import { Bank } from "@/studio/Bank";
-import { Taxonomy, ReviewPanel } from "@/studio/Catalog";
+import { Catalog, Taxonomy, ReviewPanel } from "@/studio/Catalog";
 import { call, type Term } from "@/studio/shared";
 import { Pages, Run } from "@/studio/Controls";
 import { download } from "@/lib/download";
@@ -23,38 +26,6 @@ import "./operations.css";
 const Ranks = lazy(() =>
   import("@/arena/Arena").then((m) => ({ default: m.Ranks })),
 );
-const groups = [
-  {
-    name: "Platform",
-    links: {
-      overview: "Overview",
-      users: "Users",
-      quizzes: "Quizzes",
-      bank: "Question Bank",
-      categories: "Categories and Topics",
-    },
-  },
-  {
-    name: "Activity",
-    links: {
-      exams: "Examinations",
-      live: "Live Rooms",
-      ai: "AI Studio",
-      practice: "Practice Studio",
-      games: "Gaming Arena",
-    },
-  },
-  {
-    name: "Governance",
-    links: {
-      moderation: "Moderation",
-      reports: "Reports",
-      announcements: "Announcements",
-      settings: "Platform Settings",
-      audit: "Audit Logs",
-    },
-  },
-];
 const filters: Record<string, string[]> = {
   quizzes: [
     "Draft",
@@ -90,12 +61,25 @@ const fields: Record<string, string[]> = {
   rewards: ["alias", "kind", "xp", "score", "status"],
   moderation: ["kind", "title", "created", "status"],
   reports: ["kind", "reason", "created", "status"],
-  audit: ["action", "actor", "at"],
+  audit: ["action", "actor_name", "at"],
   announcements: ["title", "audience", "starts", "status"],
   ai: ["date", "outcome", "requests"],
   practice: ["topic", "learners", "correct", "total", "status"],
 };
 const names: Record<string, string> = {
+  at: "Date and time",
+  id: "Record ID",
+  started: "Started",
+  finished: "Finished",
+  actor: "Actor",
+  actor_name: "Performed by",
+  xp: "XP",
+  model_file: "Model availability",
+  per_user: "Requests per account",
+  global_daily: "Daily platform limit",
+  attempts: "Attempts",
+  ai_drafts: "AI drafts",
+  learning: "Learning sessions",
   requests: "AI requests",
   accepted: "AI questions generated",
   failed: "AI failures",
@@ -109,7 +93,16 @@ const names: Record<string, string> = {
 };
 const label = (key: string) => names[key] ?? key.replaceAll("_", " ");
 function value(k: string, v: Row[string] | undefined, short = false) {
-  if (v == null) return "—";
+  if (v == null) return k === "actor" || k === "actor_name" ? "System" : "—";
+  if (k === "action") return String(v).replaceAll("_", " ");
+  if (
+    typeof v === "string" &&
+    ["reason", "detail", "notes", "target"].includes(k)
+  )
+    return v.replace(
+      /(?:bearer\s+|(?:token|secret|password|otp|authorization|cookie|api[_-]?key|recovery code)\s*[:=]\s*)\S+|https?:\/\/\S+|[\w.+-]+@[\w.-]+|\b\d{6}\b|[\w-]{42,}/gi,
+      "[redacted]",
+    );
   if (
     typeof v === "number" &&
     [
@@ -141,7 +134,21 @@ function Details({ row }: { row: Row }) {
           <dt>{label(k)}</dt>
           <dd>
             {["summary", "rules", "integrity"].includes(k) && v ? (
-              <pre>{JSON.stringify(JSON.parse(String(v)), null, 2)}</pre>
+              <details>
+                <summary>View {k}</summary>
+                <pre>
+                  {JSON.stringify(
+                    JSON.parse(String(v)),
+                    (key, part) =>
+                      /password|secret|token|credential|otp|cookie|key|answers/i.test(
+                        key,
+                      )
+                        ? "[redacted]"
+                        : part,
+                    2,
+                  )}
+                </pre>
+              </details>
             ) : (
               value(k, v)
             )}
@@ -151,12 +158,6 @@ function Details({ row }: { row: Row }) {
     </dl>
   );
 }
-type Data = {
-  counts: Row;
-  trend: { date: string; kind: string; events: number }[];
-  popular: Row[];
-  recent: Row[];
-};
 function Metrics({ row, keys }: { row: Row; keys?: string[] }) {
   return (
     <dl className="op-metrics">
@@ -169,26 +170,41 @@ function Metrics({ row, keys }: { row: Row; keys?: string[] }) {
     </dl>
   );
 }
-function Summary({ area }: { area: string }) {
-  const [days, set] = useState(30);
+function Summary({ area, user }: { area: string; user: Account }) {
+  const [days, set] = useState(7);
   const info = useQuery({
-    queryKey: ["overview", days],
-    queryFn: () => api<Data>("admin/overview?days=" + days),
-    staleTime: 0,
+    queryKey: ["overview", user.id, days, area],
+    queryFn: () =>
+      api<SummaryData>("admin/overview?days=" + days + "&section=" + area),
+    staleTime: 30000,
+    enabled: area !== "provider",
   });
   const provider = useQuery({
     queryKey: ["provider"],
-    enabled: area === "ai",
+    enabled: area === "provider",
     queryFn: () => api<Row>("admin/provider"),
   });
-  if (info.error || provider.error)
+  if (area === "provider" ? provider.error : info.error)
     return <Notice urgent>Could not load analytics.</Notice>;
+  if (area === "provider")
+    return provider.data ? (
+      <>
+        <h2>Generation service</h2>
+        <Details row={provider.data} />
+        <p>
+          Configuration does not guarantee availability. Daily limits reset at
+          midnight UTC.
+        </p>
+      </>
+    ) : (
+      <Loading />
+    );
   if (!info.data) return <Loading />;
-  const { counts, trend, popular, recent } = info.data;
+  const { counts } = info.data;
   if (area === "ai")
     return (
       <>
-        {provider.data && <Details row={provider.data} />}
+        <h2>Generation totals</h2>
         <Metrics
           row={counts}
           keys={[
@@ -228,94 +244,7 @@ function Summary({ area }: { area: string }) {
         </p>
       </>
     );
-  const names = [
-    "Registrations",
-    "Quizzes",
-    "Exams",
-    "Practice",
-    "Gaming",
-    "AI",
-  ];
-  const dates = [...new Set(trend.map((t) => t.date))];
-  return (
-    <>
-      <div className="op-head">
-        <h2>Platform totals</h2>
-        <label>
-          Activity window
-          <select
-            className="field"
-            value={days}
-            onChange={(e) => set(+e.target.value)}
-          >
-            {[7, 30, 90].map((n) => (
-              <option key={n} value={n}>
-                {n} days
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <p>
-        Registrations and daily activity use this window. All other totals cover
-        the full database.
-      </p>
-      <Metrics row={counts} />
-      <h2>Daily activity · UTC</h2>
-      <p>Active days only. Gaming counts player completions.</p>
-      {dates.length ? (
-        <div className="op-scroll" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                {names.map((n) => (
-                  <th key={n}>{n}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {dates.map((d) => (
-                <tr key={d}>
-                  <th>{d}</th>
-                  {names.map((n) => (
-                    <td key={n}>
-                      {trend.find((t) => t.date === d && t.kind === n)
-                        ?.events ?? 0}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <p>No activity during this window.</p>
-      )}
-      <div className="op-columns">
-        <div>
-          <h2>Popular categories and topics</h2>
-          {popular.length
-            ? popular.map((r, i) => (
-                <p key={i}>
-                  {r.name} · {r.items} items
-                </p>
-              ))
-            : "No content yet."}
-        </div>
-        {!!recent.length && (
-          <div>
-            <h2>Recent administration</h2>
-            {recent.map((r, i) => (
-              <p key={i}>
-                {r.action} · {value("at", r.at)}
-              </p>
-            ))}
-          </div>
-        )}
-      </div>
-    </>
-  );
+  return <Overview user={user} days={days} set={set} data={info.data} />;
 }
 function RecordActions({
   row: r,
@@ -401,6 +330,7 @@ function RecordActions({
       {report && ["Open", "Under review"].includes(String(r.status)) && (
         <Triage row={r} refresh={refresh} />
       )}
+
       {area === "announcements" && (
         <Announcement
           row={r}
@@ -415,10 +345,12 @@ function RecordActions({
 }
 function Directory({ area }: { area: string }) {
   const [url] = useSearchParams();
-  const [q, search] = useState(url.get("q") || ""),
+  const [q, search] = useState<string>(
+      useLocation().state?.adminSearch || url.get("q") || "",
+    ),
     [filter, choose] = useState(""),
     [page, set] = useState(1),
-    [selected, inspect] = useState<number>();
+    [row, inspect] = useState<Row>();
   const list = useQuery({
     queryKey: ["directory", area, q, filter, page],
     gcTime: 0,
@@ -428,15 +360,18 @@ function Directory({ area }: { area: string }) {
           new URLSearchParams({ section: area, q, filter, page: String(page) }),
       ),
   });
+  const [done, success] = useState(false);
   const refresh = () => {
+    success(true);
     inspect(undefined);
+    void client.invalidateQueries({ queryKey: ["overview"] });
     void list.refetch();
   };
   const columns = fields[area]!,
     rows = list.data?.rows ?? [];
-  const row = selected === undefined ? undefined : rows[selected];
   return (
     <>
+      {done && <p role="status">Change saved.</p>}
       {area === "announcements" && (
         <details>
           <summary>Create announcement</summary>
@@ -453,6 +388,7 @@ function Directory({ area }: { area: string }) {
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
+          success(false);
           search(String(f.get("q")).trim());
           choose(String(f.get("filter")));
           set(1);
@@ -493,7 +429,23 @@ function Directory({ area }: { area: string }) {
         )}
         <Button>Apply</Button>
         {area === "audit" && !!rows.length && (
-          <Run run={async () => download("audit-" + page, rows)}>
+          <Run
+            run={async () =>
+              download(
+                "audit-" + page,
+                rows.map((row) =>
+                  Object.fromEntries(
+                    Object.entries(row).map(([k, v]) => [
+                      k,
+                      ["detail", "reason", "target"].includes(k)
+                        ? value(k, v)
+                        : v,
+                    ]),
+                  ),
+                ),
+              )
+            }
+          >
             Export page CSV
           </Run>
         )}
@@ -504,9 +456,13 @@ function Directory({ area }: { area: string }) {
       ) : (
         !list.isPending &&
         (!rows.length ? (
-          <p>No matching records.</p>
+          <p className="cp-empty">
+            {q || filter
+              ? "No matching records. Try a different search or filter."
+              : "No records in this section yet."}
+          </p>
         ) : (
-          <div className="op-scroll" tabIndex={0}>
+          <div className="op-scroll cp-directory" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -518,23 +474,29 @@ function Directory({ area }: { area: string }) {
               </thead>
               <tbody>
                 {rows.map((r, i) => (
-                  <tr key={i} data-selected={i === selected}>
+                  <tr key={i} data-selected={r === row}>
                     {columns.map((k) => (
-                      <td key={k}>
-                        {value(
-                          k,
-                          r[k] ?? (k === "title" ? r.id : undefined),
-                          true,
+                      <td key={k} data-label={label(k)}>
+                        {["status", "outcome"].includes(k) ? (
+                          <span className="cp-status" data-value={r[k]}>
+                            {r[k]}
+                          </span>
+                        ) : (
+                          value(
+                            k,
+                            r[k] ?? (k === "title" ? r.id : undefined),
+                            true,
+                          )
                         )}
                       </td>
                     ))}
-                    <td>
+                    <td data-label="Details">
                       <button
-                        className="underline"
-                        aria-expanded={selected === i}
-                        onClick={() => inspect(i === selected ? undefined : i)}
+                        className="cp-inspect"
+                        aria-expanded={row === r}
+                        onClick={() => inspect(r === row ? undefined : r)}
                       >
-                        {selected === i ? "Hide" : "Inspect"}
+                        {row === r ? "Hide" : "Inspect"}
                       </button>
                     </td>
                   </tr>
@@ -553,11 +515,15 @@ function Directory({ area }: { area: string }) {
         }}
       />
       {row && (
-        <div className="op-record" key={selected}>
-          <h2>Record details</h2>
+        <Drawer
+          close={() => inspect(undefined)}
+          title={String(
+            row.title || row.action || row.name || "Record details",
+          ).replaceAll("_", " ")}
+        >
           <Details row={row} />
           <RecordActions row={row} area={area} refresh={refresh} />
-        </div>
+        </Drawer>
       )}
     </>
   );
@@ -572,12 +538,6 @@ function CatalogTools({ area }: { area: string }) {
   if (!terms.data) return <Loading />;
   return area === "bank" ? (
     <>
-      <p>
-        Official collection · Super Admin can review and publish a selection.
-        Other administrators need an independent review. Published items are
-        reusable in practice and compatible games.
-      </p>
-      <Packs />
       <Bank official terms={terms.data} />
     </>
   ) : (
@@ -591,118 +551,82 @@ function CatalogTools({ area }: { area: string }) {
     />
   );
 }
-export default function Operations({ user }: { user: Account }) {
-  const [url] = useSearchParams();
-  const allows = (key: string) =>
-    user.permissions.includes(
-      key === "settings"
-        ? "platform.manage"
-        : key === "audit"
-          ? "audit.read"
-          : ["reports", "moderation"].includes(key)
-            ? "content.review"
-            : "operations.read",
-    );
-  const navigate = useNavigate();
-  const links = groups
-    .flatMap((g) => Object.entries(g.links))
-    .filter(([k]) => allows(k));
-  const [view, title] = links.find(([k]) => url.get("view") === k) ?? links[0]!;
-  const tabs: Record<string, string[]> =
-    view === "games"
-      ? {
-          games: ["Sessions"],
-          designs: ["Custom games"],
-          rewards: ["Rankings and XP"],
-          board: ["Leaderboards"],
-        }
-      : view === "live"
-        ? { live: ["Rooms"], seats: ["Participant results"] }
-        : {};
-  const area = Object.hasOwn(tabs, url.get("tab") || "")
-    ? url.get("tab")!
-    : view;
+export default function Operations({
+  user,
+  children,
+}: {
+  user: Account;
+  children?: ReactNode;
+}) {
+  const { group, area, title, requested } = useSection(user);
+  const location = useLocation();
   return (
-    <div className="op-grid">
-      <aside>
-        <strong>Administration</strong>
-        <div className="op-mobile">
-          <select
-            aria-label="Admin section"
-            className="field"
-            value={view}
-            onChange={(e) => navigate("/admin?view=" + e.currentTarget.value)}
-          >
-            {links.map(([k, n]) => (
-              <option key={k} value={k}>
-                {n}
-              </option>
-            ))}
-          </select>
-          <Link to="/dashboard">Back to QuizTantra</Link>
+    <Canopy user={user}>
+      <div className="workspace op-grid">
+        <div className="studio op-main" key={location.key}>
+          {area !== requested ? (
+            <Notice urgent>
+              That section is unavailable for your account.
+            </Notice>
+          ) : (
+            <>
+              {area !== "overview" && !children && <h1>{group.name}</h1>}
+              {group.links.length > 1 && (
+                <nav className="cp-tabs" aria-label="Section pages">
+                  {group.links.map(([k, n]) => (
+                    <Link
+                      key={k}
+                      aria-current={area === k ? "page" : undefined}
+                      to={href(k)}
+                    >
+                      {n}
+                    </Link>
+                  ))}
+                </nav>
+              )}
+              {children ? (
+                <div className="cp-account">{children}</div>
+              ) : area === "overview" ? (
+                <Summary area={area} user={user} />
+              ) : (
+                <section className={"cp-sheet cp-" + area}>
+                  {group.links.length > 1 && area !== "board" && (
+                    <h2>{title}</h2>
+                  )}
+                  {area === "users" && <Users user={user} />}
+                  {area === "settings" && <Platform />}
+                  {["ai", "practice", "provider"].includes(area) && (
+                    <Summary area={area} user={user} />
+                  )}
+                  {["categories", "bank"].includes(area) && (
+                    <CatalogTools area={area} />
+                  )}
+                  {area === "packs" && <Packs />}
+                  {area === "review" && (
+                    <>
+                      {user.permissions.includes("operations.read") && (
+                        <CatalogTools area="categories" />
+                      )}
+                      <Catalog review />
+                    </>
+                  )}
+                  {area === "board" && <Ranks />}
+                  {area === "games" &&
+                    user.permissions.includes("platform.manage") && (
+                      <Link
+                        className="underline"
+                        to={href("settings") + "&panel=daily"}
+                      >
+                        Configure Daily Challenge
+                      </Link>
+                    )}
+                  {fields[area] && <Directory area={area} />}
+                </section>
+              )}
+            </>
+          )}
         </div>
-        <nav aria-label="Administration">
-          {groups.map((g) => {
-            const items = Object.entries(g.links).filter(([k]) => allows(k));
-            return items.length ? (
-              <details key={g.name} open>
-                <summary>{g.name}</summary>
-                {items.map(([k, n]) => (
-                  <Link
-                    key={k}
-                    aria-current={view === k ? "page" : undefined}
-                    to={"/admin?view=" + k}
-                  >
-                    {n}
-                  </Link>
-                ))}
-              </details>
-            ) : null;
-          })}
-          <Link to="/settings">Account security</Link>
-          <Link to="/dashboard">← Back to QuizTantra</Link>
-        </nav>
-      </aside>
-      <div className="studio op-main" key={url.toString()}>
-        <small>QuizTantra / {label(user.role)}</small>
-        <h1>{title}</h1>
-        {view === "users" ? (
-          <Users user={user} />
-        ) : view === "settings" ? (
-          <Platform />
-        ) : (
-          <>
-            {["overview", "practice", "ai"].includes(view) && (
-              <Summary area={view} />
-            )}
-            {["categories", "bank"].includes(view) && (
-              <CatalogTools area={view} />
-            )}
-            {view === "games" && (
-              <p>
-                Manage game availability and Daily Challenge in Platform
-                Settings. Add reviewed content in Question Bank. Ranking
-                exclusions preserve awarded XP.
-              </p>
-            )}
-            {Object.keys(tabs).length > 0 && (
-              <div className="tools">
-                {Object.entries(tabs).map(([k, v]) => (
-                  <Link
-                    key={k}
-                    aria-current={area === k ? "page" : undefined}
-                    to={"/admin?view=" + view + "&tab=" + k}
-                  >
-                    {v}
-                  </Link>
-                ))}
-              </div>
-            )}
-            {area === "board" && <Ranks />}
-            {fields[area] && <Directory area={area} />}
-          </>
-        )}
       </div>
-    </div>
+    </Canopy>
   );
 }

@@ -55,6 +55,8 @@ References checked 2026-12-23 include OWASP [session guidance](https://cheatshee
 
 ## Local investigation of a transient 401
 
+The Canopy screenshot run recorded one more 401 outside the official content group. It reached the password reset confirmation and failed the accumulated console assertion. The account run without the optional screenshot tour passed with route-group diagnostics enabled. This leaves the cause unresolved. The browser test now reports only the method and an allowlisted route group for a 401 and retains its failure assertion.
+
 The original account browser regression completed the password reset, then failed its console assertion with a single 401. That assertion collects errors over the whole run. It does not place the failure at reset. A repeat with response status and route-group instrumentation passed without the error.
 
 In Chrome against a disposable Worker database, a newly registered and verified learner loaded the dashboard and reloaded it three times successfully. The client obtains the session before requesting learning data. To isolate timing, the test held an authenticated learning request before Worker dispatch, logged the learner out through the profile menu, and then delivered the old request. The Worker returned 401 on the learning route. There were zero session rows in that isolated database and a reload showed the guest login screen. This is a reproducible stale-request case and a possible explanation for the earlier event. Its cause remains unconfirmed without the original route and timing.

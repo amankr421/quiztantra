@@ -18,6 +18,13 @@ const browser = await chromium.launch({
 const context = await browser.newContext();
 const page = await context.newPage();
 const issues = [];
+page.on("response", (response) => {
+  if (response.status() !== 401) return;
+  const group = new URL(response.url()).pathname.match(
+    /^\/api\/(?:v1\/)?(admin|auth|learning|staff|studio|community|official|account|practice|arena|ai|sessions|exams|games|live|me)\b/,
+  );
+  console.warn("401", response.request().method(), group?.[1] ?? "other");
+});
 page.on("pageerror", () => issues.push("script"));
 page.on("console", (m) => {
   if (
@@ -93,7 +100,13 @@ async function check(screen) {
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
     for (const violation of result.violations)
-      console.error(screen, theme, violation.id, violation.nodes.length);
+      console.error(
+        screen,
+        theme,
+        violation.id,
+        violation.nodes.length,
+        violation.nodes[0].target,
+      );
     assert.deepEqual(
       result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
       [],
@@ -289,6 +302,19 @@ try {
   await go("/admin");
   await heading("Platform totals");
   await check("operations");
+  await expect(page.locator("header.site-head")).toHaveCount(0);
+  await page.getByLabel("Activity window").selectOption("30");
+  await page.getByText(/last 30 days/).waitFor();
+  await click("Notifications");
+  await page.getByRole("link", { name: /Open reports/ }).waitFor();
+  await page.keyboard.press("Escape");
+  await click("Search admin");
+  await page.getByLabel("Find a page or record").fill("Example Student");
+  await page
+    .getByRole("dialog")
+    .getByRole("link", { name: "Users", exact: true })
+    .click();
+  await page.getByRole("button", { name: /Example Student/ }).waitFor();
   await go("/admin/enroll");
   await publicLogin();
   const recovery = await enroll(undefined, true);
@@ -305,7 +331,9 @@ try {
     1,
   );
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByLabel("Admin section").selectOption("games");
+  await click("Open admin navigation");
+  await click("Learning & gaming");
+  await page.getByRole("link", { name: "Gaming Arena", exact: true }).click();
   await heading("Gaming Arena");
   await page.getByRole("link", { name: "Leaderboards", exact: true }).click();
   await heading("Leaderboards");
@@ -330,9 +358,7 @@ try {
       .fill(password);
     await page.getByRole("checkbox").check();
     await click("Confirm action");
-    await expect(
-      page.getByRole("button", { name: /Example Student/ }),
-    ).toContainText(expected);
+    await expect(page.getByRole("dialog")).toContainText(expected);
     await expect(
       page.getByRole("button", { name: "Confirm action" }),
     ).toBeEnabled();
@@ -343,6 +369,7 @@ try {
     ).first("n"),
     4,
   );
+  await click("Close panel");
   await page.getByText("Role permissions", { exact: true }).click();
   const grant = page.locator("form").filter({ hasText: "Admin permission" });
   await grant.getByRole("combobox").selectOption("audit.read");
@@ -382,14 +409,18 @@ try {
   // Simulate the next reauthentication window in this disposable database.
   await sql("UPDATE limits SET until=unixepoch()-1 WHERE hits=8").run();
   await go("/admin?view=settings");
+  await click("Gaming");
   await heading("Enabled games");
-  await page.getByLabel("Account registration").uncheck();
+  await click("General");
+  await page.getByRole("switch", { name: "Account registration" }).uncheck();
   await fill("Reason", "Synthetic registration pause");
   await fill("Current password", password);
   page.once("dialog", (d) => d.accept());
   await click("Save settings");
   await heading("Feature availability · v1");
-  await expect(page.getByLabel("Account registration")).not.toBeChecked();
+  await expect(
+    page.getByRole("switch", { name: "Account registration" }),
+  ).not.toBeChecked();
   await go("/admin?view=audit");
   await page
     .locator("td")
@@ -431,7 +462,9 @@ try {
       .first()
       .waitFor();
   }
+  await click("Preview");
   await review("Approve quality");
+  await click("Preview");
   await review("Publish test", "Official arithmetic");
   await page.getByRole("link", { name: "Open official test" }).click();
   await heading("Official arithmetic");
@@ -454,7 +487,7 @@ try {
   await click("Preview import");
   await click("Confirm import");
   const boxes = page
-    .locator("article.work-row")
+    .locator(".cp-questions tbody tr")
     .filter({ hasText: /What is twice [56]/ })
     .getByRole("checkbox");
   async function selectBoth() {
@@ -481,8 +514,8 @@ try {
   );
   const expanded = process.env.QT_CONTENT_BROWSER === "1";
   for (const s of expanded ? bundle() : compile()) await sql(s).run();
-  await go("/admin?view=bank");
-  await page.getByText(/Official coverage ·/).click();
+  await go("/admin?view=packs");
+  await page.getByText(/Official coverage ·/).waitFor();
   if (expanded) {
     await page.getByText("Bulk review and withdrawal").click();
     await click("Select all matching eligible packs");
@@ -673,6 +706,8 @@ try {
     .first()
     .waitFor();
   page.off("dialog", approve);
+  if (process.env.QT_CANOPY === "1" && !process.env.CI)
+    await (await import("./canopy.mjs")).capture(page, go);
   await go("/practice/new");
   await page.getByLabel("Question source").selectOption("Official");
   await page

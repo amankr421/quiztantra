@@ -65,6 +65,8 @@ export default function Packs() {
   const [selected, select] = useState<Pack>(),
     [release, show] = useState("");
   const [page, setPage] = useState(1);
+  const [livePage, setLivePage] = useState(1),
+    [liveQuery, searchLive] = useState("");
   const [family, setFamily] = useState("");
   const [failures, setFailures] = useState<Record<string, string>>({});
   const [language, setLanguage] = useState("");
@@ -88,7 +90,12 @@ export default function Packs() {
       ),
   });
   const data = report.data;
-  if (!data) return <p>{report.error?.message ?? "Checking coverage…"}</p>;
+  if (!data)
+    return (
+      <p role={report.error ? "alert" : "status"}>
+        {report.error?.message ?? "Checking coverage…"}
+      </p>
+    );
   const scope = data.queue.filter(
     (p) =>
       (!family ||
@@ -100,6 +107,13 @@ export default function Packs() {
       (!category || String(p.category) === category) &&
       (!language || p.language === language),
   );
+  const live = data.live.filter(
+    (p) =>
+      (!category || String(p.category) === category) &&
+      p.title.toLowerCase().includes(liveQuery.trim().toLowerCase()),
+  );
+  const lastLive = Math.max(1, Math.ceil(live.length / 10)),
+    currentLive = Math.min(livePage, lastLive);
   const pages = Math.max(1, Math.ceil(scope.length / 25));
   const current = Math.min(page, pages);
   const visible = scope.slice((current - 1) * 25, current * 25);
@@ -251,7 +265,7 @@ export default function Packs() {
   const total = data.counts.reduce((n, t) => n + t.total, 0);
   const published = data.counts.reduce((n, t) => n + (t.published ?? 0), 0);
   return (
-    <details className="pack-review">
+    <details open className="pack-review">
       <summary>
         Official coverage · {published} published · {data.tests} live tests
       </summary>
@@ -621,42 +635,70 @@ export default function Packs() {
                 </fieldset>
               )}
             <p role="status">{status}</p>
-            {data.live
-              .filter((p) => !category || String(p.category) === category)
-              .map((p) => (
-                <p key={p.id}>
-                  {p.title}{" "}
-                  <Run
-                    run={async () => {
-                      const reason = prompt(
-                        "Reason for withdrawing this pack (4–300 characters)",
-                      )?.trim();
-                      if (
-                        !reason ||
-                        !confirm(
-                          "Withdraw " +
-                            p.title +
-                            " and linked public tests? Existing attempts remain.",
-                        )
+            <h3>Published packs · {live.length}</h3>
+            <label>
+              Find a published pack
+              <input
+                className="field"
+                type="search"
+                value={liveQuery}
+                onChange={(e) => {
+                  searchLive(e.target.value);
+                  setLivePage(1);
+                }}
+              />
+            </label>
+            {lastLive > 1 && (
+              <div className="tools">
+                <button
+                  disabled={currentLive === 1}
+                  onClick={() => setLivePage(currentLive - 1)}
+                >
+                  Previous published
+                </button>
+                Page {currentLive} of {lastLive}
+                <button
+                  disabled={currentLive >= lastLive}
+                  onClick={() => setLivePage(currentLive + 1)}
+                >
+                  Next published
+                </button>
+              </div>
+            )}
+            {live.slice((currentLive - 1) * 10, currentLive * 10).map((p) => (
+              <p key={p.id}>
+                {p.title}{" "}
+                <Run
+                  run={async () => {
+                    const reason = prompt(
+                      "Reason for withdrawing this pack (4–300 characters)",
+                    )?.trim();
+                    if (
+                      !reason ||
+                      !confirm(
+                        "Withdraw " +
+                          p.title +
+                          " and linked public tests? Existing attempts remain.",
                       )
-                        return;
-                      await api("official/packs/withdraw", {
-                        id: p.id,
-                        revision: p.revision,
-                        confirm: true,
-                        reason,
-                      });
-                      show("");
-                      say("Withdrawn: " + p.title);
-                      await client.invalidateQueries({
-                        predicate: (query) => query.queryKey[0] !== "pack",
-                      });
-                    }}
-                  >
-                    Withdraw pack
-                  </Run>
-                </p>
-              ))}
+                    )
+                      return;
+                    await api("official/packs/withdraw", {
+                      id: p.id,
+                      revision: p.revision,
+                      confirm: true,
+                      reason,
+                    });
+                    show("");
+                    say("Withdrawn: " + p.title);
+                    await client.invalidateQueries({
+                      predicate: (query) => query.queryKey[0] !== "pack",
+                    });
+                  }}
+                >
+                  Withdraw pack
+                </Run>
+              </p>
+            ))}
           </fieldset>
         </details>
       )}

@@ -1,3 +1,5 @@
+import { Drawer } from "./Canopy";
+import { useLocation } from "react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, type Account } from "@/lib/session";
@@ -27,20 +29,14 @@ type Result = {
   more: boolean;
   roles: { role: string; permissions: string }[];
 };
-type Audit = {
-  id: number;
-  at: number;
-  actor: string | null;
-  target: string;
-  action: string;
-  detail: string | null;
-};
 export function Users({ user }: { user: Account }) {
   const [status, filter] = useState(""),
     [role, byRole] = useState(""),
     [action, setAction] = useState(""),
     [page, setPage] = useState(1),
-    [search, setSearch] = useState(""),
+    [search, setSearch] = useState<string>(
+      useLocation().state?.adminSearch || "",
+    ),
     [selected, setSelected] = useState("");
   const listing = useQuery({
     queryKey: ["users", user.id, page, search, status, role],
@@ -56,71 +52,72 @@ export function Users({ user }: { user: Account }) {
           role,
       ),
   });
-  const audit = user.permissions.includes("audit.read");
-  const logs = useQuery({
-    queryKey: ["audit", user.id],
-    enabled: audit,
-    queryFn: () => api<Audit[]>("admin/audit"),
-  });
   const data = listing.data;
   const target = data?.users.find((u) => u.id === selected);
   const superUser = user.permissions.includes("roles.grant");
   return (
     <>
-      <div className="tools">
-        {[
-          [
-            "Status",
-            status,
-            filter,
+      <div className="cp-user-filters">
+        <div className="tools">
+          {[
             [
-              "active",
-              "suspended",
-              "deletion_requested",
-              "verified",
-              "unverified",
+              "Status",
+              status,
+              filter,
+              [
+                "active",
+                "suspended",
+                "deletion_requested",
+                "verified",
+                "unverified",
+              ],
             ],
-          ],
-          [
-            "Role",
-            role,
-            byRole,
-            ["student", "teacher", "moderator", "admin", "super_admin"],
-          ],
-        ].map(([label, v, set, items]) => (
-          <label key={String(label)}>
-            {String(label)}
-            <select
-              className="field"
-              value={String(v)}
-              onChange={(e) => {
-                setPage(1);
-                (set as (s: string) => void)(e.target.value);
-              }}
-            >
-              <option value="">All</option>
-              {(items as string[]).map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
+            [
+              "Role",
+              role,
+              byRole,
+              ["student", "teacher", "moderator", "admin", "super_admin"],
+            ],
+          ].map(([label, v, set, items]) => (
+            <label key={String(label)}>
+              {String(label)}
+              <select
+                className="field"
+                value={String(v)}
+                onChange={(e) => {
+                  setPage(1);
+                  (set as (s: string) => void)(e.target.value);
+                }}
+              >
+                <option value="">All</option>
+                {(items as string[]).map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+        <form
+          className="admin-search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setPage(1);
+            setSelected("");
+            setSearch(String(new FormData(e.currentTarget).get("q")).trim());
+          }}
+        >
+          <label>
+            Search by name or email
+            <Input
+              type="search"
+              name="q"
+              defaultValue={search}
+              maxLength={100}
+            />
           </label>
-        ))}
+          <Button>Search</Button>
+        </form>
       </div>
-      <form
-        className="admin-search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setPage(1);
-          setSelected("");
-          setSearch(String(new FormData(e.currentTarget).get("q")).trim());
-        }}
-      >
-        <label>
-          Search by name or email
-          <Input type="search" name="q" maxLength={100} />
-        </label>
-        <Button>Search</Button>
-      </form>
       {listing.isPending ? (
         <Loading />
       ) : !data ? (
@@ -128,27 +125,56 @@ export function Users({ user }: { user: Account }) {
       ) : (
         <>
           <p>
-            {data.total} accounts · {data.active} active
+            {data.total} {data.total === 1 ? "account" : "accounts"} ·{" "}
+            {data.active} active
           </p>
-          <div className="user-list">
-            {data.users.map((u) => (
-              <button
-                key={u.id}
-                onClick={() => setSelected(u.id)}
-                aria-pressed={selected === u.id}
-              >
-                <span>
-                  <strong>{u.name}</strong>
-                  <br />
-                  {u.email}
-                </span>
-                <span>
-                  {u.role} · {u.status} ·{" "}
-                  {u.verified_at ? "Verified" : "Unverified"} ·{" "}
-                  {new Date(u.created_at * 1000).toLocaleDateString()}
-                </span>
-              </button>
-            ))}
+          <div className="op-scroll cp-directory">
+            <table>
+              <thead>
+                <tr>
+                  {[
+                    "Member",
+                    "Email",
+                    "Role",
+                    "Verification",
+                    "Status",
+                    "Registered",
+                  ].map((n) => (
+                    <th key={n}>{n}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.users.map((u) => (
+                  <tr key={u.id}>
+                    <td data-label="Member">
+                      <button
+                        className="cp-inspect"
+                        onClick={() => {
+                          setAction("");
+                          setSelected(u.id);
+                        }}
+                      >
+                        {u.name}
+                      </button>
+                    </td>
+                    <td data-label="Email">{u.email}</td>
+                    <td data-label="Role">{u.role.replaceAll("_", " ")}</td>
+                    <td data-label="Verification">
+                      {u.verified_at ? "Verified" : "Unverified"}
+                    </td>
+                    <td data-label="Status">
+                      <span className="cp-status" data-value={u.status}>
+                        {u.status}
+                      </span>
+                    </td>
+                    <td data-label="Registered">
+                      {new Date(u.created_at * 1000).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
           {!data.users.length && <p>No matching accounts.</p>}
           <div className="flex flex-wrap items-center gap-3">
@@ -169,8 +195,14 @@ export function Users({ user }: { user: Account }) {
             </Button>
           </div>
           {target && (
-            <section key={target.id}>
-              <h2>{target.name}</h2>
+            <Drawer
+              title={target.name}
+              key={target.id}
+              close={() => setSelected("")}
+            >
+              <p>
+                {target.role} · {target.status}
+              </p>
               <p>
                 {target.email} ·{" "}
                 {target.verified_at ? "Verified" : "Unverified"} ·{" "}
@@ -198,7 +230,10 @@ export function Users({ user }: { user: Account }) {
                 · {target.quizzes} quizzes · {target.attempts} attempts ·{" "}
                 {target.practice} practice sessions
               </p>
-              <p>Permissions · {target.permissions}</p>
+              <details>
+                <summary>Effective permissions</summary>
+                <p>{target.permissions}</p>
+              </details>
               {user.permissions.includes("users.manage") &&
                 user.id !== target.id &&
                 target.status !== "deletion_requested" &&
@@ -219,10 +254,8 @@ export function Users({ user }: { user: Account }) {
                         confirm: f.has("confirm"),
                         current: f.get("current"),
                       });
-                      await Promise.all([
-                        listing.refetch(),
-                        audit && logs.refetch(),
-                      ]);
+                      setAction("");
+                      await listing.refetch();
                     }}
                   >
                     <label>
@@ -265,6 +298,7 @@ export function Users({ user }: { user: Account }) {
                         Suspension reason
                         <Input
                           name="reason"
+                          autoComplete="off"
                           required
                           minLength={4}
                           maxLength={300}
@@ -278,7 +312,7 @@ export function Users({ user }: { user: Account }) {
                     </label>
                   </Action>
                 )}
-            </section>
+            </Drawer>
           )}
           <details>
             <summary>Role permissions</summary>
@@ -302,7 +336,7 @@ export function Users({ user }: { user: Account }) {
                     current: f.get("current"),
                     confirm: f.has("confirm"),
                   });
-                  await Promise.all([listing.refetch(), logs.refetch()]);
+                  await listing.refetch();
                 }}
               >
                 <label>
@@ -337,30 +371,6 @@ export function Users({ user }: { user: Account }) {
             )}
           </details>
         </>
-      )}
-      {audit && (
-        <section>
-          <h2>Recent audit events</h2>
-          {logs.error ? (
-            <Notice urgent>Unable to load events.</Notice>
-          ) : logs.isPending ? (
-            <Loading />
-          ) : !logs.data?.length ? (
-            <p>No events yet.</p>
-          ) : (
-            logs.data.map((item) => (
-              <article key={item.id} className="session-row">
-                <strong>
-                  {item.action} {item.detail}
-                </strong>
-                <p>
-                  {new Date(item.at * 1000).toLocaleString()} ·{" "}
-                  {item.actor ?? "Local operator"} → {item.target}
-                </p>
-              </article>
-            ))
-          )}
-        </section>
       )}
     </>
   );

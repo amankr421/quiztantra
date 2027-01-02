@@ -1,6 +1,6 @@
 import { ContentLanguage } from "@/components/ContentLanguage";
 import { useState, lazy, Suspense } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 import { api, useSession } from "@/lib/session";
 import { useQuery } from "@tanstack/react-query";
 import { Notice, Loading } from "@/components/ui/common";
@@ -172,6 +172,9 @@ export function Publish({
     </>
   );
 }
+const PreviewDrawer = lazy(() =>
+  import("../pages/Canopy").then((m) => ({ default: m.Drawer })),
+);
 export function Bank({
   terms,
   official = false,
@@ -184,8 +187,14 @@ export function Bank({
   add?: (rows: Saved[]) => void;
 }) {
   const nav = useNavigate();
+  const loc = useLocation();
+  const [preview, inspect] = useState("");
   const session = useSession();
-  const [mode, open] = useState<"list" | "import" | "form">("list"),
+  const [mode, open] = useState<"list" | "import" | "form">(
+      official && new URLSearchParams(loc.search).get("new") === "1"
+        ? "form"
+        : "list",
+    ),
     [initial, edit] = useState(blankQuestion()),
     [target, choose] = useState<Target>(),
     [history, view] = useState(""),
@@ -194,7 +203,7 @@ export function Bank({
   const [published, showRelease] = useState("");
   const [language, setLanguage] = useState("");
   const [filters, filter] = useState({
-    q: "",
+    q: official ? String(loc.state?.adminSearch ?? "") : "",
     difficulty: "All levels",
     type: "All types",
     sort: "recent",
@@ -202,8 +211,10 @@ export function Bank({
     archived: false,
     page: 1,
   });
-  const update = (f: Partial<typeof filters>) =>
+  const update = (f: Partial<typeof filters>) => {
+    select([]);
     filter({ ...filters, page: 1, ...f });
+  };
   const { q, difficulty, type, sort, category, archived, page } = filters;
   const args = new URLSearchParams({
     q,
@@ -223,6 +234,7 @@ export function Bank({
     queryKey: ["works", session.data?.id, args.toString()],
     queryFn: () => call<{ rows: Work[]; more: boolean }>("works?" + args),
     staleTime: 0,
+    enabled: mode === "list",
   });
   const close = () => {
     open("list");
@@ -246,6 +258,7 @@ export function Bank({
     add?.(rows);
   };
   function start(doc: Question, t?: Target) {
+    inspect("");
     edit(doc);
     choose(t);
     open("form");
@@ -307,6 +320,7 @@ export function Bank({
       confirm: true,
     });
     select([]);
+    inspect("");
     showRelease(result.release ?? "");
     say(
       action === "approve"
@@ -318,10 +332,227 @@ export function Bank({
     await list.refetch();
   };
 
+  const renderRow = (w: Work) => {
+    const d = w.doc;
+    const copy = async (doc: Doc) => {
+      if ("items" in doc) {
+        const saved = await save({
+          ...doc,
+          title: ("Copy of " + doc.title).slice(0, 160),
+          access: "private",
+          participants: "",
+        });
+        nav("/create/" + saved.id);
+      } else
+        start({
+          ...doc,
+          title: ("Copy of " + doc.title).slice(0, 2000),
+        });
+    };
+
+    const controls = (
+      <div className="tools">
+        {add && "answers" in d ? (
+          <Button
+            size="compact"
+            onClick={() => add([{ id: w.id, version: w.version, doc: d }])}
+          >
+            Add to quiz
+          </Button>
+        ) : (
+          <>
+            {!official && !archived && (
+              <Link
+                to="/arena/creator"
+                state={{
+                  source:
+                    "items" in d
+                      ? { kind: "Quiz", id: w.id }
+                      : { kind: "Bank", ids: [w.id] },
+                }}
+              >
+                Play as game
+              </Link>
+            )}
+            {!archived &&
+              ("items" in d ? (
+                <Button size="compact" asChild>
+                  <Link to={"/create/" + w.id}>Edit quiz</Link>
+                </Button>
+              ) : (
+                <button
+                  onClick={() => start(d, { id: w.id, version: w.version })}
+                >
+                  Edit
+                </button>
+              ))}
+            {!archived && <Run run={() => copy(d)}>Duplicate</Run>}
+            {!official && "answers" in d && (
+              <button onClick={() => view(history === w.id ? "" : w.id)}>
+                History
+              </button>
+            )}
+            {official ? (
+              <>
+                {w.published
+                  ? "Published"
+                  : w.reviewer
+                    ? "Reviewed"
+                    : "Pending quality review"}
+                {!archived &&
+                  !w.reviewer &&
+                  (superUser || session.data?.id !== w.editor) && (
+                    <Run run={() => review([w], "approve")}>
+                      Approve quality
+                    </Run>
+                  )}
+                {!archived && w.reviewer && superUser && (
+                  <Run
+                    run={() =>
+                      review([w], w.published ? "withdraw" : "publish")
+                    }
+                  >
+                    {w.published ? "Withdraw" : "Publish test"}
+                  </Run>
+                )}
+              </>
+            ) : (
+              <Publish w={w} refresh={() => list.refetch()} />
+            )}
+            <Run
+              run={async () => {
+                if (
+                  archived ||
+                  confirm("Archive this item and stop sharing it?")
+                ) {
+                  if (official) {
+                    const reason = prompt("Reason for bank change");
+                    if (!reason) return;
+                    await api("admin/content", {
+                      id: w.id,
+                      version: w.version,
+                      kind: "official",
+                      action: archived ? "restore" : "archive",
+                      reason,
+                    });
+                  } else await action(w, archived ? "restore" : "archive");
+                  inspect("");
+                  await list.refetch();
+                }
+              }}
+            >
+              {archived ? "Restore" : "Archive"}
+            </Run>
+            {!official && (
+              <Run
+                run={async () => {
+                  if (
+                    confirm(
+                      "Delete from your library? Existing quiz snapshots keep their question versions.",
+                    )
+                  ) {
+                    await action(w, "delete");
+                    inspect("");
+                    await list.refetch();
+                  }
+                }}
+              >
+                Delete
+              </Run>
+            )}
+          </>
+        )}
+      </div>
+    );
+    if (official && "answers" in d) {
+      const status = archived
+        ? "Archived"
+        : w.published
+          ? "Published"
+          : w.reviewer
+            ? "Reviewed"
+            : "Pending";
+      return (
+        <tr key={w.id}>
+          {!archived && (
+            <td data-label="Select">
+              <input
+                type="checkbox"
+                aria-label={"Select question " + d.title.slice(0, 75)}
+                checked={selection.includes(w.id)}
+                onChange={(e) =>
+                  select(
+                    e.target.checked
+                      ? [...selection, w.id]
+                      : selection.filter((id) => id !== w.id),
+                  )
+                }
+              />
+            </td>
+          )}
+          <td data-label="Question">
+            <div>
+              <h3>{d.title}</h3>
+              <small>
+                {termName(terms, d.category)} · {d.type} · {d.marks}{" "}
+                {d.marks === 1 ? "mark" : "marks"} · v{w.version}
+              </small>
+            </div>
+          </td>
+          <td data-label="Level">{d.difficulty}</td>
+          <td data-label="Status">
+            <span className="cp-status" data-value={status}>
+              {status}
+            </span>
+          </td>
+          <td data-label="Actions">
+            <button className="cp-inspect" onClick={() => inspect(w.id)}>
+              Preview
+            </button>
+            {preview === w.id && (
+              <Suspense fallback={<Loading />}>
+                <PreviewDrawer
+                  title="Question preview"
+                  close={() => inspect("")}
+                >
+                  <Preview q={d} solution={d} />
+                  {controls}
+                </PreviewDrawer>
+              </Suspense>
+            )}
+          </td>
+        </tr>
+      );
+    }
+    return (
+      <article className="work-row" key={w.id}>
+        {" "}
+        <small>
+          {termName(terms, d.category)} · {d.difficulty} ·{" "}
+          {"items" in d
+            ? d.items.length + " questions"
+            : d.type +
+              " · " +
+              d.marks +
+              (d.marks === 1 ? " mark" : " marks")}{" "}
+          · v{w.version}
+        </small>
+        <h3>{d.title || "Untitled quiz"}</h3>
+        {"answers" in d && (
+          <details>
+            <summary>Preview answer</summary>
+            <Preview q={d} solution={d} />
+          </details>
+        )}
+        {controls}
+        {history === w.id && <History id={w.id} />}
+      </article>
+    );
+  };
   const first = category || terms.find((t) => !t.retired)?.id || 1;
   return (
     <>
-      <div className="tools">
+      <div className={official ? "tools cp-bank-top" : "tools"}>
         <Button size="compact" onClick={() => start(blankQuestion(first))}>
           New question
         </Button>
@@ -347,29 +578,34 @@ export function Bank({
             {picked.length === rows.length ? "Clear selection" : "Select page"}
           </button>
           <span>{picked.length} selected</span>
-          <Run
-            disabled={
-              !picked.length ||
-              picked.some(
-                (w) =>
-                  !!w.reviewer || (!superUser && w.editor === session.data?.id),
-              )
-            }
-            run={() => review(picked, "approve")}
-          >
-            Approve selected
-          </Run>
-          {superUser && (
-            <Run
-              primary
-              disabled={
-                !picked.length ||
-                picked.some((w) => !w.reviewer || !!w.published)
-              }
-              run={() => review(picked, "publish")}
-            >
-              Publish selected
-            </Run>
+          {!!picked.length && (
+            <>
+              <Run
+                disabled={
+                  !picked.length ||
+                  picked.some(
+                    (w) =>
+                      !!w.reviewer ||
+                      (!superUser && w.editor === session.data?.id),
+                  )
+                }
+                run={() => review(picked, "approve")}
+              >
+                Approve selected
+              </Run>
+              {superUser && (
+                <Run
+                  primary
+                  disabled={
+                    !picked.length ||
+                    picked.some((w) => !w.reviewer || !!w.published)
+                  }
+                  run={() => review(picked, "publish")}
+                >
+                  Publish selected
+                </Run>
+              )}
+            </>
           )}
         </div>
       )}
@@ -461,182 +697,24 @@ export function Bank({
                   : "Write a question or preview a file to build your bank."}
             </p>
           )}
-          {list.data.rows.map((w) => {
-            const d = w.doc;
-            const copy = async (doc: Doc) => {
-              if ("items" in doc) {
-                const saved = await save({
-                  ...doc,
-                  title: ("Copy of " + doc.title).slice(0, 160),
-                  access: "private",
-                  participants: "",
-                });
-                nav("/create/" + saved.id);
-              } else
-                start({
-                  ...doc,
-                  title: ("Copy of " + doc.title).slice(0, 2000),
-                });
-            };
-            return (
-              <article className="work-row" key={w.id}>
-                {official && !archived && (
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={selection.includes(w.id)}
-                      onChange={(e) =>
-                        select(
-                          e.target.checked
-                            ? [...selection, w.id]
-                            : selection.filter((id) => id !== w.id),
-                        )
-                      }
-                    />
-                    Select question
-                  </label>
-                )}
-                <small>
-                  {termName(terms, d.category)} · {d.difficulty} ·{" "}
-                  {"items" in d
-                    ? d.items.length + " questions"
-                    : d.type +
-                      " · " +
-                      d.marks +
-                      (d.marks === 1 ? " mark" : " marks")}{" "}
-                  · v{w.version}
-                </small>
-                <h3>{d.title || "Untitled quiz"}</h3>
-                {"answers" in d && (
-                  <details>
-                    <summary>Preview answer</summary>
-                    <Preview q={d} solution={d} />
-                  </details>
-                )}
-                <div className="tools">
-                  {add && "answers" in d ? (
-                    <Button
-                      size="compact"
-                      onClick={() =>
-                        add([{ id: w.id, version: w.version, doc: d }])
-                      }
-                    >
-                      Add to quiz
-                    </Button>
-                  ) : (
-                    <>
-                      {!official && !archived && (
-                        <Link
-                          to="/arena/creator"
-                          state={{
-                            source:
-                              "items" in d
-                                ? { kind: "Quiz", id: w.id }
-                                : { kind: "Bank", ids: [w.id] },
-                          }}
-                        >
-                          Play as game
-                        </Link>
-                      )}
-                      {!archived &&
-                        ("items" in d ? (
-                          <Button size="compact" asChild>
-                            <Link to={"/create/" + w.id}>Edit quiz</Link>
-                          </Button>
-                        ) : (
-                          <button
-                            onClick={() =>
-                              start(d, { id: w.id, version: w.version })
-                            }
-                          >
-                            Edit
-                          </button>
-                        ))}
-                      {!archived && <Run run={() => copy(d)}>Duplicate</Run>}
-                      {!official && "answers" in d && (
-                        <button
-                          onClick={() => view(history === w.id ? "" : w.id)}
-                        >
-                          History
-                        </button>
-                      )}
-                      {official ? (
-                        <>
-                          {w.published
-                            ? "Published"
-                            : w.reviewer
-                              ? "Reviewed"
-                              : "Pending quality review"}
-                          {!archived &&
-                            !w.reviewer &&
-                            (superUser || session.data?.id !== w.editor) && (
-                              <Run run={() => review([w], "approve")}>
-                                Approve quality
-                              </Run>
-                            )}
-                          {!archived && w.reviewer && superUser && (
-                            <Run
-                              run={() =>
-                                review(
-                                  [w],
-                                  w.published ? "withdraw" : "publish",
-                                )
-                              }
-                            >
-                              {w.published ? "Withdraw" : "Publish test"}
-                            </Run>
-                          )}
-                        </>
-                      ) : (
-                        <Publish w={w} refresh={() => list.refetch()} />
-                      )}
-                      <Run
-                        run={async () => {
-                          if (
-                            archived ||
-                            confirm("Archive this item and stop sharing it?")
-                          ) {
-                            if (official) {
-                              const reason = prompt("Reason for bank change");
-                              if (!reason) return;
-                              await api("admin/content", {
-                                id: w.id,
-                                version: w.version,
-                                kind: "official",
-                                action: archived ? "restore" : "archive",
-                                reason,
-                              });
-                            } else
-                              await action(w, archived ? "restore" : "archive");
-                            await list.refetch();
-                          }
-                        }}
-                      >
-                        {archived ? "Restore" : "Archive"}
-                      </Run>
-                      {!official && (
-                        <Run
-                          run={async () => {
-                            if (
-                              confirm(
-                                "Delete from your library? Existing quiz snapshots keep their question versions.",
-                              )
-                            ) {
-                              await action(w, "delete");
-                              await list.refetch();
-                            }
-                          }}
-                        >
-                          Delete
-                        </Run>
-                      )}
-                    </>
-                  )}
+          {official
+            ? !!rows.length && (
+                <div className="op-scroll cp-directory cp-questions">
+                  <table>
+                    <thead>
+                      <tr>
+                        {!archived && <th>Select</th>}
+                        <th>Question</th>
+                        <th>Level</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>{list.data.rows.map(renderRow)}</tbody>
+                  </table>
                 </div>
-                {history === w.id && <History id={w.id} />}
-              </article>
-            );
-          })}
+              )
+            : list.data.rows.map(renderRow)}
           <Pages
             page={page}
             more={list.data.more}

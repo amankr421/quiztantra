@@ -332,6 +332,10 @@ function Footer() {
 }
 export function Shell({ app = false }: { app?: boolean }) {
   const { pathname, hash, key } = useLocation();
+  const account = useSession().data;
+  const admin =
+    ["/admin", "/admin/security", "/moderation"].includes(pathname) ||
+    (pathname === "/settings" && account && isAdmin(account));
   const previousPath = useRef(pathname);
   const previousKey = useRef("default");
   useLayoutEffect(() => {
@@ -373,14 +377,16 @@ export function Shell({ app = false }: { app?: boolean }) {
       >
         Skip to content
       </button>
-      {!pathname.startsWith("/arena/") &&
+      {!admin &&
+        !pathname.startsWith("/arena/") &&
         !pathname.startsWith("/exam/") &&
         !pathname.startsWith("/practice/session/") &&
         !pathname.startsWith("/room/") && <Header />}
       <main tabIndex={-1} id="content">
-        {!/^\/(room|exam|arena|practice\/session)\//.test(pathname) && (
-          <Notices />
-        )}
+        {!admin &&
+          !/^\/(room|exam|arena|practice\/session)\//.test(pathname) && (
+            <Notices />
+          )}
         <Suspense fallback={<Loading />}>
           <Outlet />
         </Suspense>

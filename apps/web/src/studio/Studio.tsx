@@ -7,7 +7,7 @@ import { Loading, Notice } from "@/components/ui/common";
 import { call, type Term } from "./shared";
 import { Bank } from "./Bank";
 import { Editor } from "./Editor";
-import { Catalog, Shared, Taxonomy } from "./Catalog";
+import { Catalog, Shared } from "./Catalog";
 import "./studio.css";
 export default function Studio() {
   const { pathname } = useLocation(),
@@ -39,7 +39,8 @@ export default function Studio() {
     return <Navigate replace to="/dashboard" />;
   const canReview = u.data.permissions.includes("content.review");
   if (review && !canReview) return <Navigate replace to="/dashboard" />;
-  if (!bank && !review)
+  if (review) return <Navigate replace to="/admin?view=review" />;
+  if (!bank)
     return (
       <div className="maker-page">
         <section
@@ -59,24 +60,10 @@ export default function Studio() {
       </div>
     );
   return (
-    <section
-      className={
-        review ? "wrap page studio" : "wrap studio maker personal-bank"
-      }
-      key={u.data.id}
-    >
-      <StudioLinks review={canReview} />{" "}
-      <h1>{review ? "Content review" : "Question bank"}</h1>
-      {review ? (
-        <>
-          {u.data.permissions.includes("operations.read") && (
-            <Taxonomy terms={terms.data} refresh={() => terms.refetch()} />
-          )}
-          <Catalog review />
-        </>
-      ) : (
-        <Bank key={pathname} terms={terms.data} />
-      )}
+    <section className="wrap studio maker personal-bank" key={u.data.id}>
+      <StudioLinks review={canReview} />
+      <h1>Question bank</h1>
+      <Bank key={pathname} terms={terms.data} />
     </section>
   );
 }

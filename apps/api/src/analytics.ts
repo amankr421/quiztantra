@@ -1,3 +1,4 @@
+import { holds } from "./pack-holds";
 import { sql, refuse, requireUser, local, type C } from "./core";
 import { model } from "./generation";
 import { digest } from "./security";
@@ -65,8 +66,8 @@ const listings = {
     "at DESC,owner,event",
   ],
   audit: [
-    `SELECT id,actor,target,action,detail,reason,at FROM audit`,
-    "actor,target,action,detail,reason",
+    `SELECT a.id,a.actor,coalesce(p.name,a.actor) actor_name,a.target,a.action,a.detail,a.reason,a.at FROM audit a LEFT JOIN profiles p ON p.user_id=a.actor`,
+    "actor,actor_name,target,action,detail,reason",
     "action",
     "id DESC",
   ],
@@ -175,22 +176,61 @@ export async function overview(c: C) {
     days = Number(c.req.query("days") ?? 30);
   if (![7, 30, 90].includes(days)) refuse(400, "Invalid range.");
   const start = (Math.floor(Date.now() / 86400000) - days + 1) * 86400;
-  const queries = [
-    "SELECT count(*) users,count(verified_at) verified,count(*)-count(verified_at) unverified,total(status='active') active,total(status='suspended') suspended,total(created_at>=?) registrations FROM users",
-    "SELECT total(kind='question') personal_questions,total(kind='question')+(SELECT count(*) FROM official_bank) total_questions,total(kind='quiz') quizzes,total(kind='quiz' AND json_extract(doc,'$.access')='private') private_quizzes,(SELECT count(*) FROM official_bank) official_questions FROM works WHERE deleted=0",
-    "SELECT count(*) published_quizzes FROM releases r JOIN works w ON w.id=r.work WHERE state='live' AND w.kind='quiz'",
-    "SELECT count(*) attempts,count(finished) completed_exams FROM attempts",
-    "SELECT count(*) active_rooms FROM live_rooms WHERE phase IN ('running','lobby','paused','closing')",
+  const practiceCounts = [
     "SELECT count(*) practice_sessions,total(finished>0) finished_sessions,total(finished=0) incomplete,total(json_extract(settings,'$.mode')='Learning') learning,total(json_extract(settings,'$.mode')='Mock test') mock_tests,total(CASE WHEN finished>0 THEN json_array_length(progress,'$.items') ELSE 0 END) completed_items,round(avg(json_extract(summary,'$.accuracy')),2) mean_accuracy FROM practice",
+  ];
+  const aiCounts = [
     "SELECT count(*) ai_drafts,total(json_array_length(items)) retained_questions FROM ai_drafts",
     "SELECT count(*) requests,total(outcome='accepted') accepted,total(outcome IN ('failed','invalid')) failed,total(outcome='reserved') reserved FROM ai_usage",
-    "SELECT count(*) gaming_sessions,(SELECT count(*) FROM blueprints) custom_games FROM games",
+  ];
+  const queueCounts = [
     "SELECT total(status='Pending') pending,total(status IN ('Open','Under review')) open_reports FROM (" +
       review +
       ")",
   ];
+  const section = c.req.query("section");
+  const selected =
+    section === "ai"
+      ? aiCounts
+      : section === "practice"
+        ? practiceCounts
+        : section === "alerts"
+          ? queueCounts
+          : null;
+  if (selected) {
+    const results = await c.env.DB.batch(
+      selected.map((query) => sql(c, query)),
+    );
+    return {
+      counts: Object.assign({}, ...results.map((r) => r.results[0])),
+      trend: [],
+      popular: [],
+      recent: [],
+    };
+  }
+  const queries = [
+    "SELECT count(*) users,count(verified_at) verified,count(*)-count(verified_at) unverified,total(status='active') active,total(status='suspended') suspended,total(created_at>=?) registrations FROM users",
+    "SELECT total(kind='question') personal_questions,total(kind='question')+(SELECT count(*) FROM official_bank) total_questions,total(kind='quiz') quizzes,total(kind='quiz' AND json_extract(doc,'$.access')='private') private_quizzes,(SELECT count(*) FROM official_bank) official_questions FROM works WHERE deleted=0",
+    "SELECT count(*) published_quizzes,count(*) FILTER (WHERE r.official=1) live_tests FROM releases r JOIN works w ON w.id=r.work WHERE state='live' AND w.kind='quiz'",
+    "SELECT count(*) live_questions FROM official_bank WHERE published=1 AND archived=0",
+    "SELECT count(*) attempts,count(finished) completed_exams FROM attempts",
+    "SELECT count(*) active_rooms FROM live_rooms WHERE phase IN ('running','lobby','paused','closing')",
+    ...practiceCounts,
+    ...aiCounts,
+    "SELECT count(*) gaming_sessions,(SELECT count(*) FROM blueprints) custom_games FROM games",
+    ...queueCounts,
+  ];
   const data = await c.env.DB.batch<Record<string, unknown>>([
     ...queries.map((s, i) => sql(c, s, ...(i ? [] : [start]))),
+    sql(
+      c,
+      `WITH blocked AS (SELECT value FROM json_each(?))
+    SELECT count(*) FILTER (WHERE published_work IS NOT NULL AND id NOT IN blocked AND EXISTS(SELECT 1 FROM releases r WHERE r.work=published_work AND r.state='live' AND r.official=1)) published_packs,
+     count(*) FILTER (WHERE published_work IS NULL AND id NOT IN blocked) awaiting,
+     count(*) FILTER (WHERE published_work IS NULL AND id IN blocked) editorial_holds
+     FROM content_packs`,
+      JSON.stringify([...holds.keys()]),
+    ),
     ...trend.map(([name, t, time, w]) =>
       sql(
         c,
@@ -216,10 +256,10 @@ export async function overview(c: C) {
   return {
     counts: Object.assign(
       {},
-      ...data.slice(0, queries.length).map((r) => r.results[0]),
+      ...data.slice(0, queries.length + 1).map((r) => r.results[0]),
     ),
     trend: data
-      .slice(queries.length, -2)
+      .slice(queries.length + 1, -2)
       .flatMap((r) => r.results)
       .sort((a, b) => String(b.date).localeCompare(String(a.date))),
     popular: data.at(-2)!.results,

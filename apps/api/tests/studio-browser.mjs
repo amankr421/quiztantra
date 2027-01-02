@@ -260,8 +260,8 @@ export async function moderate({ page, click, heading, fill, check, go }) {
   await click("Return for correction");
   await page.getByText("No matching publications.").waitFor();
   await go("/admin");
-  await heading("Overview");
-  await page.getByRole("link", { name: /Back to QuizTantra/ }).click();
+  await heading("Platform totals");
+  await page.getByRole("link", { name: /Visit website/ }).click();
   console.log(
     "Moderator approval, public preview, reporting and return for correction passed",
   );

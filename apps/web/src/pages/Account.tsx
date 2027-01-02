@@ -133,6 +133,7 @@ function Settings({ user }: { user: Account }) {
         {user.email} · Verified · {user.role}
       </p>
       <p className="account-id">Account ID · {user.id}</p>
+      {isAdmin(user) && <BrowserSecurity />}
       <section>
         <h2 id="profile" tabIndex={-1}>
           Profile and preferences
@@ -221,11 +222,7 @@ function Settings({ user }: { user: Account }) {
           <NewPasswords admin={isAdmin(user)} />
         </Action>
       </section>
-      {isAdmin(user) ? (
-        <BrowserSecurity />
-      ) : (
-        !user.enrolled && <Passkey user={user} />
-      )}
+      {!isAdmin(user) && !user.enrolled && <Passkey user={user} />}
       <section>
         <h2>Export my data</h2>
         <Action
@@ -292,11 +289,11 @@ export default function AccountPage() {
       </State>
     );
   if (isAdmin(user) && !user.mfa) return <Navigate replace to="/admin/login" />;
-  if (pathname === "/admin")
+  if (pathname === "/admin" || (pathname === "/settings" && isAdmin(user)))
     return (
-      <div className="wrap page workspace op-shell">
-        <Admin user={user} />
-      </div>
+      <Admin user={user}>
+        {pathname === "/settings" ? <Settings user={user} /> : null}
+      </Admin>
     );
   return (
     <div className="desk">

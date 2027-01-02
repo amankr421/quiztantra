@@ -55,6 +55,26 @@ export async function operations({
     assert(!JSON.stringify(rows).includes(q.explanation));
   }
   assert((await root("admin/overview?days=7")).counts.users >= 5);
+  const summary = (await root("admin/overview?days=30")).counts;
+  for (const k of [
+    "live_tests",
+    "live_questions",
+    "published_packs",
+    "awaiting",
+    "editorial_holds",
+  ])
+    assert.equal(typeof summary[k], "number");
+  for (const [section, field] of [
+    ["ai", "requests"],
+    ["practice", "practice_sessions"],
+    ["alerts", "pending"],
+  ]) {
+    const scoped = await root("admin/overview?section=" + section);
+    assert.equal(scoped.counts[field], summary[field]);
+    assert.equal(scoped.counts.users, undefined);
+    assert.deepEqual(scoped.recent, []);
+    await mod("admin/overview?section=" + section, undefined, 403);
+  }
   await root("admin/provider");
   const term = {
     name: "Synthetic operations",

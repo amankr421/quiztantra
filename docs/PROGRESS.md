@@ -1,5 +1,13 @@
 # Phase record
 
+## Canopy administration · local review
+
+The approved Canopy layout groups existing tools into Overview, Users, Content management, Examinations, Learning & gaming, AI Studio, Reports & moderation, Platform settings and Security & audit logs. Staff account settings share the admin navigation. The staff login and the student workspace remain separate.
+
+Overview shows all-time inventory alongside UTC activity for 7, 30 or 90 days. The publication panel counts staged packs and separates editorial holds. Search filters permitted destinations locally and sends a record query only to the selected directory. The notification drawer requests permitted report and review counts plus announcements on demand. No Cloudflare telemetry is connected.
+
+For local visual review after building, set `QT_CANOPY=1` and run `node apps/api/tests/browser.mjs` from the repository root. This uses isolated test accounts and a disposable database. Each view is captured in both themes at 1440, 768 and 390 pixels with additional 320-pixel overflow checks. Keep the resulting `.cache/canopy` files local. The test exercises publication only against its own fixtures. The redesign does not authorize a production release or any official publication.
+
 ## Orbit identity · local review
 
 The owner selected Orbit A. The shared shell, account cover, mobile drawer, exam header, loading indicator, export artwork and browser icons use the approved geometry. The original design studies stay outside the web build. Chrome on localhost verified the two themes and the served artwork against the local files. The exam suite now checks that a visible logo survives the authoring workspace's empty-element rules. See [design system](DESIGN_SYSTEM.md) and [transient 401 investigation](AUTHENTICATION.md#local-investigation-of-a-transient-401).
